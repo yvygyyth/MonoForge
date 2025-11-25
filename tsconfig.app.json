@@ -5,18 +5,11 @@
         "lib": ["ES2023", "DOM"],
         "moduleResolution": "bundler",
         "types": ["vite/client"],
-
-        /* Linting */
         "strict": true,
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true,
-        "noUncheckedSideEffectImports": true,
-
-        "baseUrl": ".",
-        "paths": {
-            "@/*": ["./src/*"]
-        }
+        "noUncheckedSideEffectImports": true
     },
-    "include": ["src/**/*.ts"]
+    "include": []
 }
