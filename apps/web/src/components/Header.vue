@@ -10,15 +10,7 @@
           <span class="glyphicon glyphicon-time"></span>7x24小时为您服务
         </div>
         <div class="shejiao pull-right">
-          <span class="glyphicon glyphicon-hand-right"></span>赶快联系我们吧！
-          <span class="glyphicon glyphicon-hand-left"></span>
-
-          <a
-            href="https://github.com/neveryu"
-            target="_blank"
-            style="color: #fc5531; font-size: 18px; cursor: pointer"
-            >Github</a
-          >
+          您好! 欢迎来到浙江安盛建设有限公司
         </div>
       </div>
     </div>
@@ -26,7 +18,7 @@
     <div class="header-nav container hidden-xs">
       <!-- 导航logo -->
       <div class="header-nav-logo">
-        <img src="@/assets/img/logo_black.png" />
+        <img src="@/assets/img2/logo.jpg" />
       </div>
       <!-- 导航内容 -->
       <ul class="header-nav-wrapper">
@@ -194,18 +186,6 @@ function menuClick() {
   height: 100%;
   float: left;
   position: relative;
-}
-
-/* 导航栏logo图片 */
-#header .header-nav .header-nav-logo img {
-  width: 95px;
-  height: 45px;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  margin: auto;
 }
 
 /* 导航栏 导航容器 */
