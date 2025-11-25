@@ -34,5 +34,3 @@ coverage
 
 # TypeScript build info
 *.tsbuildinfo
-
-assets/
