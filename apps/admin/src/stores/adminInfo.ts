@@ -22,6 +22,7 @@ export const useAdminInfo = defineStore('adminInfo', {
          * @param [exclude=true] 是否排除某些字段（忽略填充），默认值 true 排除 token 和 refresh_token，传递 false 则不排除，还可传递 string[] 指定排除字段列表
          */
         dataFill(state: Partial<AdminInfo>, exclude: boolean | string[] = true) {
+            console.log('state', state)
             if (exclude === true) {
                 exclude = ['token', 'refresh_token']
             } else if (exclude === false) {

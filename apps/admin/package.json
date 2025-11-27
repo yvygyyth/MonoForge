@@ -4,7 +4,7 @@
     "license": "Apache-2.0",
     "type": "module",
     "scripts": {
-        "dev": "esno ./src/utils/build.ts && vite --force",
+        "dev": " vite --force",
         "build": "vite build && esno ./src/utils/build.ts",
         "lint": "eslint .",
         "lint-fix": "eslint --fix .",
@@ -13,6 +13,7 @@
     },
     "dependencies": {
         "@element-plus/icons-vue": "2.3.1",
+        "@net-vert/core": "^1.2.1",
         "@vueuse/core": "12.0.0",
         "axios": "1.9.0",
         "echarts": "5.5.1",

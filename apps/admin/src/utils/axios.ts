@@ -1,4 +1,4 @@
-import type { AxiosRequestConfig, Method } from 'axios'
+import type { AxiosRequestConfig, Method, AxiosProgressEvent } from 'axios'
 import axios from 'axios'
 import { ElLoading, ElNotification, type LoadingOptions } from 'element-plus'
 import { refreshToken } from '/@/api/common'
@@ -11,10 +11,10 @@ import { useConfig } from '/@/stores/config'
 import { SYSTEM_ZINDEX } from '/@/stores/constant/common'
 import { useUserInfo } from '/@/stores/userInfo'
 import { isAdminApp } from '/@/utils/common'
+import { inject } from '@net-vert/core'
 
 window.requests = []
 window.tokenRefreshing = false
-const pendingMap = new Map()
 const loadingInstance: LoadingInstance = {
     target: null,
     count: 0,
@@ -41,7 +41,14 @@ export const getUrlPort = (): string => {
  * 默认开启`reductDataFormat(简洁响应)`,返回类型为`ApiPromise`
  * 关闭`reductDataFormat`,返回类型则为`AxiosPromise`
  */
-function createAxios<Data = any, T = ApiPromise<Data>>(axiosConfig: AxiosRequestConfig, options: Options = {}, loading: LoadingOptions = {}): T {
+function createAxios<Data = any, T = ApiPromise<Data>>(
+    axiosConfig: AxiosRequestConfig<any> & {
+        onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
+        onDownloadProgress?: (progressEvent: AxiosProgressEvent) => void
+    },
+    options: Options = {},
+    loading: LoadingOptions = {}
+): T {
     const config = useConfig()
     const adminInfo = useAdminInfo()
     const userInfo = useUserInfo()
@@ -64,12 +71,11 @@ function createAxios<Data = any, T = ApiPromise<Data>>(axiosConfig: AxiosRequest
     // 合并默认请求选项
     options = Object.assign(
         {
-            cancelDuplicateRequest: true, // 是否开启取消重复请求, 默认为 true
             loading: false, // 是否开启loading层效果, 默认为false
             reductDataFormat: true, // 是否开启简洁的数据结构响应, 默认为true
             showErrorMessage: true, // 是否开启接口错误信息展示,默认为true
-            showCodeMessage: true, // 是否开启code不为1时的信息提示, 默认为true
-            showSuccessMessage: false, // 是否开启code为1时的信息提示, 默认为false
+            showCodeMessage: true, // 是否开启code不为200时的信息提示, 默认为true
+            showSuccessMessage: false, // 是否开启code为200时的信息提示, 默认为false
             anotherToken: '', // 当前请求使用另外的用户token
         },
         options
@@ -78,8 +84,6 @@ function createAxios<Data = any, T = ApiPromise<Data>>(axiosConfig: AxiosRequest
     // 请求拦截
     Axios.interceptors.request.use(
         (config) => {
-            removePending(config)
-            options.cancelDuplicateRequest && addPending(config)
             // 创建loading实例
             if (options.loading) {
                 loadingInstance.count++
@@ -106,29 +110,22 @@ function createAxios<Data = any, T = ApiPromise<Data>>(axiosConfig: AxiosRequest
     // 响应拦截
     Axios.interceptors.response.use(
         (response) => {
-            removePending(response.config)
             options.loading && closeLoading(options) // 关闭loading
 
             if (response.config.responseType == 'json') {
-                if (response.data && response.data.code !== 1) {
+                if (response.data && response.data.code !== 200) {
                     if (response.data.code == 409) {
                         if (!window.tokenRefreshing) {
                             window.tokenRefreshing = true
                             return refreshToken()
-                                .then((res) => {
-                                    if (res.data.type == 'admin-refresh') {
-                                        adminInfo.setToken(res.data.token, 'auth')
-                                        response.headers.batoken = `${res.data.token}`
-                                        window.requests.forEach((cb) => cb(res.data.token, 'admin-refresh'))
-                                    } else if (res.data.type == 'user-refresh') {
-                                        userInfo.setToken(res.data.token, 'auth')
-                                        response.headers['ba-user-token'] = `${res.data.token}`
-                                        window.requests.forEach((cb) => cb(res.data.token, 'user-refresh'))
-                                    }
+                                .then((res: any) => {
+                                    adminInfo.setToken(res.data.token, 'auth')
+                                    response.headers.batoken = `${res.data.token}`
+                                    window.requests.forEach((cb) => cb(res.data.token, 'admin-refresh'))
                                     window.requests = []
                                     return Axios(response.config)
                                 })
-                                .catch((err) => {
+                                .catch((err: any) => {
                                     if (isAdminApp()) {
                                         adminInfo.removeToken()
                                         if (router.currentRoute.value.name != 'adminLogin') {
@@ -196,9 +193,9 @@ function createAxios<Data = any, T = ApiPromise<Data>>(axiosConfig: AxiosRequest
                         }
                         router.push({ path: routerPath })
                     }
-                    // code不等于1, 页面then内的具体逻辑就不执行了
+                    // code不等于200, 页面then内的具体逻辑就不执行了
                     return Promise.reject(response.data)
-                } else if (options.showSuccessMessage && response.data && response.data.code == 1) {
+                } else if (options.showSuccessMessage && response.data && response.data.code == 200) {
                     ElNotification({
                         message: response.data.msg ? response.data.msg : i18n.global.t('axios.Operation successful'),
                         type: 'success',
@@ -207,10 +204,9 @@ function createAxios<Data = any, T = ApiPromise<Data>>(axiosConfig: AxiosRequest
                 }
             }
 
-            return options.reductDataFormat ? response.data : response
+            return options.reductDataFormat ? response.data.data : response
         },
         (error) => {
-            error.config && removePending(error.config)
             options.loading && closeLoading(options) // 关闭loading
             options.showErrorMessage && httpErrorStatusHandle(error) // 处理错误状态码
             return Promise.reject(error) // 错误继续返回给到具体页面
@@ -219,6 +215,32 @@ function createAxios<Data = any, T = ApiPromise<Data>>(axiosConfig: AxiosRequest
     return Axios(axiosConfig) as T
 }
 
+// 创建适配器函数以兼容 UnifiedRequestor 类型
+const createAxiosAdapter = <Data = any, T = ApiPromise<Data>>(
+    config: any,
+    options?: Options,
+    loading?: Partial<Omit<LoadingOptions, 'target' | 'parent'>>
+): T => {
+    // 转换 onUploadProgress 和 onDownloadProgress 以兼容 AxiosProgressEvent
+    const axiosConfig: AxiosRequestConfig<any> = {
+        ...config,
+        onUploadProgress: config.onUploadProgress
+            ? (progressEvent: AxiosProgressEvent) => {
+                  // 将 AxiosProgressEvent 适配为泛型 ProgressEvent
+                  config.onUploadProgress?.(progressEvent as any)
+              }
+            : undefined,
+        onDownloadProgress: config.onDownloadProgress
+            ? (progressEvent: AxiosProgressEvent) => {
+                  // 将 AxiosProgressEvent 适配为泛型 ProgressEvent
+                  config.onDownloadProgress?.(progressEvent as any)
+              }
+            : undefined,
+    }
+    return createAxios(axiosConfig, options, loading as LoadingOptions)
+}
+
+inject(createAxiosAdapter)
 export default createAxios
 
 /**
@@ -226,8 +248,6 @@ export default createAxios
  * @param {*} error
  */
 function httpErrorStatusHandle(error: any) {
-    // 处理被取消的请求
-    if (axios.isCancel(error)) return console.error(i18n.global.t('axios.Automatic cancellation due to duplicate request:') + error.message)
     let message = ''
     if (error && error.response) {
         switch (error.response.status) {
@@ -297,80 +317,20 @@ function closeLoading(options: Options) {
     }
 }
 
-/**
- * 储存每个请求的唯一cancel回调, 以此为标识
- */
-function addPending(config: AxiosRequestConfig) {
-    const pendingKey = getPendingKey(config)
-    config.cancelToken =
-        config.cancelToken ||
-        new axios.CancelToken((cancel) => {
-            if (!pendingMap.has(pendingKey)) {
-                pendingMap.set(pendingKey, cancel)
-            }
-        })
-}
-
-/**
- * 删除重复的请求
- */
-function removePending(config: AxiosRequestConfig) {
-    const pendingKey = getPendingKey(config)
-    if (pendingMap.has(pendingKey)) {
-        const cancelToken = pendingMap.get(pendingKey)
-        cancelToken(pendingKey)
-        pendingMap.delete(pendingKey)
-    }
-}
-
-/**
- * 生成每个请求的唯一key
- */
-function getPendingKey(config: AxiosRequestConfig) {
-    let { data } = config
-    const { url, method, params, headers } = config
-    if (typeof data === 'string') data = JSON.parse(data) // response里面返回的config.data是个字符串对象
-    return [
-        url,
-        method,
-        headers && (headers as anyObj).batoken ? (headers as anyObj).batoken : '',
-        headers && (headers as anyObj)['ba-user-token'] ? (headers as anyObj)['ba-user-token'] : '',
-        JSON.stringify(params),
-        JSON.stringify(data),
-    ].join('&')
-}
-
-/**
- * 根据请求方法组装请求数据/参数
- */
-export function requestPayload(method: Method, data: anyObj) {
-    if (method == 'GET') {
-        return {
-            params: data,
-        }
-    } else if (method == 'POST') {
-        return {
-            data: data,
-        }
-    }
-}
-
 interface LoadingInstance {
     target: any
     count: number
 }
 interface Options {
-    // 是否开启取消重复请求, 默认为 true
-    cancelDuplicateRequest?: boolean
     // 是否开启loading层效果, 默认为false
     loading?: boolean
     // 是否开启简洁的数据结构响应, 默认为true
     reductDataFormat?: boolean
     // 是否开启接口错误信息展示,默认为true
     showErrorMessage?: boolean
-    // 是否开启code不为1时的信息提示, 默认为true
+    // 是否开启code不为200时的信息提示, 默认为true
     showCodeMessage?: boolean
-    // 是否开启code为1时的信息提示, 默认为false
+    // 是否开启code为200时的信息提示, 默认为false
     showSuccessMessage?: boolean
     // 当前请求使用另外的用户token
     anotherToken?: string

@@ -24,12 +24,12 @@
                     <img class="profile-avatar" :src="fullUrl('/static/images/avatar.png')" alt="" />
                     <div class="content">
                         <el-form @keyup.enter="onSubmitPre()" ref="formRef" :rules="rules" size="large" :model="form">
-                            <el-form-item prop="username">
+                            <el-form-item prop="account">
                                 <el-input
-                                    ref="usernameRef"
+                                    ref="accountRef"
                                     type="text"
                                     clearable
-                                    v-model="form.username"
+                                    v-model="form.account"
                                     :placeholder="t('login.Please enter an account')"
                                 >
                                     <template #prefix>
@@ -50,7 +50,6 @@
                                     </template>
                                 </el-input>
                             </el-form-item>
-                            <el-checkbox v-model="form.keep" :label="t('login.Hold session')" size="default"></el-checkbox>
                             <el-form-item>
                                 <el-button
                                     :loading="state.submitLoading"
@@ -72,17 +71,15 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, reactive, nextTick, useTemplateRef } from 'vue'
+import { onMounted, onBeforeUnmount, reactive, useTemplateRef } from 'vue'
 import * as pageBubble from '/@/utils/pageBubble'
 import { useI18n } from 'vue-i18n'
 import { editDefaultLang } from '/@/lang/index'
 import { useConfig } from '/@/stores/config'
 import { useAdminInfo } from '/@/stores/adminInfo'
-import { login } from '/@/api/backend'
-import { uuid } from '/@/utils/random'
+import { login, type LoginParams } from '/@/api/backend/user'
 import { buildValidatorData } from '/@/utils/validate'
 import router from '/@/router'
-import clickCaptcha from '/@/components/clickCaptcha'
 import toggleDark from '/@/utils/useDark'
 import { fullUrl } from '/@/utils/common'
 import { adminBaseRoutePath } from '/@/router/static/adminBase'
@@ -93,19 +90,10 @@ const adminInfo = useAdminInfo()
 toggleDark(config.layout.isDark)
 
 const formRef = useTemplateRef('formRef')
-const usernameRef = useTemplateRef('usernameRef')
-const passwordRef = useTemplateRef('passwordRef')
-
-const state = reactive({
-    showCaptcha: false,
-    submitLoading: false,
-})
-const form = reactive({
-    username: '',
-    password: '',
-    keep: false,
-    captchaId: uuid(),
-    captchaInfo: '',
+const state = reactive({ submitLoading: false })
+const form = reactive<LoginParams>({
+    account: 'admin',
+    password: 'admin123',
 })
 
 const { t } = useI18n()
@@ -116,27 +104,10 @@ const rules = reactive({
     password: [buildValidatorData({ name: 'required', message: t('login.Please input a password') }), buildValidatorData({ name: 'password' })],
 })
 
-const focusInput = () => {
-    if (form.username === '') {
-        usernameRef.value?.focus()
-    } else if (form.password === '') {
-        passwordRef.value?.focus()
-    }
-}
-
 onMounted(() => {
     timer = window.setTimeout(() => {
         pageBubble.init()
     }, 1000)
-
-    login('get')
-        .then((res) => {
-            state.showCaptcha = res.data.captcha
-            nextTick(() => focusInput())
-        })
-        .catch((err) => {
-            console.log(err)
-        })
 })
 
 onBeforeUnmount(() => {
@@ -147,26 +118,17 @@ onBeforeUnmount(() => {
 const onSubmitPre = () => {
     formRef.value?.validate((valid) => {
         if (valid) {
-            if (state.showCaptcha) {
-                clickCaptcha(form.captchaId, (captchaInfo: string) => onSubmit(captchaInfo))
-            } else {
-                onSubmit()
-            }
+            onSubmit()
         }
     })
 }
 
-const onSubmit = (captchaInfo = '') => {
+const onSubmit = async() => {
     state.submitLoading = true
-    form.captchaInfo = captchaInfo
-    login('post', form)
-        .then((res) => {
-            adminInfo.dataFill(res.data.userInfo, false)
-            router.push({ path: adminBaseRoutePath })
-        })
-        .finally(() => {
-            state.submitLoading = false
-        })
+    const data = await login(form)
+    adminInfo.dataFill(data, false)
+    router.push({ path: adminBaseRoutePath })
+    state.submitLoading = false
 }
 </script>
 
