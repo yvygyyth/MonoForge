@@ -6,7 +6,7 @@ import { createHtmlPlugin } from 'vite-plugin-html'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '/official-website/',
+  base: '.',
   plugins: [
     vue(),
     inject({
