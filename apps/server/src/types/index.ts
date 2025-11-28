@@ -1,0 +1,1 @@
+export type JsonString<T> = string & { __json__: T }
