@@ -9,7 +9,7 @@ const requestor = createRequestor({
 
 
 export const login = (data: LoginParams) => {
-    return requestor.post<LoginReturn>('/users/login', data)
+    return requestor.post<ApiPromise<LoginReturn>>('/users/login', data)
 }
 
 

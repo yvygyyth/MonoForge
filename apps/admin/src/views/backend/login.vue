@@ -125,8 +125,8 @@ const onSubmitPre = () => {
 
 const onSubmit = async() => {
     state.submitLoading = true
-    const data = await login(form)
-    adminInfo.dataFill(data, false)
+    const res = await login(form)
+    adminInfo.dataFill(res.data, false)
     router.push({ path: adminBaseRoutePath })
     state.submitLoading = false
 }

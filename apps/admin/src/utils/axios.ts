@@ -204,7 +204,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
                 }
             }
 
-            return options.reductDataFormat ? response.data.data : response
+            return options.reductDataFormat ? response.data : response
         },
         (error) => {
             options.loading && closeLoading(options) // 关闭loading

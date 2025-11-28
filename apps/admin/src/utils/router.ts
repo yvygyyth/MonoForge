@@ -91,32 +91,6 @@ export const onClickMenu = (menu: RouteRecordRaw) => {
     }
 }
 
-/**
- * 处理前台的路由
- * @param routes 路由规则
- * @param menus 会员中心菜单路由规则
- */
-export const handleFrontendRoute = (routes: any, menus: any) => {
-    const siteConfig = useSiteConfig()
-    const memberCenter = useMemberCenter()
-    const viewsComponent = import.meta.glob('/src/views/frontend/**/*.vue')
-
-    if (routes.length) {
-        addRouteAll(viewsComponent, routes, '', true)
-        memberCenter.mergeAuthNode(handleAuthNode(routes, '/'))
-        siteConfig.setHeadNav(handleMenuRule(routes, '/', ['nav']))
-        memberCenter.mergeNavUserMenus(handleMenuRule(routes, '/', ['nav_user_menu']))
-    }
-    if (menus.length && isEmpty(memberCenter.state.viewRoutes)) {
-        addRouteAll(viewsComponent, menus, memberCenterBaseRoute.name as string)
-        const menuMemberCenterBaseRoute = (memberCenterBaseRoute.path as string) + '/'
-        memberCenter.mergeAuthNode(handleAuthNode(menus, menuMemberCenterBaseRoute))
-
-        memberCenter.mergeNavUserMenus(handleMenuRule(menus, '/', ['nav_user_menu']))
-        memberCenter.setShowHeadline(menus.length > 1)
-        memberCenter.setViewRoutes(handleMenuRule(menus, menuMemberCenterBaseRoute))
-    }
-}
 
 /**
  * 处理后台的路由

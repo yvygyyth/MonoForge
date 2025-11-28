@@ -20,9 +20,9 @@ export const useSiteConfig = defineStore('siteConfig', {
         }
     },
     actions: {
-        dataFill(state: SiteConfig) {
+        dataFill(state: Partial<SiteConfig>) {
             // 使用 this.$patch(state) 时 headNav 的类型异常，直接赋值
-            this.$state = state
+            this.$state = { ...this.$state, ...state } as SiteConfig
         },
         setHeadNav(headNav: RouteRecordRaw[]) {
             this.headNav = headNav
