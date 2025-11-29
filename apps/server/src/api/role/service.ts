@@ -5,7 +5,7 @@ import type {
     GetRolesPageParams
 } from "@/api/role/model";
 import type { PaginatedResult } from "@/common/utils/queryBuilder";
-import type { Permission } from "@/api/permission/model";
+import type { PermissionAny } from "@/api/permission/model";
 import { permissionService } from "@/api/permission/service";
 import { RoleRepository } from "@/api/role/repository";
 import { logger } from "@/server";
@@ -109,7 +109,7 @@ export class RoleService {
     /**
      * 获取角色的权限列表（完整信息）
      */
-    getRolePermissions(roleId: number): Permission[] {
+    getRolePermissions(roleId: number): PermissionAny[] {
         try {
             // 检查角色是否存在
             const role = this.roleRepository.findRoleById(roleId);

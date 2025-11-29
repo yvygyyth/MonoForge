@@ -5,7 +5,6 @@ export const permissionTableSql = `
     -- ==============================
     CREATE TABLE IF NOT EXISTS permissions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,       
-        code TEXT UNIQUE NOT NULL,                  
         name TEXT NOT NULL,                         
         type INTEGER NOT NULL DEFAULT 2,            
         meta TEXT DEFAULT NULL,                     -- JSON格式，存储method和route等扩展信息
@@ -16,14 +15,13 @@ export const permissionTableSql = `
         
         CHECK (id IS NULL OR id != parent_id)
     );
-`;
+`
 
 // 索引语句
 export const permissionIndexSql = `
     -- ==============================
     -- 索引优化
     -- ==============================
-    CREATE INDEX IF NOT EXISTS idx_permissions_code ON permissions(code);
     CREATE INDEX IF NOT EXISTS idx_permissions_parent_id ON permissions(parent_id);
     CREATE INDEX IF NOT EXISTS idx_permissions_type ON permissions(type);
-`;
+`
