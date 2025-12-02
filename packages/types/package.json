@@ -1,0 +1,35 @@
+{
+    "name": "@zjasjs/types",
+    "version": "1.0.0",
+    "description": "Shared types and Zod schemas for zjasjs monorepo",
+    "main": "./dist/index.js",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.mjs",
+            "require": "./dist/index.js"
+        },
+        "./src/*": "./src/*"
+    },
+    "scripts": {
+        "build": "tsup",
+        "build:watch": "tsup --watch",
+        "dev": "tsup --watch",
+        "type-check": "tsc --noEmit",
+        "clean": "rm -rf dist"
+    },
+    "dependencies": {
+        "http-status-codes": "2.3.0",
+        "zod": "3.25.76"
+    },
+    "devDependencies": {
+        "tsup": "8.5.0",
+        "typescript": "5.9.2"
+    },
+    "files": [
+        "dist",
+        "src"
+    ]
+}

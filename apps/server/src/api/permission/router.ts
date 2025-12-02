@@ -1,10 +1,10 @@
 import express, { type Router } from "express";
 import {
-    GetPermissionSchema,
-    SavePermissionSchema,
-    GetPermissionNodesSchema,
-    GetPermissionsByIdsSchema,
-} from "@/api/permission/model";
+    GetPermissionRequestSchema,
+    SavePermissionRequestSchema,
+    GetPermissionNodesRequestSchema,
+    GetPermissionsByIdsRequestSchema,
+} from "@zjasjs/types";
 import { validateRequest } from "@/common/utils/httpHandlers";
 import { permissionController } from "./controller";
 
@@ -18,19 +18,19 @@ export const permissionRouter: Router = express.Router();
 permissionRouter.get("/tree", permissionController.getPermissionTree);
 
 // 获取权限节点接口（根据parent_id获取子权限或根权限）
-permissionRouter.post("/nodes", validateRequest(GetPermissionNodesSchema), permissionController.getPermissionNodes);
+permissionRouter.post("/nodes", validateRequest(GetPermissionNodesRequestSchema), permissionController.getPermissionNodes);
 
 // 根据ID获取单个权限
-permissionRouter.get("/:id", validateRequest(GetPermissionSchema), permissionController.getPermission);
+permissionRouter.get("/:id", validateRequest(GetPermissionRequestSchema), permissionController.getPermission);
 
 // 权限保存接口 (根据是否有id自动判断创建或更新)
-permissionRouter.post("/save", validateRequest(SavePermissionSchema), permissionController.savePermission);
+permissionRouter.post("/save", validateRequest(SavePermissionRequestSchema), permissionController.savePermission);
 
 // 删除权限接口
-permissionRouter.delete("/:id", validateRequest(GetPermissionSchema), permissionController.deletePermission);
+permissionRouter.delete("/:id", validateRequest(GetPermissionRequestSchema), permissionController.deletePermission);
 
 // 批量获取权限接口
-permissionRouter.post("/batch", validateRequest(GetPermissionsByIdsSchema), permissionController.getPermissionsByIds);
+permissionRouter.post("/batch", validateRequest(GetPermissionsByIdsRequestSchema), permissionController.getPermissionsByIds);
 
 // ==============================
 // 权限检查相关路由 (可选，用于前端权限验证)

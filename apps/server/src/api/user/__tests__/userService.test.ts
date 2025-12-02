@@ -2,14 +2,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import type { User, CreateUserParams, UpdateUserParams, QueryUsersParams } from "@/api/user/model";
 import { UserService, AuthService } from "@/api/user/service";
-import { dbManager } from "@/db";
+import { db } from "@/db";
 
 describe("UserService", () => {
 	let userService: UserService;
 
 	beforeAll(() => {
-		// 数据库在 dbManager 构造时已初始化
-		expect(dbManager.getDB()).toBeDefined();
+		// 数据库已初始化
+		expect(db).toBeDefined();
 		userService = new UserService();
 	});
 

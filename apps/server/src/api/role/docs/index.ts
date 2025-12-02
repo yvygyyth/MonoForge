@@ -9,7 +9,7 @@ import {
     SaveRoleSchema,
     GetRolesPageSchema,
 } from "../model";
-import { PermissionSchema } from "@/api/permission/model";
+import { PermissionResponseSchema } from "@zjasjs/types";
 
 export const roleRegistry = new OpenAPIRegistry();
 
@@ -93,5 +93,5 @@ roleRegistry.registerPath({
     summary: "获取角色的权限列表",
     description: "获取指定角色拥有的所有权限完整信息",
     request: { params: GetRoleSchema.shape.params },
-    responses: createApiResponse(z.array(PermissionSchema), "角色权限获取成功"),
+    responses: createApiResponse(z.array(PermissionResponseSchema), "角色权限获取成功"),
 });

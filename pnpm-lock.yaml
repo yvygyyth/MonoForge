@@ -165,6 +165,9 @@ importers:
       '@net-vert/core':
         specifier: ^0.5.1
         version: 0.5.1
+      '@zjasjs/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       arg-singleton:
         specifier: ^1.2.0
         version: 1.2.0
@@ -332,6 +335,22 @@ importers:
       vite-plugin-html:
         specifier: ^3.2.0
         version: 3.2.2(vite@7.2.4(@types/node@22.19.1)(jiti@2.6.1)(sass@1.83.0)(terser@5.44.1)(tsx@4.20.4)(yaml@2.8.1))
+
+  packages/types:
+    dependencies:
+      http-status-codes:
+        specifier: 2.3.0
+        version: 2.3.0
+      zod:
+        specifier: 3.25.76
+        version: 3.25.76
+    devDependencies:
+      tsup:
+        specifier: 8.5.0
+        version: 8.5.0(jiti@2.6.1)(postcss@8.5.6)(tsx@4.20.4)(typescript@5.9.2)(yaml@2.8.1)
+      typescript:
+        specifier: 5.9.2
+        version: 5.9.2
 
 packages:
 

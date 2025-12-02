@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { SavePermissionSchema, Method, PermissionType, AccessLevel } from '@/api/permission/model'
+import { SavePermissionRequestSchema, Method, PermissionType, AccessLevel } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
 
 describe('SavePermission 功能测试', () => {
-    describe('SavePermissionSchema 校验测试', () => {
+    describe('SavePermissionRequestSchema 校验测试', () => {
         it('应该通过 - 创建新权限（不包含id）', () => {
             const testData = {
                 body: {
@@ -16,7 +16,7 @@ describe('SavePermission 功能测试', () => {
                 }
             }
 
-            const result = SavePermissionSchema.parse(testData)
+            const result = SavePermissionRequestSchema.parse(testData)
             expect(result).toBeDefined()
             expect(result.body.name).toBe('新权限')
             expect(result.body.type).toBe(PermissionType.MODULE)
@@ -35,7 +35,7 @@ describe('SavePermission 功能测试', () => {
                 }
             }
 
-            const result = SavePermissionSchema.parse(testData)
+            const result = SavePermissionRequestSchema.parse(testData)
             expect(result).toBeDefined()
             // 注意：由于union类型的匹配顺序，id字段可能会被过滤掉
             // 但其他字段应该正确解析
@@ -55,7 +55,7 @@ describe('SavePermission 功能测试', () => {
                 }
             }
 
-            const result = SavePermissionSchema.parse(testData)
+            const result = SavePermissionRequestSchema.parse(testData)
             expect(result).toBeDefined()
             expect(result.body.type).toBe(PermissionType.API)
             expect((result.body.meta as { method: string }).method).toBe(Method.POST)
@@ -71,7 +71,7 @@ describe('SavePermission 功能测试', () => {
             }
 
             expect(() => {
-                SavePermissionSchema.parse(testData)
+                SavePermissionRequestSchema.parse(testData)
             }).toThrow()
         })
 
@@ -85,7 +85,7 @@ describe('SavePermission 功能测试', () => {
             }
 
             expect(() => {
-                SavePermissionSchema.parse(testData)
+                SavePermissionRequestSchema.parse(testData)
             }).toThrow()
         })
 
@@ -98,7 +98,7 @@ describe('SavePermission 功能测试', () => {
             }
 
             expect(() => {
-                SavePermissionSchema.parse(testData)
+                SavePermissionRequestSchema.parse(testData)
             }).toThrow()
         })
     })

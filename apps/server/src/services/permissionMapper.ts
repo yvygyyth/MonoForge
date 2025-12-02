@@ -1,11 +1,10 @@
-import { AccessLevel, PermissionType, PermissionMetaApiSchema } from '@/api/permission/model'
+import { AccessLevel, PermissionType, PermissionMetaApiSchema, type PermissionApiResponse, type PermissionAnyResponse } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
 import { logger } from '@/server'
 import { singleton } from 'arg-singleton'
 import { pathToRegexp } from 'path-to-regexp'
 import { roleService } from '@/api/role/service'
 import { Events, eventManager } from '@/common/utils/eventManager'
-import type { PermissionApi, PermissionAny } from '@/api/permission/type'
 import type { Role } from '@/api/role/type'
 import { z } from 'zod'
 
@@ -188,7 +187,7 @@ export class PermissionMapper {
      * 重新初始化整个权限映射表以确保数据一致性
      * @param permission 更新的权限（可能是任意类型，但后台服务主要校验 API 权限）
      */
-    private handlePermissionUpdate(permission: PermissionAny): void {
+    private handlePermissionUpdate(permission: PermissionAnyResponse): void {
         try {
             this.initialize()
         } catch (error) {

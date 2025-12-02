@@ -25,7 +25,7 @@ export const fileTableSql = `
         chunk_hashs TEXT DEFAULT NULL,            -- JSON 数组: [hash_id1, hash_id2, ...] 记录块顺序
         created_at INTEGER DEFAULT (strftime('%s','now'))
     );
-`;
+`
 
 // 索引语句
 export const fileIndexSql = `
@@ -34,4 +34,4 @@ export const fileIndexSql = `
     CREATE INDEX IF NOT EXISTS idx_file_hashes_cite ON file_hashes(cite);         -- 按引用次数查询
     CREATE UNIQUE INDEX IF NOT EXISTS idx_files_file_hash ON files(file_hash);      -- 文件最终 hash 查询
     CREATE INDEX IF NOT EXISTS idx_files_created_at ON files(created_at);           -- 按创建时间查询
-`;
+`

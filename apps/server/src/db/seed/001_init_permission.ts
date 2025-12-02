@@ -2,9 +2,9 @@ import type { Express } from 'express'
 import expressListEndpoints from 'express-list-endpoints'
 import { z } from 'zod'
 import { shouldSkipRoute } from './skipPatterns'
-import type { SavePermissionParams } from '@/api/permission/type'
+import type { SavePermissionRequest } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
-import { Method, PermissionType, AccessLevel, PermissionMetaApiSchema } from '@/api/permission/model'
+import { Method, PermissionType, AccessLevel, PermissionMetaApiSchema } from '@zjasjs/types'
 import { generatePermissionCode } from '@/services/permissionMapper'
 
 interface RouteInfo {
@@ -100,7 +100,7 @@ function createModulePermission(module: string): number | null {
         return existingPermissions.data[0].id
     }
 
-    const permissionParams: SavePermissionParams = {
+    const permissionParams: SavePermissionRequest = {
         name: moduleName,
         type: PermissionType.MODULE,
         access_level: AccessLevel.PRIVATE,
@@ -145,7 +145,7 @@ function createPermissionForRoute(path: string, method: string, parent_id?: numb
     }
 
     const permissionCode = generatePermissionCode(path, method)
-    const permissionParams: SavePermissionParams = {
+    const permissionParams: SavePermissionRequest = {
         name: permissionCode,
         type: PermissionType.API,
         meta: meta,

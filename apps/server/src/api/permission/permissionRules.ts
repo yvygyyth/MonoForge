@@ -1,5 +1,4 @@
-import { PermissionType, SavePermissionParams, AccessLevel, PermissionMetaApiSchema } from './model'
-import { z } from 'zod'
+import { PermissionType, SavePermissionRequest, AccessLevel, PermissionMetaApiSchema } from '@zjasjs/types'
 
 // 位掩码定义
 const ALLOWED_PUBLIC = 0b001 // 1
@@ -8,7 +7,7 @@ const ALLOWED_PRIVATE = 0b100 // 4
 const ALLOWED_ALL = ALLOWED_PUBLIC | ALLOWED_PROTECTED | ALLOWED_PRIVATE // 7
 
 // 从 meta 中生成权限标识符（用于匹配）
-function generatePermissionKey(p: SavePermissionParams): string | null {
+function generatePermissionKey(p: SavePermissionRequest): string | null {
     if (p.type === PermissionType.API && p.meta) {
         const metaResult = PermissionMetaApiSchema.safeParse(p.meta)
         if (metaResult.success) {
@@ -21,7 +20,7 @@ function generatePermissionKey(p: SavePermissionParams): string | null {
 
 // 第一层按 type 分类，第二层为具体规则
 type Rule = {
-    match: (p: SavePermissionParams) => boolean
+    match: (p: SavePermissionRequest) => boolean
     allowed: number // 位掩码
 }
 
@@ -92,7 +91,7 @@ const rules: RuleGroup[] = [
 ]
 
 // 生成 allowed_access_levels
-export function getAllowedAccessLevels(p: SavePermissionParams): number {
+export function getAllowedAccessLevels(p: SavePermissionRequest): number {
     const group = rules.find((g) => g.type === p.type)
     if (!group) return ALLOWED_ALL
 

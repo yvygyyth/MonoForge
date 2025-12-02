@@ -1,21 +1,22 @@
-import { z } from "zod";
-import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
-import { createApiResponse } from "@/api-docs/openAPIResponseBuilders";
-import { jsonBody } from "@/api-docs/openAPIRequestBuilders";
+import { z } from 'zod'
+import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
+import { createApiResponse } from '@/api-docs/openAPIResponseBuilders'
+import { jsonBody } from '@/api-docs/openAPIRequestBuilders'
 import {
-    PermissionSchema,
-    PermissionNodeSchema,
-    GetPermissionSchema,
-    SavePermissionSchema,
-    GetPermissionNodesSchema,
-    GetPermissionsByIdsSchema,
-} from "../model";
+    PermissionResponseSchema,
+    PermissionNodeResponseSchema,
+    PermissionTreeResponseSchema,
+    GetPermissionRequestSchema,
+    SavePermissionRequestSchema,
+    GetPermissionNodesRequestSchema,
+    GetPermissionsByIdsRequestSchema
+} from '@zjasjs/types'
 
-export const permissionRegistry = new OpenAPIRegistry();
+export const permissionRegistry = new OpenAPIRegistry()
 
 // 注册数据模型
-permissionRegistry.register("Permission", PermissionSchema);
-permissionRegistry.register("PermissionNode", PermissionNodeSchema);
+permissionRegistry.register('Permission', PermissionResponseSchema)
+permissionRegistry.register('PermissionNode', PermissionNodeResponseSchema)
 
 // ==============================
 // 权限相关接口文档
@@ -23,77 +24,79 @@ permissionRegistry.register("PermissionNode", PermissionNodeSchema);
 
 // 获取权限树
 permissionRegistry.registerPath({
-    method: "get",
-    path: "/permissions/tree",
-    tags: ["Permission"],
-    summary: "获取完整权限树",
-    description: "获取系统中所有权限的树形结构",
-    responses: createApiResponse(z.array(PermissionSchema), "权限树获取成功"),
-});
+    method: 'get',
+    path: '/permissions/tree',
+    tags: ['Permission'],
+    summary: '获取完整权限树',
+    description: '获取系统中所有权限的树形结构',
+    responses: createApiResponse(z.array(PermissionTreeResponseSchema), '权限树获取成功')
+})
 
 // 获取权限节点
 permissionRegistry.registerPath({
-    method: "post",
-    path: "/permissions/nodes",
-    tags: ["Permission"],
-    summary: "获取权限节点",
-    description: "根据parent_id获取权限节点。不传parent_id则返回根权限（parent_id为null的权限），传入parent_id则返回该父权限下的子权限。返回的每个节点都包含hasChildren属性，告诉客户端该节点是否还有子节点",
-    request: jsonBody(GetPermissionNodesSchema.shape.body),
+    method: 'post',
+    path: '/permissions/nodes',
+    tags: ['Permission'],
+    summary: '获取权限节点',
+    description:
+        '根据parent_id获取权限节点。不传parent_id则返回根权限（parent_id为null的权限），传入parent_id则返回该父权限下的子权限。返回的每个节点都包含hasChildren属性，告诉客户端该节点是否还有子节点',
+    request: jsonBody(GetPermissionNodesRequestSchema.shape.body),
     responses: {
         200: {
-            description: "权限节点获取成功",
+            description: '权限节点获取成功',
             content: {
-                "application/json": {
+                'application/json': {
                     schema: z.object({
                         success: z.boolean(),
                         message: z.string(),
-                        data: z.array(PermissionNodeSchema)
+                        data: z.array(PermissionNodeResponseSchema)
                     })
                 }
             }
         }
     }
-});
+})
 
 // 根据ID获取权限
 permissionRegistry.registerPath({
-    method: "get",
-    path: "/permissions/{id}",
-    tags: ["Permission"],
-    summary: "根据ID获取单个权限",
-    request: { params: GetPermissionSchema.shape.params },
-    responses: createApiResponse(PermissionSchema, "权限获取成功"),
-});
+    method: 'get',
+    path: '/permissions/{id}',
+    tags: ['Permission'],
+    summary: '根据ID获取单个权限',
+    request: { params: GetPermissionRequestSchema.shape.params },
+    responses: createApiResponse(PermissionResponseSchema, '权限获取成功')
+})
 
 // 权限保存接口
 permissionRegistry.registerPath({
-    method: "post",
-    path: "/permissions/save",
-    tags: ["Permission"],
-    summary: "权限保存接口",
-    description: "根据是否有id自动判断创建或更新权限。注意：客户端无法创建type=3的权限，且无法修改type=3权限除name以外的属性",
-    request: jsonBody(SavePermissionSchema.shape.body),
-    responses: createApiResponse(PermissionSchema, "权限保存成功"),
-});
+    method: 'post',
+    path: '/permissions/save',
+    tags: ['Permission'],
+    summary: '权限保存接口',
+    description:
+        '根据是否有id自动判断创建或更新权限。注意：客户端无法创建type=3的权限，且无法修改type=3权限除name以外的属性',
+    request: jsonBody(SavePermissionRequestSchema.shape.body),
+    responses: createApiResponse(PermissionResponseSchema, '权限保存成功')
+})
 
 // 删除权限
 permissionRegistry.registerPath({
-    method: "delete",
-    path: "/permissions/{id}",
-    tags: ["Permission"],
-    summary: "删除权限",
-    description: "删除指定权限，会递归删除子权限",
-    request: { params: GetPermissionSchema.shape.params },
-    responses: createApiResponse(z.object({ deleted: z.boolean() }), "权限删除成功"),
-});
+    method: 'delete',
+    path: '/permissions/{id}',
+    tags: ['Permission'],
+    summary: '删除权限',
+    description: '删除指定权限，会递归删除子权限',
+    request: { params: GetPermissionRequestSchema.shape.params },
+    responses: createApiResponse(z.object({ deleted: z.boolean() }), '权限删除成功')
+})
 
 // 批量获取权限
 permissionRegistry.registerPath({
-    method: "post",
-    path: "/permissions/batch",
-    tags: ["Permission"],
-    summary: "批量获取权限",
-    description: "根据权限ID数组批量获取权限信息",
-    request: jsonBody(GetPermissionsByIdsSchema.shape.body),
-    responses: createApiResponse(z.array(PermissionSchema), "权限批量获取成功"),
-});
+    method: 'post',
+    path: '/permissions/batch',
+    tags: ['Permission'],
+    summary: '批量获取权限',
+    description: '根据权限ID数组批量获取权限信息',
+    request: jsonBody(GetPermissionsByIdsRequestSchema.shape.body),
+    responses: createApiResponse(z.array(PermissionResponseSchema), '权限批量获取成功')
+})

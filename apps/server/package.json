@@ -20,6 +20,7 @@
     "dependencies": {
         "@asteasolutions/zod-to-openapi": "7.3.4",
         "@net-vert/core": "^0.5.1",
+        "@zjasjs/types": "workspace:*",
         "arg-singleton": "^1.2.0",
         "bcrypt": "^6.0.0",
         "better-sqlite3": "^12.2.0",

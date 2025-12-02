@@ -1,14 +1,15 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { GetRolesPageParams } from "@/api/role/model";
 import { RoleRepository } from "@/api/role/repository";
-import { dbManager } from "@/db";
+import { db } from "@/db";
+import { DatabasePath } from "@/common/utils/commonPath";
 
 describe("RoleRepository", () => {
     let roleRepository: RoleRepository;
 
     beforeAll(() => {
-        // 数据库在 dbManager 构造时已初始化
-        expect(dbManager.getDB()).toBeDefined();
+        // 已初始化
+        expect(db).toBeDefined();
         roleRepository = new RoleRepository();
     });
 
@@ -35,7 +36,7 @@ describe("RoleRepository", () => {
             expect(result.data.length).toBeLessThanOrEqual(10);
             console.log('result.data', result.data);
 
-            console.log('dbManager.getPath()', dbManager.getPath());
+            console.log('DatabasePath', DatabasePath);
             // 验证返回的角色包含权限信息
             result.data.forEach(role => {
                 expect(role.id).toBeDefined();

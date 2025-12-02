@@ -1,13 +1,12 @@
 import type {
-    Permission,
-    PermissionAny,
-    PermissionNode,
-    PermissionTree,
-    SavePermissionParams,
-    GetPermissionNodesParams,
-    GetPermissionsByIdsParams,
-    GetPermissionsListParams
-} from '@/api/permission/type'
+    PermissionAnyResponse,
+    PermissionNodeResponse,
+    PermissionTreeResponse,
+    SavePermissionRequest,
+    GetPermissionNodesRequest,
+    GetPermissionsByIdsRequest,
+    GetPermissionsListRequest
+} from '@zjasjs/types'
 import { PermissionRepository } from '@/api/permission/repository'
 import { logger } from '@/server'
 import { Events, eventManager } from '@/common/utils/eventManager'
@@ -26,7 +25,7 @@ export class PermissionService {
     /**
      * 获取权限树
      */
-    getPermissionTree(): PermissionTree[] {
+    getPermissionTree(): PermissionTreeResponse[] {
         try {
             const allPermissions = this.permissionRepository.findAllPermissions()
             return this.buildPermissionTree(allPermissions)
@@ -40,13 +39,13 @@ export class PermissionService {
     /**
      * 构建权限树的核心逻辑
      */
-    private buildPermissionTree(permissions: PermissionAny[]): PermissionTree[] {
-        const permissionMap = new Map<number, PermissionTree>()
-        const rootPermissions: PermissionTree[] = []
+    private buildPermissionTree(permissions: PermissionAnyResponse[]): PermissionTreeResponse[] {
+        const permissionMap = new Map<number, PermissionTreeResponse>()
+        const rootPermissions: PermissionTreeResponse[] = []
 
         // 将所有权限转换为PermissionTree格式并建立映射
         for (const permission of permissions) {
-            const treeNode: PermissionTree = {
+            const treeNode: PermissionTreeResponse = {
                 ...permission,
                 children: []
             }
@@ -78,7 +77,7 @@ export class PermissionService {
     /**
      * 获取权限节点（根据parent_id获取子权限或根权限）
      */
-    getPermissionNodes(params: GetPermissionNodesParams): PermissionNode[] {
+    getPermissionNodes(params: GetPermissionNodesRequest): PermissionNodeResponse[] {
         try {
             // 根据parent_id获取权限节点
             const permissions = this.permissionRepository.getPermissionNodesByParentId(params)
@@ -98,7 +97,7 @@ export class PermissionService {
     /**
      * 根据ID获取权限
      */
-    getPermissionById(id: number): PermissionAny {
+    getPermissionById(id: number): PermissionAnyResponse {
         try {
             const permission = this.permissionRepository.findPermissionById(id)
             if (!permission) {
@@ -115,7 +114,7 @@ export class PermissionService {
     /**
      * 校验权限参数（客户端数据限制）
      */
-    public validatePermissionParams(params: SavePermissionParams): SavePermissionParams {
+    public validatePermissionParams(params: SavePermissionRequest): SavePermissionRequest {
         try {
             // 客户端数据校验
             if ('id' in params && params.id) {
@@ -128,7 +127,7 @@ export class PermissionService {
                         id: params.id,
                         name: params.name,
                         access_level: params.access_level
-                    } as SavePermissionParams
+                    } as SavePermissionRequest
                 }
             } else {
                 // 创建操作：如果type为3，则直接报错
@@ -147,7 +146,7 @@ export class PermissionService {
     /**
      * 保存权限（根据是否有id自动判断创建或更新）
      */
-    savePermission(params: SavePermissionParams): PermissionAny {
+    savePermission(params: SavePermissionRequest): PermissionAnyResponse {
         try {
             // 自动计算allowed_access_levels字段
             const allowedAccessLevels = getAllowedAccessLevels(params)
@@ -202,7 +201,7 @@ export class PermissionService {
     /**
      * 批量获取权限（根据ID数组）
      */
-    getPermissionsByIds(params: GetPermissionsByIdsParams): PermissionAny[] {
+    getPermissionsByIds(params: GetPermissionsByIdsRequest): PermissionAnyResponse[] {
         try {
             const { ids } = params
 
@@ -232,7 +231,7 @@ export class PermissionService {
     /**
      * 获取权限列表（支持分页、类型筛选、名称搜索）
      */
-    getPermissionsList(params: GetPermissionsListParams) {
+    getPermissionsList(params: GetPermissionsListRequest) {
         try {
             // 获取权限列表
             return this.permissionRepository.getPermissionsList(params)

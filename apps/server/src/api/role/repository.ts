@@ -5,8 +5,8 @@ import type {
     UpsertRoleParams,
     GetRolesPageParams
 } from "@/api/role/model";
-import { QueryBuilder, type PaginatedResult } from "@/common/utils/queryBuilder";
-import { dbManager } from "@/db";
+import { QueryBuilder, type PaginatedResult } from "@/common/utils/db/queryBuilder";
+import { db } from "@/db";
 
 export class RoleRepository {
 
@@ -47,7 +47,7 @@ export class RoleRepository {
      * 获取所有角色（不包含权限信息）
      */
     findAllRoles(): Role[] {
-        const data = new QueryBuilder<Role>(dbManager.getDB(), "roles")
+        const data = new QueryBuilder<Role>(db, "roles")
             .select("*")
             .orderBy("created_at DESC")
             .execute()
@@ -62,7 +62,7 @@ export class RoleRepository {
         const limit = params.limit ?? 20;
         const [start, end] = params.time_range ?? [];
 
-        const qb = new QueryBuilder<any>(dbManager.getDB(), "roles r");
+        const qb = new QueryBuilder<any>(db, "roles r");
 
         // 动态条件
         const { data, total } = qb
@@ -93,7 +93,7 @@ export class RoleRepository {
      * 根据ID查找角色
      */
     findRoleById(id: number): Role | null {
-        const data = new QueryBuilder<Role>(dbManager.getDB(), "roles")
+        const data = new QueryBuilder<Role>(db, "roles")
             .select("*")
             .where("id = ?", [id])
             .execute()
@@ -105,7 +105,7 @@ export class RoleRepository {
      * 根据ID查找角色（包含权限信息）
      */
     findRoleWithPermissionsById(id: number): RoleWithPermissions | null {
-        const data = new QueryBuilder<any>(dbManager.getDB(), "roles r")
+        const data = new QueryBuilder<any>(db, "roles r")
             .select(
                 "r.id",
                 "r.name",
@@ -125,8 +125,7 @@ export class RoleRepository {
      * UPSERT角色 (使用INSERT ... ON CONFLICT语法)
      */
     upsertRole(params: UpsertRoleParams): Role {
-        const database = dbManager.getDB();
-        const stmt = database.prepare(`
+        const stmt = db.prepare(`
             INSERT INTO roles (id, name, description) 
             VALUES (?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
@@ -147,8 +146,7 @@ export class RoleRepository {
      * 删除角色
      */
     deleteRole(id: number): boolean {
-        const database = dbManager.getDB();
-        const stmt = database.prepare(`DELETE FROM roles WHERE id = ?`);
+        const stmt = db.prepare(`DELETE FROM roles WHERE id = ?`);
         const result = stmt.run(id);
         return result.changes > 0;
     }
@@ -161,7 +159,7 @@ export class RoleRepository {
      * 获取角色的所有权限ID
      */
     getRolePermissionIds(roleId: number): number[] {
-        const data = new QueryBuilder<RolePermission>(dbManager.getDB(), "role_permissions")
+        const data = new QueryBuilder<RolePermission>(db, "role_permissions")
             .select("permission_id")
             .where("role_id = ?", [roleId])
             .execute()
@@ -173,8 +171,6 @@ export class RoleRepository {
      * 设置角色权限（覆盖模式）
      */
     setRolePermissions(roleId: number, permissionIds: number[]): boolean {
-        const db = dbManager.getDB();
-
         const transaction = db.transaction(() => {
             // 1. 删除现有的角色权限关系
             const deleteStmt = db.prepare(`DELETE FROM role_permissions WHERE role_id = ?`);
@@ -206,7 +202,6 @@ export class RoleRepository {
         if (permissionIds.length === 0) return true;
 
         try {
-            const db = dbManager.getDB();
             const checkStmt = db.prepare(`SELECT id FROM role_permissions WHERE role_id = ? AND permission_id = ?`);
             const insertStmt = db.prepare(`INSERT INTO role_permissions (role_id, permission_id) VALUES (?, ?)`);
 
@@ -233,7 +228,7 @@ export class RoleRepository {
         if (roleIds.length === 0) return [];
 
         const placeholders = roleIds.map(() => '?').join(',');
-        const data = new QueryBuilder<RolePermission>(dbManager.getDB(), "role_permissions")
+        const data = new QueryBuilder<RolePermission>(db, "role_permissions")
             .select("DISTINCT permission_id")
             .where(`role_id IN (${placeholders})`, roleIds)
             .execute();

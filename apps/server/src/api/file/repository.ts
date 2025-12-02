@@ -1,16 +1,11 @@
-import { dbManager } from '@/db'
-import { QueryBuilder } from '@/common/utils/queryBuilder'
+import { db } from '@/db'
+import { QueryBuilder } from '@/common/utils/db/queryBuilder'
 import type { DatabaseResult, FileHash, FileHashInsert, BatchCheckResult, FileInfo, MergeFileParams } from './type'
 
 export class FileRepository {
-    // 延迟获取数据库连接，避免在模块加载时数据库未初始化
-    private get db() {
-        return dbManager.getDB()
-    }
-
     // 原子化方法：准备SQL语句
     private prepareStatement(sql: string) {
-        return this.db.prepare(sql)
+        return db.prepare(sql)
     }
 
     // 原子化方法：执行更新操作
@@ -26,13 +21,13 @@ export class FileRepository {
 
     // 原子化方法：事务封装
     private inTransaction<T>(fn: () => T): T {
-        const trx = this.db.transaction(fn)
+        const trx = db.transaction(fn)
         return trx()
     }
 
     // Hash校验接口：检查文件块是否存在
     checkChunkExists(hash: string): boolean {
-        const qb = new QueryBuilder<FileHash>(this.db, 'file_hashes')
+        const qb = new QueryBuilder<FileHash>(db, 'file_hashes')
         const result = qb.findUnique({ hash })
         return !!result
     }
@@ -46,7 +41,7 @@ export class FileRepository {
             RETURNING id
         `
 
-        const row = this.db.prepare<[string, number], FileHash>(sql).get(fileHash.hash, fileHash.size)
+        const row = db.prepare<[string, number], FileHash>(sql).get(fileHash.hash, fileHash.size)
         return row
     }
 
@@ -59,7 +54,7 @@ export class FileRepository {
                 VALUES (?, ?, ?, ?, ?)
                 RETURNING id, name, size, file_hash, file_type, chunk_hashs
             `
-            const row = this.db
+            const row = db
                 .prepare<[string, number, string, string, string], FileInfo>(insertSql)
                 .get(file.name, file.size, file.file_hash, file.file_type, chunk_hashs_str)
 
@@ -85,7 +80,7 @@ export class FileRepository {
             }
         }
 
-        const qb = new QueryBuilder<FileHash>(this.db, 'file_hashes')
+        const qb = new QueryBuilder<FileHash>(db, 'file_hashes')
         const existingChunks = qb.in('hash', hashes).execute()
 
         const existingHashes = existingChunks.map((chunk) => chunk.hash)
@@ -98,7 +93,7 @@ export class FileRepository {
     }
     // 获取文件块信息
     getFileHashByHash(hash: string): FileHash | null {
-        const qb = new QueryBuilder<FileHash>(this.db, 'file_hashes')
+        const qb = new QueryBuilder<FileHash>(db, 'file_hashes')
         const result = qb.findUnique({ hash })
         return result ?? null
     }
