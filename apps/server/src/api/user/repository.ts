@@ -1,11 +1,4 @@
-import type {
-    User,
-    UserRole,
-    SimpleUser,
-    CreateUserRepositoryParams,
-    UpdateUserRepositoryParams
-} from '@/api/user/model'
-import type { QueryUsersParams } from '@/api/user/type'
+import type { UserDb, SimpleUserDb, UserInsertRow, UserUpdateRow, QueryUsersParams, UserRoleDb } from '@/api/user/type'
 import { QueryBuilder, type PaginatedResult } from '@/common/utils/db/queryBuilder'
 import { verifyPassword } from '@/common/utils/crypto'
 import { db } from '@/db'
@@ -15,15 +8,15 @@ export class UserRepository {
      * 检查 UUID 是否存在
      */
     uuidExists(uuid: string): boolean {
-        const database = db
-        const stmt = database.prepare('SELECT COUNT(*) as count FROM accounts WHERE uuid = ?')
+        const stmt = db.prepare('SELECT COUNT(*) as count FROM accounts WHERE uuid = ?')
         const result = stmt.get(uuid) as { count: number }
         return result.count > 0
     }
+
     /**
-     * 将查询结果转换为User对象
+     * 将查询结果转换为UserDb对象
      */
-    private mapRowToUser(row: any): User {
+    private mapRowToUser(row: any): UserDb {
         return {
             id: row.id,
             uuid: row.uuid,
@@ -37,9 +30,9 @@ export class UserRepository {
     }
 
     /**
-     * 将查询结果转换为SimpleUser对象（不包含角色信息）
+     * 将查询结果转换为SimpleUserDb对象（不包含角色信息）
      */
-    private mapRowToSimpleUser(row: any): SimpleUser {
+    private mapRowToSimpleUser(row: any): SimpleUserDb {
         return {
             id: row.id,
             uuid: row.uuid,
@@ -50,11 +43,12 @@ export class UserRepository {
             created_at: row.created_at
         }
     }
+
     /**
      * 获取所有用户（包含角色信息）
      */
-    findAll(): User[] {
-        const qb = new QueryBuilder<User>(db, 'accounts a')
+    findAll(): UserDb[] {
+        const qb = new QueryBuilder<UserDb>(db, 'accounts a')
             .select(
                 'a.id',
                 'a.uuid',
@@ -77,8 +71,8 @@ export class UserRepository {
     /**
      * 获取所有用户（仅包含账户表和用户信息表，不包含角色）
      */
-    findAllSimple(): SimpleUser[] {
-        const qb = new QueryBuilder<SimpleUser>(db, 'accounts a')
+    findAllSimple(): SimpleUserDb[] {
+        const qb = new QueryBuilder<SimpleUserDb>(db, 'accounts a')
             .select('a.id', 'a.uuid', 'a.account', 'ui.password_hash', 'ui.nickname', 'ui.last_login', 'a.created_at')
             .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
             .orderBy('a.created_at DESC')
@@ -90,12 +84,12 @@ export class UserRepository {
     /**
      * 分页获取用户列表（使用扩展的 QueryBuilder）
      */
-    queryUsersByParams(params: QueryUsersParams): PaginatedResult<User> {
+    queryUsersByParams(params: QueryUsersParams): PaginatedResult<UserDb> {
         const page = params.page ?? 1
         const limit = params.limit ?? 10
         const [createdAfter, createdBefore] = params.timeRange ?? []
 
-        const qb = new QueryBuilder<User>(db, 'accounts a')
+        const qb = new QueryBuilder<UserDb>(db, 'accounts a')
             .select(
                 'a.id',
                 'a.uuid',
@@ -125,8 +119,8 @@ export class UserRepository {
     /**
      * 根据ID获取用户
      */
-    findById(id: number): User | null {
-        const qb = new QueryBuilder<User>(db, 'accounts a')
+    findById(id: number): UserDb | null {
+        const qb = new QueryBuilder<UserDb>(db, 'accounts a')
             .select(
                 'a.id',
                 'a.uuid',
@@ -151,8 +145,8 @@ export class UserRepository {
     /**
      * 根据账户名获取用户
      */
-    findByAccount(account: string): User | null {
-        const qb = new QueryBuilder<User>(db, 'accounts a')
+    findByAccount(account: string): UserDb | null {
+        const qb = new QueryBuilder<UserDb>(db, 'accounts a')
             .select(
                 'a.id',
                 'a.uuid',
@@ -178,8 +172,7 @@ export class UserRepository {
      * 删除用户
      */
     delete(id: number): boolean {
-        const database = db
-        const stmt = database.prepare(`DELETE FROM accounts WHERE id = ?`)
+        const stmt = db.prepare(`DELETE FROM accounts WHERE id = ?`)
         const result = stmt.run(id)
         return result.changes > 0
     }
@@ -188,8 +181,7 @@ export class UserRepository {
      * 更新最后登录时间
      */
     updateLastLogin(id: number): void {
-        const database = db
-        const stmt = database.prepare(`
+        const stmt = db.prepare(`
 			UPDATE user_info SET last_login = strftime('%s','now') WHERE user_id = ?
 		`)
         stmt.run(id)
@@ -198,7 +190,7 @@ export class UserRepository {
     /**
      * 验证用户密码
      */
-    async verifyPassword(account: string, password: string): Promise<User | null> {
+    async verifyPassword(account: string, password: string): Promise<UserDb | null> {
         const user = this.findByAccount(account)
         if (!user) return null
 
@@ -210,8 +202,7 @@ export class UserRepository {
      * 修改密码（Repository层只负责数据库操作，密码验证和哈希应在Service层处理）
      */
     updatePassword(id: number, hashedPassword: string): boolean {
-        const database = db
-        const stmt = database.prepare(`
+        const stmt = db.prepare(`
 			UPDATE user_info SET password_hash = ? WHERE user_id = ?
 		`)
         const result = stmt.run(hashedPassword, id)
@@ -222,11 +213,7 @@ export class UserRepository {
      * 获取用户的角色列表
      */
     getUserRoles(userId: number): number[] {
-        const database = db
-        const roles = new QueryBuilder<UserRole>(database, 'user_roles')
-            .select('role_id')
-            .eq('user_id', userId)
-            .execute()
+        const roles = new QueryBuilder<UserRoleDb>(db, 'user_roles').select('role_id').eq('user_id', userId).execute()
         return roles.map((row) => row.role_id)
     }
 
@@ -234,8 +221,7 @@ export class UserRepository {
      * 检查账户是否存在
      */
     accountExists(account: string): boolean {
-        const database = db
-        const stmt = database.prepare('SELECT COUNT(*) as count FROM accounts WHERE account = ?')
+        const stmt = db.prepare('SELECT COUNT(*) as count FROM accounts WHERE account = ?')
         const result = stmt.get(account) as { count: number }
         return result.count > 0
     }
@@ -244,8 +230,7 @@ export class UserRepository {
      * 检查账户是否被其他用户使用
      */
     accountExistsForOtherUser(account: string, excludeUserId: number): boolean {
-        const database = db
-        const stmt = database.prepare('SELECT COUNT(*) as count FROM accounts WHERE account = ? AND id != ?')
+        const stmt = db.prepare('SELECT COUNT(*) as count FROM accounts WHERE account = ? AND id != ?')
         const result = stmt.get(account, excludeUserId) as { count: number }
         return result.count > 0
     }
@@ -255,16 +240,14 @@ export class UserRepository {
      * 适用于前端多选择器场景，直接用新的角色列表覆盖用户的所有角色
      */
     setUserRoles(userId: number, roleIds: number[]): boolean {
-        const database = db
-
-        const transaction = database.transaction(() => {
+        const transaction = db.transaction(() => {
             // 1. 删除用户的所有现有角色
-            const deleteStmt = database.prepare('DELETE FROM user_roles WHERE user_id = ?')
+            const deleteStmt = db.prepare('DELETE FROM user_roles WHERE user_id = ?')
             deleteStmt.run(userId)
 
             // 2. 添加新的角色列表
             if (roleIds.length > 0) {
-                const insertStmt = database.prepare('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)')
+                const insertStmt = db.prepare('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)')
                 for (const roleId of roleIds) {
                     insertStmt.run(userId, roleId)
                 }
@@ -280,28 +263,26 @@ export class UserRepository {
     }
 
     /**
-     * 创建新用户（Repository层 - 简洁版）
+     * 创建新用户（Repository层）
      */
-    createUser(params: CreateUserRepositoryParams): User {
-        const database = db
-
-        const transaction = database.transaction(() => {
+    createUser(params: UserInsertRow & { roleIds?: number[] }): UserDb {
+        const transaction = db.transaction(() => {
             // 1. 创建账户
-            const accountStmt = database.prepare(`
+            const accountStmt = db.prepare(`
 				INSERT INTO accounts (uuid, account) VALUES (?, ?)
 			`)
             const accountResult = accountStmt.run(params.uuid, params.account)
             const userId = accountResult.lastInsertRowid as number
 
             // 2. 创建用户信息
-            const userInfoStmt = database.prepare(`
+            const userInfoStmt = db.prepare(`
 				INSERT INTO user_info (user_id, password_hash, nickname) VALUES (?, ?, ?)
 			`)
             userInfoStmt.run(userId, params.password_hash, params.nickname || null)
 
             // 3. 分配角色（如果有）
             if (params.roleIds && params.roleIds.length > 0) {
-                const roleStmt = database.prepare(`
+                const roleStmt = db.prepare(`
 					INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)
 				`)
                 for (const roleId of params.roleIds) {
@@ -320,17 +301,15 @@ export class UserRepository {
     }
 
     /**
-     * 更新用户（Repository层 - 简洁版）
+     * 更新用户（Repository层）
      */
-    updateUser(params: UpdateUserRepositoryParams): User {
-        const database = db
-
-        const transaction = database.transaction(() => {
-            const userId = params.id!
+    updateUser(params: UserUpdateRow & { roleIds?: number[] }): UserDb {
+        const transaction = db.transaction(() => {
+            const userId = params.id
 
             // 1. 更新账户信息
             if (params.account) {
-                const accountStmt = database.prepare(`
+                const accountStmt = db.prepare(`
 					UPDATE accounts SET account = ? WHERE id = ?
 				`)
                 const result = accountStmt.run(params.account, userId)
@@ -341,14 +320,14 @@ export class UserRepository {
 
             // 2. 更新用户信息
             if (params.password_hash) {
-                const passwordStmt = database.prepare(`
+                const passwordStmt = db.prepare(`
 					UPDATE user_info SET password_hash = ? WHERE user_id = ?
 				`)
                 passwordStmt.run(params.password_hash, userId)
             }
 
             if (params.nickname !== undefined) {
-                const nicknameStmt = database.prepare(`
+                const nicknameStmt = db.prepare(`
 					UPDATE user_info SET nickname = ? WHERE user_id = ?
 				`)
                 nicknameStmt.run(params.nickname, userId)
@@ -357,14 +336,14 @@ export class UserRepository {
             // 3. 更新角色（覆盖模式）
             if (params.roleIds !== undefined) {
                 // 删除现有角色
-                const deleteRolesStmt = database.prepare(`
+                const deleteRolesStmt = db.prepare(`
 					DELETE FROM user_roles WHERE user_id = ?
 				`)
                 deleteRolesStmt.run(userId)
 
                 // 添加新角色
                 if (params.roleIds.length > 0) {
-                    const addRoleStmt = database.prepare(`
+                    const addRoleStmt = db.prepare(`
 						INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)
 					`)
                     for (const roleId of params.roleIds) {
@@ -375,9 +354,11 @@ export class UserRepository {
         })
 
         transaction()
-        const user = this.findById(params.id!)
+        const user = this.findById(params.id)
         if (!user) throw new Error('Failed to update user')
 
         return user
     }
 }
+
+export const userRepository = new UserRepository()

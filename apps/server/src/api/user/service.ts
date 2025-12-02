@@ -1,12 +1,14 @@
 import type {
-    User,
-    SimpleUser,
-    CreateUserParams,
-    UpdateUserParams,
-    CreateUserRepositoryParams,
-    UpdateUserRepositoryParams
-} from '@/api/user/model'
-import type { QueryUsersParams } from '@/api/user/type'
+    CreateUserRequest,
+    UpdateUserRequest,
+    UserResponse,
+    SimpleUserResponse,
+    LoginRequest,
+    LoginResponse,
+    ChangePasswordRequest,
+    QueryUsersRequest
+} from '@zjasjs/types'
+import type { UserDb, SimpleUserDb, QueryUsersParams } from '@/api/user/type'
 import { UserRepository } from '@/api/user/repository'
 import type { PaginatedResult } from '@/common/utils/db/queryBuilder'
 import { signToken } from '@/common/utils/token'
@@ -21,10 +23,13 @@ export class UserService {
         this.userRepository = repository
     }
 
-    // Retrieves all users from the database
-    findAll(): User[] {
+    /**
+     * 获取所有用户
+     */
+    findAll(): UserResponse[] {
         try {
-            return this.userRepository.findAll()
+            const users = this.userRepository.findAll()
+            return this.mapUserDbToResponse(users)
         } catch (ex) {
             const errorMessage = `Error finding all users: ${(ex as Error).message}`
             logger.error(errorMessage)
@@ -32,10 +37,13 @@ export class UserService {
         }
     }
 
-    // 获取所有用户（仅包含账户表和用户信息表，不包含角色）
-    findAllSimple(): SimpleUser[] {
+    /**
+     * 获取所有用户（仅包含账户表和用户信息表，不包含角色）
+     */
+    findAllSimple(): SimpleUserResponse[] {
         try {
-            return this.userRepository.findAllSimple()
+            const users = this.userRepository.findAllSimple()
+            return this.mapSimpleUserDbToResponse(users)
         } catch (ex) {
             const errorMessage = `Error finding all simple users: ${(ex as Error).message}`
             logger.error(errorMessage)
@@ -43,10 +51,23 @@ export class UserService {
         }
     }
 
-    // 分页查询用户（使用扩展的 QueryBuilder）
-    queryUsers(params: QueryUsersParams): PaginatedResult<User> {
+    /**
+     * 分页查询用户
+     */
+    queryUsers(params: QueryUsersRequest): PaginatedResult<UserResponse> {
         try {
-            return this.userRepository.queryUsersByParams(params)
+            const queryParams: QueryUsersParams = {
+                account: params.account,
+                nickname: params.nickname,
+                timeRange: params.timeRange,
+                page: params.page,
+                limit: params.limit
+            }
+            const result = this.userRepository.queryUsersByParams(queryParams)
+            return {
+                data: this.mapUserDbToResponse(result.data),
+                total: result.total
+            }
         } catch (ex) {
             const errorMessage = `Error querying users: ${(ex as Error).message}`
             logger.error(errorMessage)
@@ -54,14 +75,16 @@ export class UserService {
         }
     }
 
-    // Retrieves a single user by their ID
-    findById(id: number): User {
+    /**
+     * 根据ID获取用户
+     */
+    findById(id: number): UserResponse {
         try {
             const user = this.userRepository.findById(id)
             if (!user) {
                 throw new Error('User not found')
             }
-            return user
+            return this.mapUserDbToResponse([user])[0]
         } catch (ex) {
             const errorMessage = `Error finding user with id ${id}: ${(ex as Error).message}`
             logger.error(errorMessage)
@@ -69,7 +92,9 @@ export class UserService {
         }
     }
 
-    // 根据账户名判断用户是否存在
+    /**
+     * 根据账户名判断用户是否存在
+     */
     userExistsByAccount(account: string): boolean {
         try {
             return this.userRepository.accountExists(account)
@@ -80,7 +105,9 @@ export class UserService {
         }
     }
 
-    // Updates user roles (覆盖模式，适用于前端多选择器)
+    /**
+     * 更新用户角色（覆盖模式，适用于前端多选择器）
+     */
     updateUserRoles(userId: number, roleIds: number[]): boolean {
         try {
             // 直接设置用户角色，依赖数据库外键约束检查用户是否存在
@@ -97,7 +124,9 @@ export class UserService {
         }
     }
 
-    // 删除用户
+    /**
+     * 删除用户
+     */
     deleteUser(id: number): boolean {
         try {
             const isSuccess = this.userRepository.delete(id)
@@ -112,7 +141,9 @@ export class UserService {
         }
     }
 
-    // 修改密码
+    /**
+     * 修改密码
+     */
     async changePassword(userId: number, oldPassword: string, newPassword: string): Promise<boolean> {
         try {
             // 获取用户信息用于验证密码，如果用户不存在findById会返回null
@@ -143,10 +174,11 @@ export class UserService {
             throw new Error(errorMessage)
         }
     }
+
     /**
      * 创建新用户
      */
-    async createUser(params: CreateUserParams): Promise<User> {
+    async createUser(params: CreateUserRequest): Promise<UserResponse> {
         try {
             // 检查账户是否已存在
             if (this.userRepository.accountExists(params.account)) {
@@ -163,7 +195,7 @@ export class UserService {
             }
 
             // 准备创建参数
-            const createParams: CreateUserRepositoryParams = {
+            const createParams = {
                 uuid,
                 account: params.account,
                 password_hash: hashedPassword,
@@ -171,7 +203,8 @@ export class UserService {
                 roleIds: params.roleIds || []
             }
 
-            return this.userRepository.createUser(createParams)
+            const user = this.userRepository.createUser(createParams)
+            return this.mapUserDbToResponse([user])[0]
         } catch (ex) {
             const errorMessage = `Error creating user: ${(ex as Error).message}`
             logger.error(errorMessage)
@@ -182,10 +215,10 @@ export class UserService {
     /**
      * 更新用户信息
      */
-    async updateUser(userId: number, params: UpdateUserParams): Promise<User> {
+    async updateUser(userId: number, params: UpdateUserRequest): Promise<UserResponse> {
         try {
             // 准备更新参数
-            const updateParams: UpdateUserRepositoryParams = {
+            const updateParams: any = {
                 id: userId,
                 account: params.account,
                 nickname: params.nickname,
@@ -198,12 +231,44 @@ export class UserService {
                 updateParams.password_hash = hashedPassword
             }
 
-            return this.userRepository.updateUser(updateParams)
+            const user = this.userRepository.updateUser(updateParams)
+            return this.mapUserDbToResponse([user])[0]
         } catch (ex) {
             const errorMessage = `Error updating user: ${(ex as Error).message}`
             logger.error(errorMessage)
             throw new Error(errorMessage)
         }
+    }
+
+    /**
+     * 将UserDb转换为UserResponse
+     */
+    private mapUserDbToResponse(users: UserDb[]): UserResponse[] {
+        return users.map((user) => ({
+            id: user.id,
+            uuid: user.uuid,
+            account: user.account,
+            password_hash: user.password_hash,
+            nickname: user.nickname,
+            last_login: user.last_login,
+            created_at: user.created_at,
+            roleIds: user.roleIds
+        }))
+    }
+
+    /**
+     * 将SimpleUserDb转换为SimpleUserResponse
+     */
+    private mapSimpleUserDbToResponse(users: SimpleUserDb[]): SimpleUserResponse[] {
+        return users.map((user) => ({
+            id: user.id,
+            uuid: user.uuid,
+            account: user.account,
+            password_hash: user.password_hash,
+            nickname: user.nickname,
+            last_login: user.last_login,
+            created_at: user.created_at
+        }))
     }
 }
 
@@ -216,7 +281,10 @@ export class AuthService {
         this.userRepository = repository
     }
 
-    async login(account: string, password: string): Promise<{ token: string }> {
+    /**
+     * 用户登录
+     */
+    async login(account: string, password: string): Promise<LoginResponse> {
         try {
             // 使用新的密码验证方法
             const user = await this.userRepository.verifyPassword(account, password)

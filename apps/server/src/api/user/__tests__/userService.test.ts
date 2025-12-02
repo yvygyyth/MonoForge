@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import type { User, CreateUserParams, UpdateUserParams, QueryUsersParams } from "@/api/user/model";
+import type { CreateUserRequest, UpdateUserRequest, QueryUsersRequest } from "@zjasjs/types";
 import { UserService, AuthService } from "@/api/user/service";
 import { db } from "@/db";
 

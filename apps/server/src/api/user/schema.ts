@@ -12,42 +12,42 @@ export const userSchema: TableConfig[] = [
                 name: 'id',
                 type: SQLiteColumnType.INTEGER,
                 primaryKey: true,
-                autoIncrement: true,
+                autoIncrement: true
             },
             {
                 name: 'uuid',
                 // 用户唯一标识
                 type: SQLiteColumnType.TEXT,
                 unique: true,
-                notNull: true,
+                notNull: true
             },
             {
                 name: 'account',
                 // 账户名
                 type: SQLiteColumnType.TEXT,
                 unique: true,
-                notNull: true,
+                notNull: true
             },
             {
                 name: 'created_at',
                 type: SQLiteColumnType.INTEGER,
-                default: "(strftime('%s','now'))",
-            },
+                default: "(strftime('%s','now'))"
+            }
         ],
         indexes: [
             {
                 name: 'idx_accounts_account_unique',
                 table: 'accounts',
                 columns: ['account'],
-                unique: true,
+                unique: true
             },
             {
                 name: 'idx_accounts_uuid_unique',
                 table: 'accounts',
                 columns: ['uuid'],
-                unique: true,
-            },
-        ],
+                unique: true
+            }
+        ]
     },
     {
         name: 'user_info',
@@ -57,56 +57,56 @@ export const userSchema: TableConfig[] = [
                 name: 'id',
                 type: SQLiteColumnType.INTEGER,
                 primaryKey: true,
-                autoIncrement: true,
+                autoIncrement: true
             },
             {
                 name: 'user_id',
                 // 关联 accounts.id
                 type: SQLiteColumnType.INTEGER,
-                notNull: true,
+                notNull: true
             },
             {
                 name: 'password_hash',
                 // 密码哈希值
                 type: SQLiteColumnType.TEXT,
-                notNull: true,
+                notNull: true
             },
             {
                 name: 'nickname',
                 // 昵称
-                type: SQLiteColumnType.TEXT,
+                type: SQLiteColumnType.TEXT
             },
             {
                 name: 'last_login',
                 // 最后登录时间戳
-                type: SQLiteColumnType.INTEGER,
+                type: SQLiteColumnType.INTEGER
             },
             {
                 name: 'created_at',
                 type: SQLiteColumnType.INTEGER,
-                default: "(strftime('%s','now'))",
-            },
+                default: "(strftime('%s','now'))"
+            }
         ],
         foreignKeys: [
             {
                 column: 'user_id',
                 referencesTable: 'accounts',
                 referencesColumn: 'id',
-                onDelete: 'CASCADE',
-            },
+                onDelete: 'CASCADE'
+            }
         ],
         indexes: [
             {
                 name: 'idx_user_info_user_id',
                 table: 'user_info',
-                columns: ['user_id'],
+                columns: ['user_id']
             },
             {
                 name: 'idx_user_info_last_login',
                 table: 'user_info',
-                columns: ['last_login'],
-            },
-        ],
+                columns: ['last_login']
+            }
+        ]
     },
     {
         name: 'user_roles',
@@ -116,53 +116,52 @@ export const userSchema: TableConfig[] = [
                 name: 'id',
                 type: SQLiteColumnType.INTEGER,
                 primaryKey: true,
-                autoIncrement: true,
+                autoIncrement: true
             },
             {
                 name: 'user_id',
                 // 关联 accounts.id
                 type: SQLiteColumnType.INTEGER,
-                notNull: true,
+                notNull: true
             },
             {
                 name: 'role_id',
                 // 关联 roles.id
                 type: SQLiteColumnType.INTEGER,
-                notNull: true,
-            },
+                notNull: true
+            }
         ],
         foreignKeys: [
             {
                 column: 'user_id',
                 referencesTable: 'accounts',
                 referencesColumn: 'id',
-                onDelete: 'CASCADE',
+                onDelete: 'CASCADE'
             },
             {
                 column: 'role_id',
                 referencesTable: 'roles',
                 referencesColumn: 'id',
-                onDelete: 'CASCADE',
-            },
+                onDelete: 'CASCADE'
+            }
         ],
         indexes: [
             {
                 name: 'idx_user_roles_user_id',
                 table: 'user_roles',
-                columns: ['user_id'],
+                columns: ['user_id']
             },
             {
                 name: 'idx_user_roles_role_id',
                 table: 'user_roles',
-                columns: ['role_id'],
+                columns: ['role_id']
             },
             {
                 name: 'idx_user_roles_unique',
                 table: 'user_roles',
                 columns: ['user_id', 'role_id'],
-                unique: true,
-            },
-        ],
-    },
+                unique: true
+            }
+        ]
+    }
 ]
-
