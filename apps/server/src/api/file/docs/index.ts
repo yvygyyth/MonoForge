@@ -1,7 +1,11 @@
 import { z } from 'zod'
-import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
+import { OpenAPIRegistry, extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
 import { createApiResponse } from '@/api-docs/openAPIResponseBuilders'
 import { jsonBody } from '@/api-docs/openAPIRequestBuilders'
+
+// 扩展 Zod 以支持 openapi 方法
+extendZodWithOpenApi(z)
+
 import {
     FileInfoSchema,
     FileHashSchema,

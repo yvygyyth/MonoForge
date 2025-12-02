@@ -1,7 +1,11 @@
 import { z } from 'zod'
-import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
+import { OpenAPIRegistry, extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
 import { createApiResponse } from '@/api-docs/openAPIResponseBuilders'
 import { jsonBody } from '@/api-docs/openAPIRequestBuilders'
+
+// 扩展 Zod 以支持 openapi 方法
+extendZodWithOpenApi(z)
+
 import {
     PermissionResponseSchema,
     PermissionNodeResponseSchema,
@@ -19,6 +23,21 @@ export const permissionRegistry = new OpenAPIRegistry()
 permissionRegistry.register('Permission', PermissionResponseSchema)
 permissionRegistry.register('PermissionNode', PermissionNodeResponseSchema)
 
+// 为递归权限树创建一个带 OpenAPI 元数据的版本
+// 由于 z.lazy() 无法直接使用，我们创建一个非递归的 schema 用于文档
+const PermissionTreeSchemaForOpenApi = PermissionResponseSchema.extend({
+    children: z
+        .array(
+            PermissionResponseSchema.extend({
+                children: z.array(z.any()).optional().describe('递归子权限数组')
+            })
+        )
+        .optional()
+        .describe('子权限数组')
+}).openapi({
+    description: '权限树结构（递归）'
+})
+
 // ==============================
 // 权限相关接口文档
 // ==============================
@@ -30,7 +49,7 @@ permissionRegistry.registerPath({
     tags: ['Permission'],
     summary: '获取完整权限树',
     description: '获取系统中所有权限的树形结构',
-    responses: createApiResponse(z.array(PermissionTreeResponseSchema), '权限树获取成功')
+    responses: createApiResponse(z.array(PermissionTreeSchemaForOpenApi), '权限树获取成功')
 })
 
 // 获取权限节点

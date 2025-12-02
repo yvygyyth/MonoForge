@@ -1,6 +1,10 @@
 import { z } from 'zod'
-import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
+import { OpenAPIRegistry, extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
 import { createApiResponse } from '@/api-docs/openAPIResponseBuilders'
+
+// 扩展 Zod 以支持 openapi 方法
+extendZodWithOpenApi(z)
+
 import {
     UserResponseSchema,
     SimpleUserResponseSchema,
