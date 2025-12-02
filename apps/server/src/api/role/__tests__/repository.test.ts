@@ -20,7 +20,7 @@ describe('RoleRepository', () => {
                 page: 1,
                 limit: 10,
                 keyword: '',
-                time_range: ['1757055344', '1758351344']
+                time_range: [1757055344, 1758351344]
             }
 
             // Act

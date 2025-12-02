@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { idSchema, paginationSchema } from '../common'
+import { idSchema, paginationSchema, timeRangeSchema } from '../common'
 
 /**
  * 前端入参的 Zod Schema 和类型
@@ -53,10 +53,7 @@ export const GetRolePermissionsRequestSchema = z.object({
 export const GetRolesPageRequestSchema = z.object({
     body: z.object({
         keyword: z.string().optional(), // 关键词搜索（name和description）
-        time_range: z
-            .array(z.union([z.number(), z.string(), z.null()]))
-            .max(2)
-            .optional(), // [开始时间, 结束时间]
+        time_range: timeRangeSchema, // [开始时间, 结束时间]
         ...paginationSchema.shape
     })
 })

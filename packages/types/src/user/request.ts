@@ -21,7 +21,7 @@ export const LoginRouteSchema = z.object({
 export const CreateUserRequestSchema = z.object({
     account: z.string().min(3).max(50, '账户名长度必须在3-50字符之间'),
     password: z.string().min(6).max(100, '密码长度必须在6-100字符之间'),
-    nickname: z.string().min(1).max(50).optional(),
+    nickname: z.string().min(1).max(50),
     roleIds: z.array(z.number()).default([]).optional()
 })
 
@@ -31,29 +31,14 @@ export const CreateUserRouteSchema = z.object({
 })
 
 // 更新用户请求 Schema
-export const UpdateUserRequestSchema = z
-    .object({
-        account: z.string().min(3).max(50).optional(),
-        password: z.string().min(6).max(100).optional(),
-        nickname: z.string().min(1).max(50).nullable().optional(),
-        roleIds: z.array(z.number()).optional()
-    })
-    .refine(
-        (data) => {
-            // 至少要提供一个字段进行更新
-            const hasAtLeastOneField = Object.keys(data).some((key) => data[key as keyof typeof data] !== undefined)
-            return hasAtLeastOneField
-        },
-        {
-            message: '至少需要提供一个字段进行更新',
-            path: []
-        }
-    )
+export const UpdateUserRequestSchema = CreateUserRequestSchema.extend({
+    id: idSchema
+})
 
 // 更新用户路由验证 Schema（用于 PUT /:id）
 export const UpdateUserRouteSchema = z.object({
     params: z.object({ id: idSchema }),
-    body: UpdateUserRequestSchema
+    body: CreateUserRequestSchema
 })
 
 // 修改密码请求 Schema
@@ -82,7 +67,7 @@ export const QueryUsersRouteSchema = z.object({
 
 // 设置用户角色请求 Schema
 export const SetUserRolesRequestSchema = z.object({
-    roles: z.array(z.number()).min(0, '角色ID数组不能为空')
+    roles: z.array(z.number())
 })
 
 // 设置用户角色路由验证 Schema（用于 PUT /:id/roles）
