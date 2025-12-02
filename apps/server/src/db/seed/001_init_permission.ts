@@ -2,7 +2,7 @@ import type { Express } from 'express'
 import expressListEndpoints from 'express-list-endpoints'
 import { z } from 'zod'
 import { shouldSkipRoute } from './skipPatterns'
-import type { SavePermissionRequest } from '@zjasjs/types'
+import type { CreatePermissionRequest } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
 import { Method, PermissionType, AccessLevel, PermissionMetaApiSchema } from '@zjasjs/types'
 import { generatePermissionCode } from '@/services/permissionMapper'
@@ -41,8 +41,8 @@ export const initPermissionSeed = (app: Express): number[] => {
     for (const existingPermission of existingApiPermissions.data) {
         // 从 meta 中提取 route 和 method 生成 key
         const meta = existingPermission.meta
-        if (meta && PermissionMetaApiSchema.safeParse(meta).success) {
-            const apiMeta = meta as z.infer<typeof PermissionMetaApiSchema>
+        if (meta) {
+            const apiMeta = JSON.parse(meta) as z.infer<typeof PermissionMetaApiSchema>
             const permissionKey = generatePermissionCode(apiMeta.route, apiMeta.method)
             if (!newPermissionCodes.has(permissionKey)) {
                 try {
@@ -100,14 +100,14 @@ function createModulePermission(module: string): number | null {
         return existingPermissions.data[0].id
     }
 
-    const permissionParams: SavePermissionRequest = {
+    const permissionParams: CreatePermissionRequest = {
         name: moduleName,
         type: PermissionType.MODULE,
         access_level: AccessLevel.PRIVATE,
         parent_id: void 0
     }
 
-    const createdPermission = permissionService.savePermission(permissionParams)
+    const createdPermission = permissionService.createPermission(permissionParams)
     return createdPermission.id
 }
 
@@ -133,8 +133,8 @@ function createPermissionForRoute(path: string, method: string, parent_id?: numb
 
     const existingPermission = existingPermissions.data.find((p) => {
         const pMeta = p.meta
-        if (pMeta && PermissionMetaApiSchema.safeParse(pMeta).success) {
-            const apiMeta = pMeta as z.infer<typeof PermissionMetaApiSchema>
+        if (pMeta) {
+            const apiMeta = JSON.parse(pMeta) as z.infer<typeof PermissionMetaApiSchema>
             return apiMeta.route === path && apiMeta.method === method
         }
         return false
@@ -145,7 +145,7 @@ function createPermissionForRoute(path: string, method: string, parent_id?: numb
     }
 
     const permissionCode = generatePermissionCode(path, method)
-    const permissionParams: SavePermissionRequest = {
+    const permissionParams: CreatePermissionRequest = {
         name: permissionCode,
         type: PermissionType.API,
         meta: meta,
@@ -153,6 +153,6 @@ function createPermissionForRoute(path: string, method: string, parent_id?: numb
         access_level: AccessLevel.PRIVATE
     }
 
-    const createdPermission = permissionService.savePermission(permissionParams)
+    const createdPermission = permissionService.createPermission(permissionParams)
     return createdPermission.id
 }

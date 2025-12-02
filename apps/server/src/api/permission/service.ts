@@ -2,7 +2,8 @@ import type {
     PermissionAnyResponse,
     PermissionNodeResponse,
     PermissionTreeResponse,
-    SavePermissionRequest,
+    CreatePermissionRequest,
+    UpdatePermissionRequest,
     GetPermissionNodesRequest,
     GetPermissionsByIdsRequest,
     GetPermissionsListRequest
@@ -112,54 +113,89 @@ export class PermissionService {
     }
 
     /**
-     * 校验权限参数（客户端数据限制）
+     * 校验创建权限参数（客户端数据限制）
      */
-    public validatePermissionParams(params: SavePermissionRequest): SavePermissionRequest {
+    public validateCreatePermissionParams(params: CreatePermissionRequest): CreatePermissionRequest {
         try {
-            // 客户端数据校验
-            if ('id' in params && params.id) {
-                // 更新操作：如果查询type为3，则过滤掉name以外的属性
-                const existingPermission = this.permissionRepository.findPermissionById(params.id)
-                if (existingPermission && existingPermission.type === 3) {
-                    // 如果现有权限类型为3，只保留id和name字段，过滤其他属性
-                    return {
-                        ...existingPermission,
-                        id: params.id,
-                        name: params.name,
-                        access_level: params.access_level
-                    } as SavePermissionRequest
-                }
-            } else {
-                // 创建操作：如果type为3，则直接报错
-                if ('type' in params && params.type === 3) {
-                    throw new Error('Cannot create permission with type 3')
-                }
+            // 创建操作：如果type为3，则直接报错
+            if ('type' in params && params.type === 3) {
+                throw new Error('Cannot create permission with type 3')
             }
 
             return params
         } catch (ex) {
-            const errorMessage = `Error validating permission params: ${(ex as Error).message}`
+            const errorMessage = `Error validating create permission params: ${(ex as Error).message}`
             throw new Error(errorMessage)
         }
     }
 
     /**
-     * 保存权限（根据是否有id自动判断创建或更新）
+     * 校验更新权限参数（客户端数据限制）
      */
-    savePermission(params: SavePermissionRequest): PermissionAnyResponse {
+    public validateUpdatePermissionParams(params: UpdatePermissionRequest): UpdatePermissionRequest {
+        try {
+            if (params.type === 3) {
+                const existingPermission = this.permissionRepository.findPermissionById(params.id)
+                if (!existingPermission) {
+                    throw new Error('权限不存在，请检查权限ID')
+                }
+                // 如果提供了access_level，验证它是否在允许的范围内
+                if (params.access_level !== undefined) {
+                    const allowedMask = existingPermission.allowed_access_levels
+
+                    // 验证access_level是否在允许的范围内
+                    if (!(params.access_level & allowedMask)) {
+                        throw new Error(
+                            `Access level ${params.access_level} is not allowed. Allowed access levels: ${allowedMask}`
+                        )
+                    }
+                }
+
+                // 如果现有权限类型为3，只保留id和name字段，过滤其他属性
+                return params
+            }
+
+            return params
+        } catch (ex) {
+            const errorMessage = `Error validating update permission params: ${(ex as Error).message}`
+            throw new Error(errorMessage)
+        }
+    }
+
+    /**
+     * 创建权限
+     */
+    createPermission(params: CreatePermissionRequest): PermissionAnyResponse {
         try {
             // 自动计算allowed_access_levels字段
             const allowedAccessLevels = getAllowedAccessLevels(params)
             params.access_level = downgradeAccessLevel(params.access_level, allowedAccessLevels)
 
             // 调用repository保存，传入计算好的allowed_access_levels
-            const permission = this.permissionRepository.upsertPermission({
+            const permission = this.permissionRepository.createPermission({
                 ...params,
                 allowed_access_levels: allowedAccessLevels
             })
 
             eventManager.emit(Events.PERMISSIONS_UPDATED, { permission: permission })
             return permission
+        } catch (ex) {
+            const errorMessage = (ex as Error).message
+            logger.error(errorMessage)
+            throw new Error(errorMessage)
+        }
+    }
+
+    /**
+     * 更新权限
+     */
+    updatePermission(params: UpdatePermissionRequest): PermissionAnyResponse {
+        try {
+            // 调用repository保存，传入补齐后的完整字段
+            const updatedPermission = this.permissionRepository.updatePermission(params)
+
+            eventManager.emit(Events.PERMISSIONS_UPDATED, { permission: updatedPermission })
+            return updatedPermission
         } catch (ex) {
             const errorMessage = (ex as Error).message
             logger.error(errorMessage)
@@ -216,7 +252,7 @@ export class PermissionService {
             // 检查是否所有权限都存在
             if (permissions.length !== ids.length) {
                 const foundIds = permissions.map((p) => p.id)
-                const missingIds = ids.filter((id) => !foundIds.includes(id))
+                const missingIds = ids.filter((id: number) => !foundIds.includes(id))
                 throw new Error(`Some permissions not found: ${missingIds.join(', ')}`)
             }
 

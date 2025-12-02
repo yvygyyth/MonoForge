@@ -49,12 +49,15 @@ export const UpdatePermissionRequestSchema = PermissionBaseSchema.extend({
     id: z.number().positive()
 })
 
-// 权限保存请求 Schema（使用union自动区分创建或更新）
-export const SavePermissionRequestSchema = z.object({
-    body: z.union([
-        UpdatePermissionRequestSchema, // 先检查更新模式（有id）
-        CreatePermissionRequestSchema // 再检查创建模式（无id）
-    ])
+// 权限创建路由验证 Schema（用于 POST /）
+export const CreatePermissionRouteSchema = z.object({
+    body: CreatePermissionRequestSchema
+})
+
+// 权限更新路由验证 Schema（用于 PUT /:id）
+export const UpdatePermissionRouteSchema = z.object({
+    params: z.object({ id: idSchema }),
+    body: PermissionBaseSchema // 更新时不需要 id（从 params 获取）
 })
 
 // 获取单个权限请求 Schema
@@ -89,7 +92,6 @@ export const GetPermissionsListRequestSchema = z.object({
 // 从 Schema 推断类型
 export type CreatePermissionRequest = z.infer<typeof CreatePermissionRequestSchema>
 export type UpdatePermissionRequest = z.infer<typeof UpdatePermissionRequestSchema>
-export type SavePermissionRequest = z.infer<typeof SavePermissionRequestSchema.shape.body>
 export type GetPermissionNodesRequest = z.infer<typeof GetPermissionNodesRequestSchema.shape.body>
 export type GetPermissionsByIdsRequest = z.infer<typeof GetPermissionsByIdsRequestSchema.shape.body>
 export type GetPermissionsListRequest = z.infer<typeof GetPermissionsListRequestSchema.shape.body>

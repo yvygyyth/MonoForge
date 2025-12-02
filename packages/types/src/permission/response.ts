@@ -16,7 +16,7 @@ export const PermissionResponseSchema = z.object({
     parent_id: z.number().nullable().optional(),
     access_level: z.nativeEnum(AccessLevel),
     allowed_access_levels: z.nativeEnum(AccessLevel),
-    meta: PermissionMetaSchema.optional(),
+    meta: z.string().nullable().optional(), // meta 直接返回字符串，不再解析为对象
     created_at: z.number()
 })
 
@@ -72,8 +72,10 @@ export type PermissionTreeResponseGeneric<TMeta = PermissionMeta> = Omit<Permiss
 // API 权限响应类型（默认类型，用于后台服务校验）
 export type PermissionApiResponse = PermissionResponseGeneric<PermissionMetaApi>
 
-// 通用权限响应类型（向后兼容，meta 可以是任意类型）
-export type PermissionAnyResponse = PermissionResponseGeneric<PermissionMeta>
+// 通用权限响应类型（meta 为字符串类型）
+export type PermissionAnyResponse = Omit<PermissionResponse, 'meta'> & {
+    meta?: string | null
+}
 
 // API 权限节点响应类型
 export type PermissionNodeApiResponse = PermissionNodeResponseGeneric<PermissionMetaApi>

@@ -1,4 +1,4 @@
-import type { PermissionType, AccessLevel, Method } from '@zjasjs/types'
+import type { PermissionType, AccessLevel, CreatePermissionRequest, UpdatePermissionRequest } from '@zjasjs/types'
 
 export interface PermissionDb {
     /** 权限ID */
@@ -20,28 +20,9 @@ export interface PermissionDb {
 }
 
 /**
- * 权限表插入/更新时的数据类型
- * 用于 INSERT 或 UPDATE 操作
+ * 权限表插入时的数据类型
+ * 用于 INSERT 操作
  */
-export interface PermissionInsertRow {
-    /** 权限ID（可选，用于更新） */
-    id?: number
-    /** 权限名称 */
-    name: string
-    /** 权限类型 */
-    type: number
-    /** Meta 信息（JSON 字符串） */
-    meta?: string | null
-    /** 父权限ID */
-    parent_id?: number | null
-    /** 访问级别 */
-    access_level: number
-    /** 允许的访问级别 */
+export interface PermissionInsertRow extends CreatePermissionRequest {
     allowed_access_levels: number
 }
-
-/**
- * 权限表查询结果类型（包含 meta 字符串）
- * 用于从数据库查询后、解析 meta 之前的数据类型
- */
-export type PermissionRowWithMetaString = PermissionDb

@@ -1,4 +1,10 @@
-import { PermissionType, SavePermissionRequest, AccessLevel, PermissionMetaApiSchema } from '@zjasjs/types'
+import {
+    PermissionType,
+    CreatePermissionRequest,
+    UpdatePermissionRequest,
+    AccessLevel,
+    PermissionMetaApiSchema
+} from '@zjasjs/types'
 
 // 位掩码定义
 const ALLOWED_PUBLIC = 0b001 // 1
@@ -7,7 +13,7 @@ const ALLOWED_PRIVATE = 0b100 // 4
 const ALLOWED_ALL = ALLOWED_PUBLIC | ALLOWED_PROTECTED | ALLOWED_PRIVATE // 7
 
 // 从 meta 中生成权限标识符（用于匹配）
-function generatePermissionKey(p: SavePermissionRequest): string | null {
+function generatePermissionKey(p: CreatePermissionRequest | UpdatePermissionRequest): string | null {
     if (p.type === PermissionType.API && p.meta) {
         const metaResult = PermissionMetaApiSchema.safeParse(p.meta)
         if (metaResult.success) {
@@ -20,7 +26,7 @@ function generatePermissionKey(p: SavePermissionRequest): string | null {
 
 // 第一层按 type 分类，第二层为具体规则
 type Rule = {
-    match: (p: SavePermissionRequest) => boolean
+    match: (p: CreatePermissionRequest | UpdatePermissionRequest) => boolean
     allowed: number // 位掩码
 }
 
@@ -35,7 +41,8 @@ const publicOnly = new Set<string>(['/users/login_POST'])
 const privateOrProtected = new Set<string>(['/users/change-password_PUT'])
 
 const privateOnly = new Set<string>([
-    '/permissions/save_POST',
+    '/permissions_POST',
+    '/permissions/:id_PUT',
     '/permissions/batch_POST',
     '/permissions/:id_DELETE',
     '/roles/save_POST',
@@ -91,7 +98,7 @@ const rules: RuleGroup[] = [
 ]
 
 // 生成 allowed_access_levels
-export function getAllowedAccessLevels(p: SavePermissionRequest): number {
+export function getAllowedAccessLevels(p: CreatePermissionRequest | UpdatePermissionRequest): number {
     const group = rules.find((g) => g.type === p.type)
     if (!group) return ALLOWED_ALL
 

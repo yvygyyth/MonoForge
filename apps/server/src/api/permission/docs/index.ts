@@ -7,7 +7,8 @@ import {
     PermissionNodeResponseSchema,
     PermissionTreeResponseSchema,
     GetPermissionRequestSchema,
-    SavePermissionRequestSchema,
+    CreatePermissionRouteSchema,
+    UpdatePermissionRouteSchema,
     GetPermissionNodesRequestSchema,
     GetPermissionsByIdsRequestSchema
 } from '@zjasjs/types'
@@ -67,16 +68,29 @@ permissionRegistry.registerPath({
     responses: createApiResponse(PermissionResponseSchema, '权限获取成功')
 })
 
-// 权限保存接口
+// 创建权限接口
 permissionRegistry.registerPath({
     method: 'post',
-    path: '/permissions/save',
+    path: '/permissions',
     tags: ['Permission'],
-    summary: '权限保存接口',
-    description:
-        '根据是否有id自动判断创建或更新权限。注意：客户端无法创建type=3的权限，且无法修改type=3权限除name以外的属性',
-    request: jsonBody(SavePermissionRequestSchema.shape.body),
-    responses: createApiResponse(PermissionResponseSchema, '权限保存成功')
+    summary: '创建权限接口',
+    description: '创建新权限。注意：客户端无法创建type=3的权限',
+    request: jsonBody(CreatePermissionRouteSchema.shape.body),
+    responses: createApiResponse(PermissionResponseSchema, '权限创建成功')
+})
+
+// 更新权限接口
+permissionRegistry.registerPath({
+    method: 'put',
+    path: '/permissions/{id}',
+    tags: ['Permission'],
+    summary: '更新权限接口',
+    description: '更新指定权限。注意：无法修改type=3权限除name以外的属性',
+    request: {
+        params: UpdatePermissionRouteSchema.shape.params,
+        ...jsonBody(UpdatePermissionRouteSchema.shape.body)
+    },
+    responses: createApiResponse(PermissionResponseSchema, '权限更新成功')
 })
 
 // 删除权限

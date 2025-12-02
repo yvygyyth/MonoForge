@@ -2,7 +2,12 @@ import type { Request, RequestHandler, Response } from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { permissionService } from '@/api/permission/service'
 import { ServiceResponse } from '@/common/models/serviceResponse'
-import type { SavePermissionRequest, GetPermissionNodesRequest, GetPermissionsByIdsRequest } from '@zjasjs/types'
+import type {
+    CreatePermissionRequest,
+    UpdatePermissionRequest,
+    GetPermissionNodesRequest,
+    GetPermissionsByIdsRequest
+} from '@zjasjs/types'
 
 class PermissionController {
     // ==============================
@@ -66,18 +71,44 @@ class PermissionController {
     }
 
     /**
-     * 权限保存接口 (根据是否有id自动判断创建或更新)
+     * 创建权限接口
      */
-    public savePermission: RequestHandler = async (req: Request, res: Response) => {
+    public createPermission: RequestHandler = async (req: Request, res: Response) => {
         try {
-            const permissionData: SavePermissionRequest = req.body
+            const permissionData: CreatePermissionRequest = req.body
 
             // 客户端数据校验
-            const validatedPermissionData = permissionService.validatePermissionParams(permissionData)
-            const permission = permissionService.savePermission(validatedPermissionData)
+            const validatedPermissionData = permissionService.validateCreatePermissionParams(permissionData)
+            const permission = permissionService.createPermission(validatedPermissionData)
 
-            const message = 'id' in permissionData && permissionData.id ? '权限更新成功' : '权限创建成功'
-            const serviceResponse = ServiceResponse.success(message, permission)
+            const serviceResponse = ServiceResponse.success('权限创建成功', permission)
+            res.status(serviceResponse.code).send(serviceResponse)
+        } catch (error) {
+            const serviceResponse = ServiceResponse.failure(
+                (error as Error).message,
+                null,
+                StatusCodes.INTERNAL_SERVER_ERROR
+            )
+            res.status(serviceResponse.code).send(serviceResponse)
+        }
+    }
+
+    /**
+     * 更新权限接口
+     */
+    public updatePermission: RequestHandler = async (req: Request, res: Response) => {
+        try {
+            const id = Number.parseInt(req.params.id as string, 10)
+            const permissionData: UpdatePermissionRequest = req.body
+
+            // 客户端数据校验
+            const validatedPermissionData = permissionService.validateUpdatePermissionParams({
+                ...permissionData,
+                id
+            })
+            const permission = permissionService.updatePermission(validatedPermissionData)
+
+            const serviceResponse = ServiceResponse.success('权限更新成功', permission)
             res.status(serviceResponse.code).send(serviceResponse)
         } catch (error) {
             const serviceResponse = ServiceResponse.failure(
