@@ -1,4 +1,11 @@
-import type { FileInsert, MergeFileParams, FileStreamInfo, FileHash, ChunkResult, FileInfo, FileResult } from "./type";
+import type { FileInsert, FileStreamInfo } from "./type";
+import type {
+    MergeFileBody,
+    FileHash,
+    ChunkResult,
+    FileInfo,
+    FileResult
+} from "@zjasjs/types";
 import { fileRepository } from "./repository";
 import { UPLOAD_DIR_ABS } from "./multer";
 import path from "path";
@@ -36,7 +43,7 @@ export class FileService {
     }
 
     // 解析并返回文件与块hash列表（通过ID）
-    getFileChunksAndMetaById(id: number): MergeFileParams {
+    getFileChunksAndMetaById(id: number): MergeFileBody {
         const file = this.getFileInfoById(id);
         let chunkHashes: string[] = [];
         try {
@@ -70,7 +77,7 @@ export class FileService {
         }
     }
     // 合并文件
-    mergeFile(file: MergeFileParams): FileInfo {
+    mergeFile(file: MergeFileBody): FileInfo {
         const { chunk_hashs, file_hash } = file;
 
         // 1. 检查文件是否存在

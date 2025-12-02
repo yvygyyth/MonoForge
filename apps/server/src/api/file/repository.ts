@@ -1,6 +1,7 @@
 import { db } from '@/db'
 import { QueryBuilder } from '@/common/utils/db/queryBuilder'
-import type { DatabaseResult, FileHash, FileHashInsert, BatchCheckResult, FileInfo, MergeFileParams } from './type'
+import type { DatabaseResult, FileHashInsert, BatchCheckResult } from './type'
+import type { FileHash, FileInfo, MergeFileBody } from '@zjasjs/types'
 
 export class FileRepository {
     // 原子化方法：准备SQL语句
@@ -46,7 +47,7 @@ export class FileRepository {
     }
 
     // 上传接口：插入完整文件记录（维护 file_hashes.cite，一致性由事务保证）
-    insertFile(file: MergeFileParams, chunk_hashs_str: string): FileInfo | undefined {
+    insertFile(file: MergeFileBody, chunk_hashs_str: string): FileInfo | undefined {
         return this.inTransaction(() => {
             // 插入文件记录并返回整行
             const insertSql = `

@@ -1,18 +1,33 @@
 import { Request, Response, NextFunction } from "express";
 import { ServiceResponse } from "@/common/models/serviceResponse";
 import { fileService } from "./service";
-import type { HasHashSchemaParams, HasIdSchemaParams, UploadFileParams, UploadFileHeaders, MergeFileParams, FileStreamInfo } from "./type";
-import { X_FILE_HASH_HEADER } from "./model";
+import type {
+    CheckChunkParams,
+    GetFileParams,
+    DownloadFileParams,
+    UploadFileBody,
+    UploadFileHeaders,
+    MergeFileBody,
+    FileHash
+} from "@zjasjs/types";
+import { X_FILE_HASH_HEADER } from "@zjasjs/types";
 import fs from "fs";
 import busboy from "busboy";
-import type { FileHash } from "./type";
+
+// 文件流信息类型（内部使用）
+export interface FileStreamInfo {
+    filename: string;
+    encoding: string;
+    mimetype: string;
+    size: number;
+}
 
 
 export const fileController = {
     // 检查文件块是否存在
     checkChunk: async (req: Request, res: Response) => {
         try {
-            const { hash } = req.params as HasHashSchemaParams;
+            const { hash } = req.params as CheckChunkParams;
             const result = fileService.checkChunkExists(hash);
             const serviceResponse = ServiceResponse.success("检查文件块是否存在成功", result, 200);
             res.status(serviceResponse.code).send(serviceResponse);
@@ -200,7 +215,7 @@ export const fileController = {
     // 合并文件
     mergeFile: async (req: Request, res: Response) => {
         try {
-            const body: MergeFileParams = req.body;
+            const body: MergeFileBody = req.body;
             const result = fileService.mergeFile(body);
             const serviceResponse = ServiceResponse.success("合并文件成功", result, 200);
             res.status(serviceResponse.code).send(serviceResponse);

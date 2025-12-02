@@ -1,6 +1,3 @@
-
-export type * from "./model";
-
 // 数据库操作结果类型
 export interface DatabaseResult {
     lastInsertRowid?: number;
@@ -38,24 +35,6 @@ export interface FileStreamInfo {
     size: number;
 }
 
-// ====================
-// 客户端返回结果类型
-// ====================
-
-// 文件块返回结果（用于上传块成功后返回）
-export interface ChunkResultDTO {
-    id: number;                     // 文件块ID
-    size: number;                   // 文件块大小
-    created_at: number;             // 创建时间戳
-}
-
-// 文件返回结果（用于上传文件成功后返回）
-export interface FileResultDTO {
-    id: number;                // 文件ID
-    name: string;                   // 文件名
-    size: number;                   // 文件大小
-    file_type: string;              // 文件类型
-    file_url: string;                // 文件URL
-    created_at: number;             // 创建时间戳
-}
+// 注意：ChunkResult 和 FileResult 类型已迁移到 @zjasjs/types
+// 请使用 @zjasjs/types 中的 ChunkResult 和 FileResult 类型
 

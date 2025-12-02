@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import multer from "multer";
 import { UploadPath } from "@/common/utils/commonPath";
-import { X_FILE_HASH_HEADER } from "./model";
+import { X_FILE_HASH_HEADER } from "@zjasjs/types";
 
 const UPLOAD_DIR = UploadPath;
 
