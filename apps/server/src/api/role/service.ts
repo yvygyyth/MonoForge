@@ -1,4 +1,10 @@
-import type { Role, RoleWithPermissions, SaveRoleParams, GetRolesPageParams } from '@/api/role/model'
+import type {
+    RoleResponse,
+    RoleWithPermissionsResponse,
+    CreateRoleRequest,
+    UpdateRoleRequest,
+    GetRolesPageRequest
+} from '@zjasjs/types'
 import type { PaginatedResult } from '@/common/utils/db/queryBuilder'
 import type { PermissionAnyResponse } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
@@ -20,7 +26,7 @@ export class RoleService {
     /**
      * 获取所有角色（不包含权限信息）
      */
-    getAllRoles(): Role[] {
+    getAllRoles(): RoleResponse[] {
         try {
             return this.roleRepository.findAllRoles()
         } catch (ex) {
@@ -33,14 +39,14 @@ export class RoleService {
     /**
      * 分页获取角色（包含权限信息）
      */
-    queryRoles(params: GetRolesPageParams): PaginatedResult<RoleWithPermissions> {
+    queryRoles(params: GetRolesPageRequest): PaginatedResult<RoleWithPermissionsResponse> {
         return this.roleRepository.queryRolesByParams(params)
     }
 
     /**
      * 根据ID获取角色
      */
-    getRoleById(id: number): RoleWithPermissions | null {
+    getRoleById(id: number): RoleWithPermissionsResponse | null {
         try {
             return this.roleRepository.findRoleWithPermissionsById(id)
         } catch (ex) {
@@ -51,12 +57,12 @@ export class RoleService {
     }
 
     /**
-     * 保存角色（根据是否有id自动判断创建或更新）
+     * 创建角色
      */
-    saveRole(params: SaveRoleParams): Role {
+    createRole(params: CreateRoleRequest): RoleResponse {
         try {
             const { permissionIds, ...restParams } = params
-            const role = this.roleRepository.upsertRole(restParams)
+            const role = this.roleRepository.createRole(restParams)
 
             // 处理权限授权（覆盖模式）
             // 只要permissionIds字段存在（不管是空数组还是有元素），都需要设置权限
@@ -69,7 +75,33 @@ export class RoleService {
 
             return role
         } catch (ex) {
-            const errorMessage = `Error saving role: ${(ex as Error).message}`
+            const errorMessage = `Error creating role: ${(ex as Error).message}`
+            logger.error(errorMessage)
+            throw new Error(errorMessage)
+        }
+    }
+
+    /**
+     * 更新角色
+     */
+    updateRole(params: UpdateRoleRequest): RoleResponse {
+        try {
+            const { permissionIds, ...restParams } = params
+            const role = this.roleRepository.updateRole(restParams)
+
+            // 处理权限授权（覆盖模式）
+            // 只要permissionIds字段存在（不管是空数组还是有元素），都需要设置权限
+            if (permissionIds !== undefined) {
+                this.roleRepository.setRolePermissions(role.id, permissionIds)
+            }
+
+            // 更新角色权限内存缓存
+            eventManager.emit(Events.ROLES_UPDATED, { role: role })
+
+            return role
+        } catch (ex) {
+            const errorMessage = `Error updating role: ${(ex as Error).message}`
+            logger.error(errorMessage)
             throw new Error(errorMessage)
         }
     }

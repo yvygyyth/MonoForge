@@ -117,7 +117,7 @@ export interface QueryUsersParams {
     /** 昵称（模糊搜索） */
     nickname?: string
     /** 时间范围 [开始时间, 结束时间] */
-    timeRange?: [number | string | null, number | string | null]
+    timeRange?: [number | null, number | null]
     /** 页码 */
     page?: number
     /** 每页数量 */
