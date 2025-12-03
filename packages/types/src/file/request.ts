@@ -62,7 +62,7 @@ export const MergeFileRequestSchema = z.object({
         file_hash: z.string().min(1, '文件hash不能为空'), // 完整文件的hash值（由chunk_hashs数组计算得出）
         name: z.string().min(1, '文件名不能为空'), // 文件名
         size: z.number().min(1, '文件大小必须大于0'), // 完整文件的总大小
-        file_type: z.string().optional(), // 文件类型/扩展名
+        file_type: z.string(), // 文件类型/扩展名
         chunk_hashs: z
             .array(z.string().min(1, '块hash不能为空'))
             .min(1, '必须提供至少一个块hash')
@@ -89,4 +89,3 @@ export type DownloadFileParams = z.infer<typeof DownloadFileRequestSchema.shape.
 export type UploadFileBody = z.infer<typeof UploadFileRequestSchema.shape.body>
 export type UploadFileHeaders = z.infer<typeof UploadFileRequestSchema.shape.headers>
 export type MergeFileBody = z.infer<typeof MergeFileRequestSchema.shape.body>
-
