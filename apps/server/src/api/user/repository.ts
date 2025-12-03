@@ -23,6 +23,7 @@ export class UserRepository {
             account: row.account,
             password_hash: row.password_hash,
             nickname: row.nickname,
+            is_enabled: row.is_enabled ?? 1,
             last_login: row.last_login,
             created_at: row.created_at,
             roleIds: row.role_ids ? row.role_ids.split(',').map(Number) : []
@@ -39,6 +40,7 @@ export class UserRepository {
             account: row.account,
             password_hash: row.password_hash,
             nickname: row.nickname,
+            is_enabled: row.is_enabled ?? 1,
             last_login: row.last_login,
             created_at: row.created_at
         }
@@ -53,6 +55,7 @@ export class UserRepository {
                 'a.id',
                 'a.uuid',
                 'a.account',
+                'a.is_enabled',
                 'ui.password_hash',
                 'ui.nickname',
                 'ui.last_login',
@@ -61,7 +64,16 @@ export class UserRepository {
             )
             .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
             .join('user_roles', 'ur', 'a.id = ur.user_id', 'LEFT')
-            .groupBy('a.id', 'a.uuid', 'a.account', 'ui.password_hash', 'ui.nickname', 'ui.last_login', 'a.created_at')
+            .groupBy(
+                'a.id',
+                'a.uuid',
+                'a.account',
+                'a.is_enabled',
+                'ui.password_hash',
+                'ui.nickname',
+                'ui.last_login',
+                'a.created_at'
+            )
             .orderBy('a.created_at DESC')
 
         const data = qb.execute()
@@ -73,7 +85,16 @@ export class UserRepository {
      */
     findAllSimple(): SimpleUserDb[] {
         const qb = new QueryBuilder<SimpleUserDb>(db, 'accounts a')
-            .select('a.id', 'a.uuid', 'a.account', 'ui.password_hash', 'ui.nickname', 'ui.last_login', 'a.created_at')
+            .select(
+                'a.id',
+                'a.uuid',
+                'a.account',
+                'a.is_enabled',
+                'ui.password_hash',
+                'ui.nickname',
+                'ui.last_login',
+                'a.created_at'
+            )
             .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
             .orderBy('a.created_at DESC')
 
@@ -94,6 +115,7 @@ export class UserRepository {
                 'a.id',
                 'a.uuid',
                 'a.account',
+                'a.is_enabled',
                 'ui.password_hash',
                 'ui.nickname',
                 'ui.last_login',
@@ -105,7 +127,16 @@ export class UserRepository {
             .like('a.account', params.account)
             .like('ui.nickname', params.nickname)
             .timeRange('a.created_at', createdAfter, createdBefore)
-            .groupBy('a.id', 'a.uuid', 'a.account', 'ui.password_hash', 'ui.nickname', 'ui.last_login', 'a.created_at')
+            .groupBy(
+                'a.id',
+                'a.uuid',
+                'a.account',
+                'a.is_enabled',
+                'ui.password_hash',
+                'ui.nickname',
+                'ui.last_login',
+                'a.created_at'
+            )
             .orderBy('a.created_at DESC')
 
         const { data, total } = qb.paginate(page, limit, 'a.id')
@@ -125,6 +156,7 @@ export class UserRepository {
                 'a.id',
                 'a.uuid',
                 'a.account',
+                'a.is_enabled',
                 'ui.password_hash',
                 'ui.nickname',
                 'ui.last_login',
@@ -134,7 +166,16 @@ export class UserRepository {
             .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
             .join('user_roles', 'ur', 'a.id = ur.user_id', 'LEFT')
             .eq('a.id', id)
-            .groupBy('a.id', 'a.uuid', 'a.account', 'ui.password_hash', 'ui.nickname', 'ui.last_login', 'a.created_at')
+            .groupBy(
+                'a.id',
+                'a.uuid',
+                'a.account',
+                'a.is_enabled',
+                'ui.password_hash',
+                'ui.nickname',
+                'ui.last_login',
+                'a.created_at'
+            )
             .limit(1)
 
         const data = qb.execute()
@@ -151,6 +192,7 @@ export class UserRepository {
                 'a.id',
                 'a.uuid',
                 'a.account',
+                'a.is_enabled',
                 'ui.password_hash',
                 'ui.nickname',
                 'ui.last_login',
@@ -160,7 +202,16 @@ export class UserRepository {
             .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
             .join('user_roles', 'ur', 'a.id = ur.user_id', 'LEFT')
             .eq('a.account', account)
-            .groupBy('a.id', 'a.uuid', 'a.account', 'ui.password_hash', 'ui.nickname', 'ui.last_login', 'a.created_at')
+            .groupBy(
+                'a.id',
+                'a.uuid',
+                'a.account',
+                'a.is_enabled',
+                'ui.password_hash',
+                'ui.nickname',
+                'ui.last_login',
+                'a.created_at'
+            )
             .limit(1)
 
         const data = qb.execute()

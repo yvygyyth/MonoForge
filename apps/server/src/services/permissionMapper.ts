@@ -1,11 +1,17 @@
-import { AccessLevel, PermissionType, PermissionMetaApiSchema, type PermissionApiResponse, type PermissionAnyResponse } from '@zjasjs/types'
+import {
+    AccessLevel,
+    PermissionType,
+    PermissionMetaApiSchema,
+    type PermissionApiResponse,
+    type PermissionAnyResponse,
+    type RoleResponse
+} from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
 import { logger } from '@/server'
 import { singleton } from 'arg-singleton'
 import { pathToRegexp } from 'path-to-regexp'
 import { roleService } from '@/api/role/service'
 import { Events, eventManager } from '@/common/utils/eventManager'
-import type { Role } from '@/api/role/type'
 import { z } from 'zod'
 
 type RoleId = number
@@ -99,7 +105,7 @@ export class PermissionMapper {
                 // 从 meta 中获取 method 和 route（根据新模型）
                 const meta = permission.meta
                 if (meta && PermissionMetaApiSchema.safeParse(meta).success) {
-                    const apiMeta = meta as z.infer<typeof PermissionMetaApiSchema>
+                    const apiMeta = JSON.parse(meta) as z.infer<typeof PermissionMetaApiSchema>
                     const route = apiMeta.route
                     const method = apiMeta.method
 
@@ -146,9 +152,9 @@ export class PermissionMapper {
 
     /**
      * 更新指定角色的权限缓存
-     * @param roleId 角色ID
+     * @param role 角色信息
      */
-    public updateRolePermissionCache(role: Role): void {
+    public updateRolePermissionCache(role: RoleResponse): void {
         const roleId = role.id
         try {
             // 获取指定角色的详细信息（包含权限）

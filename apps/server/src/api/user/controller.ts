@@ -2,7 +2,7 @@ import type { Request, RequestHandler, Response } from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { userService, authService } from '@/api/user/service'
 import { ServiceResponse } from '@/common/models/serviceResponse'
-import type { CreateUserRequest, UpdateUserRequest, QueryUsersRequest, ChangePasswordRequest } from '@zjasjs/types'
+import type { CreateUserRequest, QueryUsersRequest, ChangePasswordRequest } from '@zjasjs/types'
 
 class UserController {
     /**
@@ -169,7 +169,7 @@ class UserController {
     public updateUser: RequestHandler = async (req: Request, res: Response) => {
         try {
             const userId = Number.parseInt(req.params.id as string, 10)
-            const params: UpdateUserRequest = req.body
+            const params: CreateUserRequest = req.body
             const user = await userService.updateUser(userId, params)
             const responseBody = ServiceResponse.success('用户更新成功', user)
             res.status(responseBody.code).send(responseBody)

@@ -215,13 +215,14 @@ export class UserService {
     /**
      * 更新用户信息
      */
-    async updateUser(userId: number, params: UpdateUserRequest): Promise<UserResponse> {
+    async updateUser(userId: number, params: CreateUserRequest): Promise<UserResponse> {
         try {
             // 准备更新参数
             const updateParams: any = {
                 id: userId,
                 account: params.account,
                 nickname: params.nickname,
+                is_enabled: params.is_enabled,
                 roleIds: params.roleIds
             }
 
@@ -248,8 +249,8 @@ export class UserService {
             id: user.id,
             uuid: user.uuid,
             account: user.account,
-            password_hash: user.password_hash,
-            nickname: user.nickname,
+            nickname: user.nickname ?? '',
+            is_enabled: user.is_enabled,
             last_login: user.last_login,
             created_at: user.created_at,
             roleIds: user.roleIds
@@ -264,8 +265,8 @@ export class UserService {
             id: user.id,
             uuid: user.uuid,
             account: user.account,
-            password_hash: user.password_hash,
-            nickname: user.nickname,
+            nickname: user.nickname ?? '',
+            is_enabled: user.is_enabled,
             last_login: user.last_login,
             created_at: user.created_at
         }))

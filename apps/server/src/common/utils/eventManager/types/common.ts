@@ -1,5 +1,4 @@
-import type { PermissionAnyResponse } from '@zjasjs/types'
-import type { Role } from '@/api/role/type'
+import type { PermissionAnyResponse, RoleResponse } from '@zjasjs/types'
 
 export enum Events {
     SECRETS_UPDATED = 'secrets:updated',
@@ -28,7 +27,7 @@ export type CommonEventMap = {
 
     // 角色更新事件（通用）
     [Events.ROLES_UPDATED]: {
-        role: Role // 更新的角色ID
+        role: RoleResponse // 更新的角色
     }
 
     // 角色删除事件（通用）
