@@ -10,10 +10,10 @@ export const SimpleUserResponseSchema = z.object({
     id: z.number(),
     uuid: z.string(),
     account: z.string(),
-    password_hash: z.string(),
-    nickname: z.string().nullable().optional(),
-    last_login: z.number().nullable().optional(),
-    created_at: z.number().optional()
+    nickname: z.string(),
+    is_enabled: z.number(),
+    last_login: z.number().nullable(),
+    created_at: z.number()
 })
 
 // 用户完整响应 Schema（包含角色信息）

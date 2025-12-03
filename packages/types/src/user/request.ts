@@ -22,7 +22,8 @@ export const CreateUserRequestSchema = z.object({
     account: z.string().min(3).max(50, '账户名长度必须在3-50字符之间'),
     password: z.string().min(6).max(100, '密码长度必须在6-100字符之间'),
     nickname: z.string().min(1).max(50),
-    roleIds: z.array(z.number()).default([]).optional()
+    is_enabled: z.number().default(1),
+    roleIds: z.array(z.number()).optional()
 })
 
 // 创建用户路由验证 Schema（用于 POST /create）
@@ -31,8 +32,8 @@ export const CreateUserRouteSchema = z.object({
 })
 
 // 更新用户请求 Schema
-export const UpdateUserRequestSchema = CreateUserRequestSchema.extend({
-    id: idSchema
+export const UpdateUserRequestSchema = CreateUserRequestSchema.omit({ roleIds: true }).extend({
+    id: z.number()
 })
 
 // 更新用户路由验证 Schema（用于 PUT /:id）
@@ -56,6 +57,7 @@ export const ChangePasswordRouteSchema = z.object({
 export const QueryUsersRequestSchema = z.object({
     account: z.string().optional(),
     nickname: z.string().optional(),
+    is_enabled: z.number().optional(),
     timeRange: timeRangeSchema,
     ...paginationSchema.shape
 })
@@ -67,7 +69,7 @@ export const QueryUsersRouteSchema = z.object({
 
 // 设置用户角色请求 Schema
 export const SetUserRolesRequestSchema = z.object({
-    roles: z.array(z.number())
+    roleIds: z.array(z.number()).optional()
 })
 
 // 设置用户角色路由验证 Schema（用于 PUT /:id/roles）

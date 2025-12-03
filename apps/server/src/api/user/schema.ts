@@ -29,6 +29,12 @@ export const userSchema: TableConfig[] = [
                 notNull: true
             },
             {
+                name: 'is_enabled',
+                type: SQLiteColumnType.INTEGER,
+                default: 1,
+                notNull: true
+            },
+            {
                 name: 'created_at',
                 type: SQLiteColumnType.INTEGER,
                 default: "(strftime('%s','now'))"

@@ -22,3 +22,4 @@ export const RoleWithPermissionsResponseSchema = RoleResponseSchema.extend({
 // 从 Schema 推断类型
 export type RoleResponse = z.infer<typeof RoleResponseSchema>
 export type RoleWithPermissionsResponse = z.infer<typeof RoleWithPermissionsResponseSchema>
+

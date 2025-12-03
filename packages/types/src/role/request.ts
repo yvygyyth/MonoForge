@@ -10,7 +10,7 @@ import { idSchema, paginationSchema, timeRangeSchema } from '../common'
 const roleBaseFields = {
     name: z.string().min(1).max(50),
     description: z.string().max(200).nullable().optional(),
-    permissionIds: z.array(idSchema).optional() // 权限ID数组
+    permissionIds: z.array(z.number()).optional() // 权限ID数组
 }
 
 // 角色创建请求 Schema（客户端输入，不包含服务端自动生成的字段）
