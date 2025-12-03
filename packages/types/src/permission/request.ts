@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { PermissionType, AccessLevel } from './enums'
-import { idSchema, paginationSchema } from '../common'
+import { idParamSchema, paginationSchema } from '../common'
 
 /**
  * 前端入参的 Zod Schema 和类型
@@ -56,26 +56,26 @@ export const CreatePermissionRouteSchema = z.object({
 
 // 权限更新路由验证 Schema（用于 PUT /:id）
 export const UpdatePermissionRouteSchema = z.object({
-    params: z.object({ id: idSchema }),
+    params: z.object({ id: idParamSchema }),
     body: PermissionBaseSchema // 更新时不需要 id（从 params 获取）
 })
 
 // 获取单个权限请求 Schema
 export const GetPermissionRequestSchema = z.object({
-    params: z.object({ id: idSchema })
+    params: z.object({ id: idParamSchema })
 })
 
 // 获取权限节点请求 Schema（根据parent_id获取子权限或根权限）
 export const GetPermissionNodesRequestSchema = z.object({
     body: z.object({
-        parent_id: idSchema.optional() // 父权限ID，不传则返回根权限（parent_id为null）
+        parent_id: z.number().positive().optional() // 父权限ID，不传则返回根权限（parent_id为null）
     })
 })
 
 // 批量获取权限请求 Schema
 export const GetPermissionsByIdsRequestSchema = z.object({
     body: z.object({
-        ids: z.array(idSchema).min(1) // 权限ID数组，至少包含一个ID
+        ids: z.array(z.number().positive()).min(1) // 权限ID数组，至少包含一个ID
     })
 })
 

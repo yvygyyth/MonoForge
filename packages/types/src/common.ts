@@ -5,8 +5,9 @@ import { z } from 'zod'
  * 用于跨模块的通用数据验证
  */
 
-// ID 验证（支持字符串和数字）
-export const idSchema = z.preprocess((val) => {
+// URL 参数中的 ID 验证（支持字符串和数字，用于路由参数）
+// 因为 URL 参数通常是字符串，需要转换为数字
+export const idParamSchema = z.preprocess((val) => {
     if (typeof val === 'string') {
         const num = Number(val)
         return Number.isNaN(num) ? val : num

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { idSchema, paginationSchema, timeRangeSchema } from '../common'
+import { idParamSchema, paginationSchema, timeRangeSchema } from '../common'
 
 /**
  * 前端入参的 Zod Schema 和类型
@@ -38,7 +38,7 @@ export const UpdateUserRequestSchema = CreateUserRequestSchema.omit({ roleIds: t
 
 // 更新用户路由验证 Schema（用于 PUT /:id）
 export const UpdateUserRouteSchema = z.object({
-    params: z.object({ id: idSchema }),
+    params: z.object({ id: idParamSchema }),
     body: CreateUserRequestSchema
 })
 
@@ -74,13 +74,13 @@ export const SetUserRolesRequestSchema = z.object({
 
 // 设置用户角色路由验证 Schema（用于 PUT /:id/roles）
 export const SetUserRolesRouteSchema = z.object({
-    params: z.object({ id: idSchema }),
+    params: z.object({ id: idParamSchema }),
     body: SetUserRolesRequestSchema
 })
 
 // 获取用户请求 Schema
 export const GetUserRequestSchema = z.object({
-    params: z.object({ id: idSchema })
+    params: z.object({ id: idParamSchema })
 })
 
 // 从 Schema 推断类型

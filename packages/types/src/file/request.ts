@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { idSchema } from '../common'
+import { idParamSchema } from '../common'
 
 /**
  * 前端入参的 Zod Schema 和类型
@@ -22,7 +22,7 @@ export const CheckChunkRouteSchema = CheckChunkRequestSchema
 // 获取文件信息请求 Schema（通过 id）
 export const GetFileRequestSchema = z.object({
     params: z.object({
-        id: idSchema
+        id: idParamSchema
     })
 })
 
@@ -32,7 +32,7 @@ export const GetFileRouteSchema = GetFileRequestSchema
 // 下载文件请求 Schema（通过 id）
 export const DownloadFileRequestSchema = z.object({
     params: z.object({
-        id: idSchema
+        id: idParamSchema
     })
 })
 
