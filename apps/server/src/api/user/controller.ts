@@ -2,27 +2,9 @@ import type { Request, RequestHandler, Response } from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { userService, authService } from '@/api/user/service'
 import { ServiceResponse } from '@/common/models/serviceResponse'
-import type { CreateUserRequest, QueryUsersRequest, ChangePasswordRequest } from '@zjasjs/types'
+import type { CreateUserRequest, QueryUsersRequest, ChangePasswordRequest, UserInfoResponse } from '@zjasjs/types'
 
 class UserController {
-    /**
-     * 获取所有用户（简单列表）
-     */
-    public getUsers: RequestHandler = async (_req: Request, res: Response) => {
-        try {
-            const users = userService.findAllSimple()
-            const serviceResponse = ServiceResponse.success('Users found', users)
-            res.status(serviceResponse.code).send(serviceResponse)
-        } catch (error) {
-            const serviceResponse = ServiceResponse.failure(
-                (error as Error).message,
-                null,
-                StatusCodes.INTERNAL_SERVER_ERROR
-            )
-            res.status(serviceResponse.code).send(serviceResponse)
-        }
-    }
-
     /**
      * 根据ID获取单个用户
      */
@@ -177,6 +159,24 @@ class UserController {
             const errorMessage = `Error in updateUser: ${(ex as Error).message}`
             const responseBody = ServiceResponse.failure('更新用户时发生错误', null, StatusCodes.BAD_REQUEST)
             res.status(responseBody.code).send(responseBody)
+        }
+    }
+
+    /**
+     * 获取所有用户信息（只查询 user_info 表）
+     */
+    public getAllUserInfo: RequestHandler = async (_req: Request, res: Response) => {
+        try {
+            const userInfoList = userService.findAllUserInfo()
+            const serviceResponse = ServiceResponse.success('用户信息列表获取成功', userInfoList)
+            res.status(serviceResponse.code).send(serviceResponse)
+        } catch (error) {
+            const serviceResponse = ServiceResponse.failure(
+                (error as Error).message,
+                null,
+                StatusCodes.INTERNAL_SERVER_ERROR
+            )
+            res.status(serviceResponse.code).send(serviceResponse)
         }
     }
 }

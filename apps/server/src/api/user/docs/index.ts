@@ -7,7 +7,6 @@ extendZodWithOpenApi(z)
 
 import {
     UserResponseSchema,
-    SimpleUserResponseSchema,
     GetUserRequestSchema,
     LoginRouteSchema,
     LoginResponseSchema,
@@ -21,14 +20,6 @@ import {
 export const userRegistry = new OpenAPIRegistry()
 
 userRegistry.register('User', UserResponseSchema)
-userRegistry.register('SimpleUser', SimpleUserResponseSchema)
-
-userRegistry.registerPath({
-    method: 'get',
-    path: '/users/all',
-    tags: ['User'],
-    responses: createApiResponse(z.array(SimpleUserResponseSchema), 'Success')
-})
 
 userRegistry.registerPath({
     method: 'get',

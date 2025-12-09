@@ -1,4 +1,5 @@
-import type { UserDb, SimpleUserDb, UserInsertRow, UserUpdateRow, QueryUsersParams, UserRoleDb } from '@/api/user/type'
+import type { UserDb, UserInsertRow, UserUpdateRow, QueryUsersParams, UserRoleDb } from '@/api/user/type'
+import type { UserInfoResponse } from '@zjasjs/types'
 import { QueryBuilder, type PaginatedResult } from '@/common/utils/db/queryBuilder'
 import { verifyPassword } from '@/common/utils/crypto'
 import { db } from '@/db'
@@ -27,22 +28,6 @@ export class UserRepository {
             last_login: row.last_login,
             created_at: row.created_at,
             roleIds: row.role_ids ? row.role_ids.split(',').map(Number) : []
-        }
-    }
-
-    /**
-     * 将查询结果转换为SimpleUserDb对象（不包含角色信息）
-     */
-    private mapRowToSimpleUser(row: any): SimpleUserDb {
-        return {
-            id: row.id,
-            uuid: row.uuid,
-            account: row.account,
-            password_hash: row.password_hash,
-            nickname: row.nickname,
-            is_enabled: row.is_enabled ?? 1,
-            last_login: row.last_login,
-            created_at: row.created_at
         }
     }
 
@@ -78,28 +63,6 @@ export class UserRepository {
 
         const data = qb.execute()
         return data.map((row) => this.mapRowToUser(row))
-    }
-
-    /**
-     * 获取所有用户（仅包含账户表和用户信息表，不包含角色）
-     */
-    findAllSimple(): SimpleUserDb[] {
-        const qb = new QueryBuilder<SimpleUserDb>(db, 'accounts a')
-            .select(
-                'a.id',
-                'a.uuid',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at'
-            )
-            .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
-            .orderBy('a.created_at DESC')
-
-        const data = qb.execute()
-        return data.map((row) => this.mapRowToSimpleUser(row))
     }
 
     /**
@@ -409,6 +372,17 @@ export class UserRepository {
         if (!user) throw new Error('Failed to update user')
 
         return user
+    }
+
+    /**
+     * 获取所有用户信息（只查询 user_info 表）
+     */
+    findAllUserInfo(): UserInfoResponse[] {
+        const qb = new QueryBuilder<UserInfoResponse>(db, 'user_info')
+            .select('id', 'user_id', 'nickname', 'last_login', 'created_at')
+            .orderBy('created_at DESC')
+
+        return qb.execute()
     }
 }
 

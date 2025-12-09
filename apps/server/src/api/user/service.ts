@@ -2,13 +2,13 @@ import type {
     CreateUserRequest,
     UpdateUserRequest,
     UserResponse,
-    SimpleUserResponse,
     LoginRequest,
     LoginResponse,
     ChangePasswordRequest,
     QueryUsersRequest
 } from '@zjasjs/types'
-import type { UserDb, SimpleUserDb, QueryUsersParams } from '@/api/user/type'
+import type { UserDb, QueryUsersParams } from '@/api/user/type'
+import type { UserInfoResponse } from '@zjasjs/types'
 import { UserRepository } from '@/api/user/repository'
 import type { PaginatedResult } from '@/common/utils/db/queryBuilder'
 import { signToken } from '@/common/utils/token'
@@ -38,32 +38,11 @@ export class UserService {
     }
 
     /**
-     * 获取所有用户（仅包含账户表和用户信息表，不包含角色）
-     */
-    findAllSimple(): SimpleUserResponse[] {
-        try {
-            const users = this.userRepository.findAllSimple()
-            return this.mapSimpleUserDbToResponse(users)
-        } catch (ex) {
-            const errorMessage = `Error finding all simple users: ${(ex as Error).message}`
-            logger.error(errorMessage)
-            throw new Error(errorMessage)
-        }
-    }
-
-    /**
      * 分页查询用户
      */
     queryUsers(params: QueryUsersRequest): PaginatedResult<UserResponse> {
         try {
-            const queryParams: QueryUsersParams = {
-                account: params.account,
-                nickname: params.nickname,
-                timeRange: params.timeRange,
-                page: params.page,
-                limit: params.limit
-            }
-            const result = this.userRepository.queryUsersByParams(queryParams)
+            const result = this.userRepository.queryUsersByParams(params)
             return {
                 data: this.mapUserDbToResponse(result.data),
                 total: result.total
@@ -258,18 +237,16 @@ export class UserService {
     }
 
     /**
-     * 将SimpleUserDb转换为SimpleUserResponse
+     * 获取所有用户信息（只查询 user_info 表）
      */
-    private mapSimpleUserDbToResponse(users: SimpleUserDb[]): SimpleUserResponse[] {
-        return users.map((user) => ({
-            id: user.id,
-            uuid: user.uuid,
-            account: user.account,
-            nickname: user.nickname ?? '',
-            is_enabled: user.is_enabled,
-            last_login: user.last_login,
-            created_at: user.created_at
-        }))
+    findAllUserInfo(): UserInfoResponse[] {
+        try {
+            return this.userRepository.findAllUserInfo()
+        } catch (ex) {
+            const errorMessage = `Error finding all user info: ${(ex as Error).message}`
+            logger.error(errorMessage)
+            throw new Error(errorMessage)
+        }
     }
 }
 

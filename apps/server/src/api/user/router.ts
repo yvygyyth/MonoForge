@@ -20,8 +20,8 @@ export const userRouter: Router = express.Router()
 // 用户列表查询接口（支持分页和筛选）
 userRouter.post('/query', validateRequest(QueryUsersRouteSchema), userController.queryUsers)
 
-// 获取所有用户（简单列表）
-userRouter.get('/all', userController.getUsers)
+// 获取所有用户信息（只查询 user_info 表）
+userRouter.get('/info/all', userController.getAllUserInfo)
 
 // 根据ID获取单个用户
 userRouter.get('/:id', validateRequest(GetUserRequestSchema), userController.getUser)

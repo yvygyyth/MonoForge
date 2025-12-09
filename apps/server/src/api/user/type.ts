@@ -65,20 +65,6 @@ export interface UserDb extends AccountDb {
 }
 
 /**
- * 简化用户数据库类型（不包含角色信息）
- */
-export interface SimpleUserDb extends AccountDb {
-    /** 密码哈希值 */
-    password_hash: string
-    /** 昵称 */
-    nickname: string | null
-    /** 是否启用 */
-    is_enabled: number
-    /** 最后登录时间（时间戳） */
-    last_login: number | null
-}
-
-/**
  * 用户表插入时的数据类型
  * 用于 INSERT 操作
  */
