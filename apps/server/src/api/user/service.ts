@@ -14,7 +14,6 @@ import type { PaginatedResult } from '@/common/utils/db/queryBuilder'
 import { signToken } from '@/common/utils/token'
 import { logger } from '@/server'
 import { hashPassword } from '@/common/utils/crypto'
-import { numericId16 } from '@/common/utils/crypto/numericId16'
 
 export class UserService {
     private userRepository: UserRepository
@@ -167,15 +166,8 @@ export class UserService {
             // 处理密码哈希
             const hashedPassword = await hashPassword(params.password)
 
-            // 生成去重 uuid（使用 numericId16，若冲突则重试）
-            let uuid = String(numericId16())
-            while (this.userRepository.uuidExists(uuid)) {
-                uuid = String(numericId16())
-            }
-
             // 准备创建参数
             const createParams = {
-                uuid,
                 account: params.account,
                 password_hash: hashedPassword,
                 nickname: params.nickname || null,
@@ -226,7 +218,6 @@ export class UserService {
     private mapUserDbToResponse(users: UserDb[]): UserResponse[] {
         return users.map((user) => ({
             id: user.id,
-            uuid: user.uuid,
             account: user.account,
             nickname: user.nickname ?? '',
             is_enabled: user.is_enabled,
@@ -277,7 +268,6 @@ export class AuthService {
             const token = signToken(
                 {
                     id: user.id,
-                    uuid: user.uuid,
                     account: user.account,
                     role_ids: user.roleIds || []
                 },

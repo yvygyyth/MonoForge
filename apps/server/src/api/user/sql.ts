@@ -5,7 +5,6 @@ export const userTableSql = `
     -- ==============================
     CREATE TABLE IF NOT EXISTS accounts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,       
-        uuid TEXT UNIQUE NOT NULL,                 
         account TEXT UNIQUE NOT NULL,               
         created_at INTEGER DEFAULT (strftime('%s','now'))
     );
@@ -48,5 +47,4 @@ export const userIndexSql = `
     CREATE INDEX IF NOT EXISTS idx_user_roles_role_id ON user_roles(role_id);
 
     CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_account_unique ON accounts(account);
-    CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_uuid_unique ON accounts(uuid);
 `;

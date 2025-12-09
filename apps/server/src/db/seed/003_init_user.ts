@@ -1,7 +1,6 @@
 import { SYSTEM_CONSTANTS } from '@/types/constants'
 import { UserRepository } from '@/api/user/repository'
 import { hashPassword } from '@/common/utils/crypto'
-import { numericId16 } from '@/common/utils/crypto/numericId16'
 import { db } from '@/db'
 
 /**
@@ -27,19 +26,13 @@ export async function initUserSeed(roleId: number): Promise<number> {
         // 表为空，创建 id=1 的账户（触发器不会阻止 INSERT 操作）
         const password_hash = await hashPassword(defaultPassword)
 
-        // 生成唯一 uuid
-        let uuid = String(numericId16())
-        while (repository.uuidExists(uuid)) {
-            uuid = String(numericId16())
-        }
-
         db.transaction(() => {
             // 插入账户，明确指定 id=1
             db.prepare(
                 `
-                INSERT INTO accounts (id, uuid, account) VALUES (?, ?, ?)
+                INSERT INTO accounts (id, account) VALUES (?, ?)
             `
-            ).run(userId, uuid, account)
+            ).run(userId, account)
 
             // 创建用户信息
             db.prepare(

@@ -15,13 +15,6 @@ export const userSchema: TableConfig[] = [
                 autoIncrement: true
             },
             {
-                name: 'uuid',
-                // 用户唯一标识
-                type: SQLiteColumnType.TEXT,
-                unique: true,
-                notNull: true
-            },
-            {
                 name: 'account',
                 // 账户名
                 type: SQLiteColumnType.TEXT,
@@ -45,12 +38,6 @@ export const userSchema: TableConfig[] = [
                 name: 'idx_accounts_account_unique',
                 table: 'accounts',
                 columns: ['account'],
-                unique: true
-            },
-            {
-                name: 'idx_accounts_uuid_unique',
-                table: 'accounts',
-                columns: ['uuid'],
                 unique: true
             }
         ]

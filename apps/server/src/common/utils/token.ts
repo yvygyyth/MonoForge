@@ -12,7 +12,6 @@ export interface SignOptions {
 
 export interface SignPayload {
     id: number;
-    uuid: string;
     account: string;
     role_ids: number[];
 }

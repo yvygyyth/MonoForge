@@ -9,8 +9,6 @@
 export interface AccountDb {
     /** 账户ID */
     id: number
-    /** 用户唯一标识 */
-    uuid: string
     /** 账户名 */
     account: string
     /** 创建时间（时间戳） */
@@ -69,8 +67,6 @@ export interface UserDb extends AccountDb {
  * 用于 INSERT 操作
  */
 export interface UserInsertRow {
-    /** 用户唯一标识 */
-    uuid: string
     /** 账户名 */
     account: string
     /** 密码哈希值 */

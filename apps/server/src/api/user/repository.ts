@@ -6,21 +6,11 @@ import { db } from '@/db'
 
 export class UserRepository {
     /**
-     * 检查 UUID 是否存在
-     */
-    uuidExists(uuid: string): boolean {
-        const stmt = db.prepare('SELECT COUNT(*) as count FROM accounts WHERE uuid = ?')
-        const result = stmt.get(uuid) as { count: number }
-        return result.count > 0
-    }
-
-    /**
      * 将查询结果转换为UserDb对象
      */
     private mapRowToUser(row: any): UserDb {
         return {
             id: row.id,
-            uuid: row.uuid,
             account: row.account,
             password_hash: row.password_hash,
             nickname: row.nickname,
@@ -38,7 +28,6 @@ export class UserRepository {
         const qb = new QueryBuilder<UserDb>(db, 'accounts a')
             .select(
                 'a.id',
-                'a.uuid',
                 'a.account',
                 'a.is_enabled',
                 'ui.password_hash',
@@ -51,7 +40,6 @@ export class UserRepository {
             .join('user_roles', 'ur', 'a.id = ur.user_id', 'LEFT')
             .groupBy(
                 'a.id',
-                'a.uuid',
                 'a.account',
                 'a.is_enabled',
                 'ui.password_hash',
@@ -76,7 +64,6 @@ export class UserRepository {
         const qb = new QueryBuilder<UserDb>(db, 'accounts a')
             .select(
                 'a.id',
-                'a.uuid',
                 'a.account',
                 'a.is_enabled',
                 'ui.password_hash',
@@ -92,7 +79,6 @@ export class UserRepository {
             .timeRange('a.created_at', createdAfter, createdBefore)
             .groupBy(
                 'a.id',
-                'a.uuid',
                 'a.account',
                 'a.is_enabled',
                 'ui.password_hash',
@@ -117,7 +103,6 @@ export class UserRepository {
         const qb = new QueryBuilder<UserDb>(db, 'accounts a')
             .select(
                 'a.id',
-                'a.uuid',
                 'a.account',
                 'a.is_enabled',
                 'ui.password_hash',
@@ -131,7 +116,6 @@ export class UserRepository {
             .eq('a.id', id)
             .groupBy(
                 'a.id',
-                'a.uuid',
                 'a.account',
                 'a.is_enabled',
                 'ui.password_hash',
@@ -283,9 +267,9 @@ export class UserRepository {
         const transaction = db.transaction(() => {
             // 1. 创建账户
             const accountStmt = db.prepare(`
-				INSERT INTO accounts (uuid, account) VALUES (?, ?)
+				INSERT INTO accounts (account) VALUES (?)
 			`)
-            const accountResult = accountStmt.run(params.uuid, params.account)
+            const accountResult = accountStmt.run(params.account)
             const userId = accountResult.lastInsertRowid as number
 
             // 2. 创建用户信息
