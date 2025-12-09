@@ -8,7 +8,6 @@ import { z } from 'zod'
 // 用户完整响应 Schema（包含账户、用户信息和角色信息）
 export const UserResponseSchema = z.object({
     id: z.number(),
-    uuid: z.string(),
     account: z.string(),
     nickname: z.string(),
     is_enabled: z.number(),
