@@ -5,7 +5,11 @@
                 <Icon name="fa fa-globe" color="var(--el-text-color-secondary)" size="28" />
                 <template #dropdown>
                     <el-dropdown-menu class="chang-lang">
-                        <el-dropdown-item v-for="item in config.lang.langArray" :key="item.name" @click="editDefaultLang(item.name)">
+                        <el-dropdown-item
+                            v-for="item in config.lang.langArray"
+                            :key="item.name"
+                            @click="editDefaultLang(item.name)"
+                        >
                             {{ item.value }}
                         </el-dropdown-item>
                     </el-dropdown-menu>
@@ -23,46 +27,55 @@
                 <div class="form">
                     <img class="profile-avatar" :src="fullUrl('/static/images/avatar.png')" alt="" />
                     <div class="content">
-                        <el-form @keyup.enter="onSubmitPre()" ref="formRef" :rules="rules" size="large" :model="form">
+                        <LoadingForm :onSubmit="onSubmit" ref="formRef" :rules="rules" size="large" :model="formData">
                             <el-form-item prop="account">
                                 <el-input
                                     ref="accountRef"
                                     type="text"
                                     clearable
-                                    v-model="form.account"
+                                    v-model="formData.account"
                                     :placeholder="t('login.Please enter an account')"
                                 >
                                     <template #prefix>
-                                        <Icon name="fa fa-user" class="form-item-icon" size="16" color="var(--el-input-icon-color)" />
+                                        <Icon
+                                            name="fa fa-user"
+                                            class="form-item-icon"
+                                            size="16"
+                                            color="var(--el-input-icon-color)"
+                                        />
                                     </template>
                                 </el-input>
                             </el-form-item>
                             <el-form-item prop="password">
                                 <el-input
                                     ref="passwordRef"
-                                    v-model="form.password"
+                                    v-model="formData.password"
                                     type="password"
                                     :placeholder="t('login.Please input a password')"
                                     show-password
                                 >
                                     <template #prefix>
-                                        <Icon name="fa fa-unlock-alt" class="form-item-icon" size="16" color="var(--el-input-icon-color)" />
+                                        <Icon
+                                            name="fa fa-unlock-alt"
+                                            class="form-item-icon"
+                                            size="16"
+                                            color="var(--el-input-icon-color)"
+                                        />
                                     </template>
                                 </el-input>
                             </el-form-item>
-                            <el-form-item>
-                                <el-button
-                                    :loading="state.submitLoading"
+                            <template #button>
+                                <LoadingButton
                                     class="submit-button"
                                     round
                                     type="primary"
                                     size="large"
-                                    @click="onSubmitPre()"
+                                    native-type="submit"
                                 >
                                     {{ t('login.Sign in') }}
-                                </el-button>
-                            </el-form-item>
-                        </el-form>
+                                </LoadingButton>
+                            </template>
+                        </LoadingForm>
                     </div>
                 </div>
             </div>
@@ -71,64 +84,41 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, reactive, useTemplateRef } from 'vue'
-import * as pageBubble from '/@/utils/pageBubble'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { editDefaultLang } from '/@/lang/index'
 import { useConfig } from '/@/stores/config'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { login, type LoginParams } from '/@/api/backend/user'
-import { buildValidatorData } from '/@/utils/validate'
 import router from '/@/router'
 import toggleDark from '/@/utils/useDark'
 import { fullUrl } from '/@/utils/common'
 import { adminBaseRoutePath } from '/@/router/static/adminBase'
-let timer: number
+import LoadingForm from '/@/components/LoadingForm/index.vue'
+import LoadingButton from '/@/components/LoadingButton/index.vue'
+import { createRules } from './rules'
+import { usePageBubble } from './usePageBubble'
 
 const config = useConfig()
 const adminInfo = useAdminInfo()
 toggleDark(config.layout.isDark)
 
-const formRef = useTemplateRef('formRef')
-const state = reactive({ submitLoading: false })
-const form = reactive<LoginParams>({
+const formData = ref<LoginParams>({
     account: 'admin',
-    password: 'admin123',
+    password: 'admin123'
 })
 
 const { t } = useI18n()
 
 // 表单验证规则
-const rules = reactive({
-    username: [buildValidatorData({ name: 'required', message: t('login.Please enter an account') }), buildValidatorData({ name: 'account' })],
-    password: [buildValidatorData({ name: 'required', message: t('login.Please input a password') }), buildValidatorData({ name: 'password' })],
-})
+const rules = createRules(t)
 
-onMounted(() => {
-    timer = window.setTimeout(() => {
-        pageBubble.init()
-    }, 1000)
-})
+usePageBubble()
 
-onBeforeUnmount(() => {
-    clearTimeout(timer)
-    pageBubble.removeListeners()
-})
-
-const onSubmitPre = () => {
-    formRef.value?.validate((valid) => {
-        if (valid) {
-            onSubmit()
-        }
-    })
-}
-
-const onSubmit = async() => {
-    state.submitLoading = true
-    const res = await login(form)
+const onSubmit = async () => {
+    const res = await login(formData.value)
     adminInfo.dataFill(res.data, false)
     router.push({ path: adminBaseRoutePath })
-    state.submitLoading = false
 }
 </script>
 

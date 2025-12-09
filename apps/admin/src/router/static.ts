@@ -15,14 +15,14 @@ const staticRoutes: Array<RouteRecordRaw> = [
         // 首页
         path: '/',
         name: 'adminLogin',
-        component: () => import('/@/views/backend/login.vue'),
+        component: () => import('/@/views/backend/login/index.vue'),
         meta: {
-            title: pageTitle('adminLogin'),
-        },
+            title: pageTitle('adminLogin')
+        }
     },
     {
         path: '/:path(.*)*',
-        redirect: '/404',
+        redirect: '/404'
     },
     {
         // 404
@@ -30,8 +30,8 @@ const staticRoutes: Array<RouteRecordRaw> = [
         name: 'notFound',
         component: () => import('/@/views/common/error/404.vue'),
         meta: {
-            title: pageTitle('notFound'), // 页面不存在
-        },
+            title: pageTitle('notFound') // 页面不存在
+        }
     },
     {
         // 后台找不到页面了-可能是路由未加载上
@@ -42,11 +42,11 @@ const staticRoutes: Array<RouteRecordRaw> = [
                 params: {
                     to: JSON.stringify({
                         path: to.path,
-                        query: to.query,
-                    }),
-                },
+                        query: to.query
+                    })
+                }
             }
-        },
+        }
     },
     {
         // 无权限访问
@@ -54,9 +54,9 @@ const staticRoutes: Array<RouteRecordRaw> = [
         name: 'noPower',
         component: () => import('/@/views/common/error/401.vue'),
         meta: {
-            title: pageTitle('noPower'),
-        },
-    },
+            title: pageTitle('noPower')
+        }
+    }
 ]
 
 const staticFiles: Record<string, Record<string, RouteRecordRaw>> = import.meta.glob('./static/*.ts', { eager: true })
