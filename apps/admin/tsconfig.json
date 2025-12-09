@@ -15,7 +15,8 @@
         "allowJs": true,
         "skipLibCheck": true,
         "paths": {
-            "/@/*": ["src/*"]
+            "/@/*": ["src/*"],
+            "@/*": ["src/*"]
         },
         "types": ["vite/client", "element-plus/global"]
     },

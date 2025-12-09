@@ -1,6 +1,12 @@
 <template>
     <div class="default-main ba-table-box">
-        <el-alert class="ba-table-alert" v-if="baTable.table.remark" :title="baTable.table.remark" type="info" show-icon />
+        <el-alert
+            class="ba-table-alert"
+            v-if="baTable.table.remark"
+            :title="baTable.table.remark"
+            type="info"
+            show-icon
+        />
 
         <!-- 表格顶部菜单 -->
         <TableHeader
@@ -21,7 +27,7 @@
 import { onMounted, provide, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PopupForm from './popupForm.vue'
-import { getUserRules } from '/@/api/backend/user/group'
+import { getUserRules } from '../../../../api/user/group'
 import { baTableApi } from '/@/api/common'
 import { defaultOptButtons } from '/@/components/table'
 import TableHeader from '/@/components/table/header/index.vue'
@@ -30,7 +36,7 @@ import baTableClass from '/@/utils/baTable'
 import { uuid } from '/@/utils/random'
 
 defineOptions({
-    name: 'user/group',
+    name: 'user/group'
 })
 
 const { t } = useI18n()
@@ -43,32 +49,54 @@ const baTable = new baTableClass(
         column: [
             { type: 'selection', align: 'center', operator: false },
             { label: t('Id'), prop: 'id', align: 'center', operator: '=', operatorPlaceholder: t('Id'), width: 70 },
-            { label: t('user.group.Group name'), prop: 'name', align: 'center', operator: 'LIKE', operatorPlaceholder: t('Fuzzy query') },
+            {
+                label: t('user.group.Group name'),
+                prop: 'name',
+                align: 'center',
+                operator: 'LIKE',
+                operatorPlaceholder: t('Fuzzy query')
+            },
             {
                 label: t('State'),
                 prop: 'status',
                 align: 'center',
                 render: 'tag',
                 custom: { 0: 'danger', 1: 'success' },
-                replaceValue: { 0: t('Disable'), 1: t('Enable') },
+                replaceValue: { 0: t('Disable'), 1: t('Enable') }
             },
-            { label: t('Update time'), prop: 'update_time', align: 'center', render: 'datetime', sortable: 'custom', operator: 'RANGE', width: 160 },
-            { label: t('Create time'), prop: 'create_time', align: 'center', render: 'datetime', sortable: 'custom', operator: 'RANGE', width: 160 },
+            {
+                label: t('Update time'),
+                prop: 'update_time',
+                align: 'center',
+                render: 'datetime',
+                sortable: 'custom',
+                operator: 'RANGE',
+                width: 160
+            },
+            {
+                label: t('Create time'),
+                prop: 'create_time',
+                align: 'center',
+                render: 'datetime',
+                sortable: 'custom',
+                operator: 'RANGE',
+                width: 160
+            },
             {
                 label: t('Operate'),
                 align: 'center',
                 width: '130',
                 render: 'buttons',
                 buttons: defaultOptButtons(['edit', 'delete']),
-                operator: false,
-            },
+                operator: false
+            }
         ],
-        dblClickNotEditColumn: [undefined],
+        dblClickNotEditColumn: [undefined]
     },
     {
         defaultItems: {
-            status: 1,
-        },
+            status: 1
+        }
     }
 )
 
@@ -79,7 +107,7 @@ baTable.before.onSubmit = ({ formEl, operate, items }) => {
         baTable.api
             .postData(operate, {
                 ...items,
-                rules: formRef.value?.getCheckeds(),
+                rules: formRef.value?.getCheckeds()
             })
             .then((res) => {
                 baTable.onTableHeaderAction('refresh', {})

@@ -1,17 +1,33 @@
 <template>
     <div class="default-main ba-table-box">
-        <el-alert class="ba-table-alert" v-if="baTable.table.remark" :title="baTable.table.remark" type="info" show-icon />
+        <el-alert
+            class="ba-table-alert"
+            v-if="baTable.table.remark"
+            :title="baTable.table.remark"
+            type="info"
+            show-icon
+        />
 
         <!-- 表格顶部菜单 -->
         <TableHeader
             :buttons="['refresh', 'add', 'comSearch', 'quickSearch', 'columnDisplay']"
             :quick-search-placeholder="
-                t('Quick search placeholder', { fields: t('user.moneyLog.User name') + '/' + t('user.moneyLog.User nickname') })
+                t('Quick search placeholder', {
+                    fields: t('user.moneyLog.User name') + '/' + t('user.moneyLog.User nickname')
+                })
             "
         >
             <el-button v-if="!isEmpty(state.userInfo)" v-blur class="table-header-operate">
                 <span class="table-header-operate-text">
-                    {{ state.userInfo.username + '(ID:' + state.userInfo.id + ') ' + t('user.moneyLog.balance') + ':' + state.userInfo.money }}
+                    {{
+                        state.userInfo.username +
+                        '(ID:' +
+                        state.userInfo.id +
+                        ') ' +
+                        t('user.moneyLog.balance') +
+                        ':' +
+                        state.userInfo.money
+                    }}
                 </span>
             </el-button>
         </TableHeader>
@@ -31,21 +47,21 @@ import { provide, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import PopupForm from './popupForm.vue'
-import { add, url } from '/@/api/backend/user/moneyLog'
+import { add, url } from '../../../../api/user/moneyLog'
 import { baTableApi } from '/@/api/common'
 import TableHeader from '/@/components/table/header/index.vue'
 import Table from '/@/components/table/index.vue'
 import baTableClass from '/@/utils/baTable'
 
 defineOptions({
-    name: 'user/moneyLog',
+    name: 'user/moneyLog'
 })
 
 const { t } = useI18n()
 const route = useRoute()
 const defalutUser = (route.query.user_id ?? '') as string
 const state = reactive({
-    userInfo: {} as anyObj,
+    userInfo: {} as anyObj
 })
 
 const baTable = new baTableClass(
@@ -55,34 +71,66 @@ const baTable = new baTableClass(
             { type: 'selection', align: 'center', operator: false },
             { label: t('Id'), prop: 'id', align: 'center', operator: '=', operatorPlaceholder: t('Id'), width: 70 },
             { label: t('user.moneyLog.User ID'), prop: 'user_id', align: 'center', width: 70 },
-            { label: t('user.moneyLog.User name'), prop: 'user.username', align: 'center', operator: 'LIKE', operatorPlaceholder: t('Fuzzy query') },
+            {
+                label: t('user.moneyLog.User name'),
+                prop: 'user.username',
+                align: 'center',
+                operator: 'LIKE',
+                operatorPlaceholder: t('Fuzzy query')
+            },
             {
                 label: t('user.moneyLog.User nickname'),
                 prop: 'user.nickname',
                 align: 'center',
                 operator: 'LIKE',
-                operatorPlaceholder: t('Fuzzy query'),
+                operatorPlaceholder: t('Fuzzy query')
             },
-            { label: t('user.moneyLog.Change balance'), prop: 'money', align: 'center', operator: 'RANGE', sortable: 'custom' },
-            { label: t('user.moneyLog.Before change'), prop: 'before', align: 'center', operator: 'RANGE', sortable: 'custom' },
-            { label: t('user.moneyLog.After change'), prop: 'after', align: 'center', operator: 'RANGE', sortable: 'custom' },
+            {
+                label: t('user.moneyLog.Change balance'),
+                prop: 'money',
+                align: 'center',
+                operator: 'RANGE',
+                sortable: 'custom'
+            },
+            {
+                label: t('user.moneyLog.Before change'),
+                prop: 'before',
+                align: 'center',
+                operator: 'RANGE',
+                sortable: 'custom'
+            },
+            {
+                label: t('user.moneyLog.After change'),
+                prop: 'after',
+                align: 'center',
+                operator: 'RANGE',
+                sortable: 'custom'
+            },
             {
                 label: t('user.moneyLog.remarks'),
                 prop: 'memo',
                 align: 'center',
                 operator: 'LIKE',
                 operatorPlaceholder: t('Fuzzy query'),
-                showOverflowTooltip: true,
+                showOverflowTooltip: true
             },
-            { label: t('Create time'), prop: 'create_time', align: 'center', render: 'datetime', sortable: 'custom', operator: 'RANGE', width: 160 },
+            {
+                label: t('Create time'),
+                prop: 'create_time',
+                align: 'center',
+                render: 'datetime',
+                sortable: 'custom',
+                operator: 'RANGE',
+                width: 160
+            }
         ],
-        dblClickNotEditColumn: ['all'],
+        dblClickNotEditColumn: ['all']
     },
     {
         defaultItems: {
             user_id: defalutUser,
-            memo: '',
-        },
+            memo: ''
+        }
     }
 )
 

@@ -36,7 +36,7 @@
                             pk: 'user.id',
                             field: 'nickname_text',
                             remoteUrl: '/admin/user.User/index',
-                            onChange: getAdd,
+                            onChange: getAdd
                         }"
                     />
                     <el-form-item :label="t('user.moneyLog.User name')">
@@ -74,7 +74,12 @@
         <template #footer>
             <div :style="'width: calc(100% - ' + baTable.form.labelWidth! / 1.8 + 'px)'">
                 <el-button @click="baTable.toggleForm('')">{{ t('Cancel') }}</el-button>
-                <el-button v-blur :loading="baTable.form.submitLoading" @click="baTable.onSubmit(formRef)" type="primary">
+                <el-button
+                    v-blur
+                    :loading="baTable.form.submitLoading"
+                    @click="baTable.onSubmit(formRef)"
+                    type="primary"
+                >
                     {{ baTable.form.operateIds!.length > 1 ? t('Save and edit next item') : t('Save') }}
                 </el-button>
             </div>
@@ -86,7 +91,7 @@
 import { reactive, inject, watch, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type baTableClass from '/@/utils/baTable'
-import { add } from '/@/api/backend/user/moneyLog'
+import { add } from '../../../../api/user/moneyLog'
 import FormItem from '/@/components/formItem/index.vue'
 import type { FormItemRule } from 'element-plus'
 import { buildValidatorData } from '/@/utils/validate'
@@ -96,20 +101,24 @@ const config = useConfig()
 const { t } = useI18n()
 const baTable = inject('baTable') as baTableClass
 const rules: Partial<Record<string, FormItemRule[]>> = reactive({
-    user_id: [buildValidatorData({ name: 'required', message: t('Please select field', { field: t('user.moneyLog.User') }) })],
+    user_id: [
+        buildValidatorData({ name: 'required', message: t('Please select field', { field: t('user.moneyLog.User') }) })
+    ],
     money: [
         buildValidatorData({ name: 'required', title: t('user.moneyLog.Change amount') }),
         {
             validator: (rule: any, val: string, callback: Function) => {
                 if (!val || parseFloat(val) == 0) {
-                    return callback(new Error(t('Please enter the correct field', { field: t('user.moneyLog.Change amount') })))
+                    return callback(
+                        new Error(t('Please enter the correct field', { field: t('user.moneyLog.Change amount') }))
+                    )
                 }
                 return callback()
             },
-            trigger: 'blur',
-        },
+            trigger: 'blur'
+        }
     ],
-    memo: [buildValidatorData({ name: 'required', title: t('user.moneyLog.remarks') })],
+    memo: [buildValidatorData({ name: 'required', title: t('user.moneyLog.remarks') })]
 })
 
 const formRef = useTemplateRef('formRef')
@@ -119,7 +128,7 @@ const state: {
     after: number
 } = reactive({
     userInfo: {},
-    after: 0,
+    after: 0
 })
 
 const getAdd = () => {

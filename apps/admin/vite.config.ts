@@ -14,21 +14,22 @@ const viteConfig = ({ mode }: ConfigEnv): UserConfig => {
     const { VITE_PORT, VITE_OPEN, VITE_BASE_PATH, VITE_OUT_DIR } = loadEnv(mode, process.cwd())
 
     const alias: Record<string, string> = {
+        '@': pathResolve('./src/'),
         '/@': pathResolve('./src/'),
         assets: pathResolve('./src/assets'),
         'vue-i18n': isProd(mode) ? 'vue-i18n/dist/vue-i18n.cjs.prod.js' : 'vue-i18n/dist/vue-i18n.cjs.js',
-        'v-code-diff': resolve(__dirname, 'node_modules/v-code-diff/dist/v3/index.es.js'),
+        'v-code-diff': resolve(__dirname, 'node_modules/v-code-diff/dist/v3/index.es.js')
     }
 
     return {
         plugins: [vue(), svgBuilder('./src/assets/icons/'), customHotUpdate()],
-        
+
         root: process.cwd(),
         resolve: { alias },
         base: VITE_BASE_PATH,
         optimizeDeps: {
             include: ['v-code-diff'],
-            exclude: [],
+            exclude: []
         },
         server: {
             port: parseInt(VITE_PORT),
@@ -36,12 +37,12 @@ const viteConfig = ({ mode }: ConfigEnv): UserConfig => {
             host: '0.0.0.0',
             cors: true, // 开启跨域
             proxy: {
-              '/api': {
-                target: 'http://127.0.0.1:8081',
-                // target: 'http://152.32.222.206',
-                changeOrigin: true, // 是否跨域
-                rewrite: (path: string) => path.replace(/^\/api/, '') // 将 /api 前缀移除
-              }
+                '/api': {
+                    target: 'http://127.0.0.1:8081',
+                    // target: 'http://152.32.222.206',
+                    changeOrigin: true, // 是否跨域
+                    rewrite: (path: string) => path.replace(/^\/api/, '') // 将 /api 前缀移除
+                }
             }
         },
         build: {
@@ -55,10 +56,10 @@ const viteConfig = ({ mode }: ConfigEnv): UserConfig => {
                     manualChunks: {
                         // 分包配置，配置完成自动按需加载
                         vue: ['vue', 'vue-router', 'pinia', 'vue-i18n', 'element-plus'],
-                        echarts: ['echarts'],
-                    },
-                },
-            },
+                        echarts: ['echarts']
+                    }
+                }
+            }
         }
     }
 }
