@@ -1,16 +1,17 @@
 import { createRequestor, idempotent } from '@net-vert/core'
-import type { LoginParams, LoginReturn } from './type'
-
+import type { LoginRequest, LoginResponse, UserInfoResponse } from '@zjasjs/types'
 const requestor = createRequestor({
     extensions: [
-        idempotent(),              // 防止并发重复请求
+        idempotent() // 防止并发重复请求
     ]
 })
 
-
-export const login = (data: LoginParams) => {
-    return requestor.post<ApiPromise<LoginReturn>>('/users/login', data)
+// 登录
+export const login = (data: LoginRequest) => {
+    return requestor.post<ApiPromise<LoginResponse>>('/users/login', data)
 }
 
-
-export * from './type'
+// 获取当前登录用户信息
+export const getMyProfile = () => {
+    return requestor.get<ApiPromise<UserInfoResponse>>('/users/my-info')
+}
