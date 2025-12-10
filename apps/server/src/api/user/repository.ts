@@ -137,7 +137,6 @@ export class UserRepository {
         const qb = new QueryBuilder<UserDb>(db, 'accounts a')
             .select(
                 'a.id',
-                'a.uuid',
                 'a.account',
                 'a.is_enabled',
                 'ui.password_hash',
@@ -151,7 +150,6 @@ export class UserRepository {
             .eq('a.account', account)
             .groupBy(
                 'a.id',
-                'a.uuid',
                 'a.account',
                 'a.is_enabled',
                 'ui.password_hash',

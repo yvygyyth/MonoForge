@@ -33,7 +33,7 @@ export const userTableSql = `
         FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE,
         UNIQUE(user_id, role_id)
     );
-`;
+`
 
 // 索引语句
 export const userIndexSql = `
@@ -47,4 +47,4 @@ export const userIndexSql = `
     CREATE INDEX IF NOT EXISTS idx_user_roles_role_id ON user_roles(role_id);
 
     CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_account_unique ON accounts(account);
-`;
+`
