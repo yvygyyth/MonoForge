@@ -32,6 +32,9 @@ userRouter.post('/create', validateRequest(CreateUserRouteSchema), userControlle
 // 修改当前用户密码接口（需要token验证）
 userRouter.put('/change-password', validateRequest(ChangePasswordRouteSchema), userController.changeMyPassword)
 
+// 获取当前登录用户信息（需要token验证）
+userRouter.get('/my-info', userController.getMyProfile)
+
 // 更新用户信息接口
 userRouter.put('/:id', validateRequest(UpdateUserRouteSchema), userController.updateUser)
 

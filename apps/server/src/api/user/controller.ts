@@ -130,6 +130,25 @@ class UserController {
     }
 
     /**
+     * 获取当前登录用户信息（根据token）
+     */
+    public getMyProfile: RequestHandler = async (_req: Request, res: Response) => {
+        try {
+            const userId = res.locals.user.id
+            const user = userService.findById(userId)
+            const serviceResponse = ServiceResponse.success('用户信息获取成功', user)
+            res.status(serviceResponse.code).send(serviceResponse)
+        } catch (error) {
+            const serviceResponse = ServiceResponse.failure(
+                (error as Error).message,
+                null,
+                StatusCodes.INTERNAL_SERVER_ERROR
+            )
+            res.status(serviceResponse.code).send(serviceResponse)
+        }
+    }
+
+    /**
      * 创建新用户
      */
     public createUser: RequestHandler = async (req: Request, res: Response) => {
