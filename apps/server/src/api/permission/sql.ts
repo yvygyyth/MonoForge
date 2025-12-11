@@ -8,12 +8,12 @@ export const permissionTableSql = `
         name TEXT NOT NULL,                         
         type INTEGER NOT NULL DEFAULT 2,            
         meta TEXT DEFAULT NULL,                     -- JSON格式，存储method和route等扩展信息
-        parent_id INTEGER DEFAULT NULL,             
+        pid INTEGER DEFAULT NULL,             
         access_level INTEGER NOT NULL DEFAULT 1,   
         allowed_access_levels INTEGER NOT NULL DEFAULT 7,  -- 允许的访问级别位掩码，默认7(111)=全部允许
         created_at INTEGER DEFAULT (strftime('%s','now'))
         
-        CHECK (id IS NULL OR id != parent_id)
+        CHECK (id IS NULL OR id != pid)
     );
 `
 
@@ -22,6 +22,6 @@ export const permissionIndexSql = `
     -- ==============================
     -- 索引优化
     -- ==============================
-    CREATE INDEX IF NOT EXISTS idx_permissions_parent_id ON permissions(parent_id);
+    CREATE INDEX IF NOT EXISTS idx_permissions_pid ON permissions(pid);
     CREATE INDEX IF NOT EXISTS idx_permissions_type ON permissions(type);
 `

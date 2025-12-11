@@ -33,7 +33,7 @@ class PermissionController {
     }
 
     /**
-     * 获取权限节点（根据parent_id获取子权限或根权限）
+     * 获取权限节点（根据pid获取子权限或根权限）
      */
     public getPermissionNodes: RequestHandler = async (req: Request, res: Response) => {
         try {

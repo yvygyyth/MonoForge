@@ -57,8 +57,8 @@ export class PermissionService {
         for (const permission of permissions) {
             const treeNode = permissionMap.get(permission.id)!
 
-            if (permission.parent_id) {
-                const parent = permissionMap.get(permission.parent_id)
+            if (permission.pid) {
+                const parent = permissionMap.get(permission.pid)
                 if (parent) {
                     parent.children = parent.children || []
                     parent.children.push(treeNode)
@@ -76,11 +76,11 @@ export class PermissionService {
     }
 
     /**
-     * 获取权限节点（根据parent_id获取子权限或根权限）
+     * 获取权限节点（根据pid获取子权限或根权限）
      */
     getPermissionNodes(params: GetPermissionNodesRequest): PermissionNodeResponse[] {
         try {
-            // 根据parent_id获取权限节点
+            // 根据pid获取权限节点
             const permissions = this.permissionRepository.getPermissionNodesByParentId(params)
 
             // 为每个权限节点添加hasChildren属性
@@ -220,7 +220,7 @@ export class PermissionService {
                 throw new Error('请先删除子权限')
             }
 
-            // 删除权限（将子权限的parent_id置空，自动删除相关的角色权限关系）
+            // 删除权限（将子权限的pid置空，自动删除相关的角色权限关系）
             const success = this.permissionRepository.deletePermission(id)
             if (!success) {
                 throw new Error('Failed to delete permission')

@@ -18,7 +18,7 @@ export const permissionRouter: Router = express.Router()
 // 获取完整权限树接口
 permissionRouter.get('/tree', permissionController.getPermissionTree)
 
-// 获取权限节点接口（根据parent_id获取子权限或根权限）
+// 获取权限节点接口（根据pid获取子权限或根权限）
 permissionRouter.post(
     '/nodes',
     validateRequest(GetPermissionNodesRequestSchema),

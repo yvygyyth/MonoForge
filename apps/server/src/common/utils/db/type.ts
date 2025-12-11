@@ -106,7 +106,7 @@ export interface TriggerConfig {
  * ============================
  */
 export interface CheckConstraint {
-    expression: string // CHECK 约束表达式，例如: "id IS NULL OR id != parent_id"
+    expression: string // CHECK 约束表达式，例如: "id IS NULL OR id != pid"
 }
 
 /**

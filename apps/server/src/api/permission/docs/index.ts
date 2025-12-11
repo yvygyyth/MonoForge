@@ -59,7 +59,7 @@ permissionRegistry.registerPath({
     tags: ['Permission'],
     summary: '获取权限节点',
     description:
-        '根据parent_id获取权限节点。不传parent_id则返回根权限（parent_id为null的权限），传入parent_id则返回该父权限下的子权限。返回的每个节点都包含hasChildren属性，告诉客户端该节点是否还有子节点',
+        '根据pid获取权限节点。不传pid则返回根权限（pid为null的权限），传入pid则返回该父权限下的子权限。返回的每个节点都包含hasChildren属性，告诉客户端该节点是否还有子节点',
     request: jsonBody(GetPermissionNodesRequestSchema.shape.body),
     responses: {
         200: {

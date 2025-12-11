@@ -10,20 +10,17 @@ export class PermissionRepository {
     findAllPermissions(): PermissionDb[] {
         const rows = new QueryBuilder<PermissionDb>(db, 'permissions')
             .select('*')
-            .orderBy('parent_id ASC', 'id ASC')
+            .orderBy('pid ASC', 'id ASC')
             .execute()
 
         return rows
     }
 
     /**
-     * 根据parent_id获取权限节点
+     * 根据pid获取权限节点
      */
     getPermissionNodesByParentId(params: GetPermissionNodesRequest): PermissionDb[] {
-        const rows = new QueryBuilder<PermissionDb>(db, 'permissions')
-            .eq('parent_id', params.parent_id)
-            .orderBy('id ASC')
-            .execute()
+        const rows = new QueryBuilder<PermissionDb>(db, 'permissions').eq('pid', params.pid).orderBy('id ASC').execute()
 
         return rows
     }
@@ -32,7 +29,7 @@ export class PermissionRepository {
      * 检查权限是否有子权限
      */
     hasChildPermissions(permissionId: number): boolean {
-        const stmt = db.prepare('SELECT COUNT(*) as count FROM permissions WHERE parent_id = ?')
+        const stmt = db.prepare('SELECT COUNT(*) as count FROM permissions WHERE pid = ?')
         const result = stmt.get(permissionId) as { count: number }
         return result.count > 0
     }
@@ -66,7 +63,7 @@ export class PermissionRepository {
             .eq('type', params.type)
             .like('name', params.name)
             .eq('access_level', params.access_level)
-            .orderBy('parent_id ASC', 'id ASC')
+            .orderBy('pid ASC', 'id ASC')
             .paginate(page, limit)
 
         return results
@@ -85,7 +82,7 @@ export class PermissionRepository {
         const metaJson = Object.keys(metaObj).length > 0 ? JSON.stringify(metaObj) : null
 
         const stmt = db.prepare(`
-            INSERT INTO permissions (id, name, type, meta, parent_id, access_level, allowed_access_levels)
+            INSERT INTO permissions (id, name, type, meta, pid, access_level, allowed_access_levels)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             RETURNING *
         `)
@@ -95,7 +92,7 @@ export class PermissionRepository {
             params.name,
             params.type,
             metaJson,
-            params.parent_id || null,
+            params.pid || null,
             params.access_level,
             params.allowed_access_levels
         ) as PermissionDb
@@ -105,7 +102,7 @@ export class PermissionRepository {
 
     /**
      * 更新权限
-     * 直接更新 name, type, meta, parent_id, access_level 字段
+     * 直接更新 name, type, meta, pid, access_level 字段
      */
     updatePermission(params: UpdatePermissionRequest): PermissionDb {
         // 构建 meta JSON 对象
@@ -120,7 +117,7 @@ export class PermissionRepository {
             SET name = ?,
                 type = ?,
                 meta = ?,
-                parent_id = ?,
+                pid = ?,
                 access_level = ?
             WHERE id = ?
             RETURNING *
@@ -130,7 +127,7 @@ export class PermissionRepository {
             params.name,
             params.type,
             metaJson,
-            params.parent_id,
+            params.pid,
             params.access_level,
             params.id
         ) as PermissionDb
@@ -138,12 +135,12 @@ export class PermissionRepository {
         return row
     }
     /**
-     * 删除权限（将子权限的parent_id置空，删除相关的角色权限关系）
+     * 删除权限（将子权限的pid置空，删除相关的角色权限关系）
      */
     deletePermission(id: number): boolean {
         const transaction = db.transaction(() => {
-            // 1. 将子权限的 parent_id 置空
-            db.prepare(`UPDATE permissions SET parent_id = NULL WHERE parent_id = ?`).run(id)
+            // 1. 将子权限的 pid 置空
+            db.prepare(`UPDATE permissions SET pid = NULL WHERE pid = ?`).run(id)
 
             // 2. 删除权限本身，role_permissions 会自动级联删除
             const result = db.prepare(`DELETE FROM permissions WHERE id = ?`).run(id)

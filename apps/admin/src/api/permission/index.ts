@@ -18,7 +18,7 @@ export const getPermissionTree = () => {
     return requestor.get<ApiPromise<PermissionTreeResponse[]>>('/permissions/tree')
 }
 
-// 获取权限节点（根据 parent_id）
+// 获取权限节点（根据 pid）
 export const getPermissionNodes = (data: GetPermissionNodesRequest) => {
     return requestor.post<ApiPromise<PermissionNodeResponse[]>>('/permissions/nodes', data)
 }

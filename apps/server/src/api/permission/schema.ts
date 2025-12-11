@@ -33,7 +33,7 @@ export const permissionSchema: TableConfig[] = [
                 type: SQLiteColumnType.TEXT
             },
             {
-                name: 'parent_id',
+                name: 'pid',
                 // 父权限ID，用于构建树状结构
                 type: SQLiteColumnType.INTEGER
             },
@@ -59,14 +59,14 @@ export const permissionSchema: TableConfig[] = [
         ],
         checks: [
             {
-                expression: 'id IS NULL OR id != parent_id'
+                expression: 'id IS NULL OR id != pid'
             }
         ],
         indexes: [
             {
-                name: 'idx_permissions_parent_id',
+                name: 'idx_permissions_pid',
                 table: 'permissions',
-                columns: ['parent_id']
+                columns: ['pid']
             },
             {
                 name: 'idx_permissions_type',

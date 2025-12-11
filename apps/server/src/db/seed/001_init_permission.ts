@@ -104,7 +104,7 @@ function createModulePermission(module: string): number | null {
         name: moduleName,
         type: PermissionType.MODULE,
         access_level: AccessLevel.PRIVATE,
-        parent_id: void 0
+        pid: void 0
     }
 
     const createdPermission = permissionService.createPermission(permissionParams)
@@ -117,7 +117,7 @@ function extractModuleFromPath(path: string): string | null {
     return firstSegment
 }
 
-function createPermissionForRoute(path: string, method: string, parent_id?: number): number {
+function createPermissionForRoute(path: string, method: string, pid?: number): number {
     // 根据新模型，将 method 和 route 放在 meta 对象中
     const meta: z.infer<typeof PermissionMetaApiSchema> = {
         method: method as Method,
@@ -149,7 +149,7 @@ function createPermissionForRoute(path: string, method: string, parent_id?: numb
         name: permissionCode,
         type: PermissionType.API,
         meta: meta,
-        parent_id: parent_id,
+        pid: pid,
         access_level: AccessLevel.PRIVATE
     }
 

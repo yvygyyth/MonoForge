@@ -16,7 +16,7 @@ describe('Permission 功能测试', () => {
                     name: '新权限',
                     type: PermissionType.MODULE,
                     access_level: AccessLevel.PRIVATE,
-                    parent_id: 1
+                    pid: 1
                 }
             }
 
@@ -36,7 +36,7 @@ describe('Permission 功能测试', () => {
                         method: Method.POST,
                         route: '/users/login'
                     },
-                    parent_id: 1
+                    pid: 1
                 }
             }
 
@@ -96,7 +96,7 @@ describe('Permission 功能测试', () => {
                     name: '用户模块',
                     type: PermissionType.MODULE,
                     access_level: AccessLevel.PRIVATE,
-                    parent_id: null
+                    pid: null
                 }
             }
 
@@ -133,7 +133,7 @@ describe('Permission 功能测试', () => {
                 type: PermissionType.MODULE,
                 access_level: AccessLevel.PRIVATE,
                 meta: null,
-                parent_id: null,
+                pid: null,
                 allowed_access_levels: 7,
                 created_at: Date.now()
             }
@@ -190,7 +190,7 @@ describe('Permission 功能测试', () => {
                 type: PermissionType.MODULE,
                 access_level: AccessLevel.PRIVATE,
                 meta: null,
-                parent_id: null,
+                pid: null,
                 allowed_access_levels: 7,
                 created_at: Date.now()
             }
@@ -252,7 +252,7 @@ describe('Permission 功能测试', () => {
                     method: Method.POST,
                     route: '/users/login'
                 }),
-                parent_id: 1,
+                pid: 1,
                 allowed_access_levels: 4,
                 created_at: Date.now()
             }
