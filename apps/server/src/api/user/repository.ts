@@ -25,7 +25,7 @@ export class UserRepository {
 
             // 3. 创建资料
             const profileStmt = db.prepare(`
-				INSERT INTO user_profile (user_id, nickname) VALUES (?, ?)
+				INSERT INTO user_info (user_id, nickname) VALUES (?, ?)
 			`)
             profileStmt.run(userId, params.nickname || null)
 
@@ -71,7 +71,7 @@ export class UserRepository {
             // 2. 更新资料
             if (params.nickname !== undefined) {
                 const nicknameStmt = db.prepare(`
-					UPDATE user_profile SET nickname = ?, updated_at = strftime('%s','now') WHERE user_id = ?
+					UPDATE user_info SET nickname = ?, updated_at = strftime('%s','now') WHERE user_id = ?
 				`)
                 nicknameStmt.run(params.nickname, userId)
             }
@@ -102,7 +102,7 @@ export class UserRepository {
                 'up.updated_at as profile_updated_at',
                 'GROUP_CONCAT(ur.role_id) as role_ids'
             )
-            .join('user_profile', 'up', 'u.id = up.user_id', 'LEFT')
+            .join('user_info', 'up', 'u.id = up.user_id', 'LEFT')
             .join('user_roles', 'ur', 'u.id = ur.user_id', 'LEFT')
             .like('u.account', params.account)
             .like('up.nickname', params.nickname)
@@ -144,7 +144,7 @@ export class UserRepository {
                 'up.updated_at as profile_updated_at',
                 'GROUP_CONCAT(ur.role_id) as role_ids'
             )
-            .join('user_profile', 'up', 'u.id = up.user_id', 'LEFT')
+            .join('user_info', 'up', 'u.id = up.user_id', 'LEFT')
             .join('user_roles', 'ur', 'u.id = ur.user_id', 'LEFT')
             .eq('u.id', id)
             .groupBy(
@@ -271,10 +271,10 @@ export class UserRepository {
     }
 
     /**
-     * 获取所有用户资料（查询 user_profile 表）
+     * 获取所有用户资料（查询 user_info 表）
      */
     findAllUserProfiles(): UserInfoResponse[] {
-        const qb = new QueryBuilder<UserProfileDb>(db, 'user_profile up')
+        const qb = new QueryBuilder<UserProfileDb>(db, 'user_info up')
             .select('up.user_id', 'up.nickname')
             .orderBy('up.updated_at DESC')
 

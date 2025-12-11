@@ -42,7 +42,7 @@ export async function initUserSeed(): Promise<number> {
             // 创建用户资料
             db.prepare(
                 `
-                INSERT INTO user_profile (user_id, nickname) VALUES (?, ?)
+                INSERT INTO user_info (user_id, nickname) VALUES (?, ?)
             `
             ).run(userId, nickname)
 

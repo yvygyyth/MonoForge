@@ -91,7 +91,7 @@ export const userSchema: TableConfig[] = [
         ]
     },
     {
-        name: 'user_profile',
+        name: 'user_info',
         // 用户资料表
         columns: [
             {
