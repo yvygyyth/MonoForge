@@ -145,8 +145,33 @@ class PermissionController {
     public getPermissionsByIds: RequestHandler = async (req: Request, res: Response) => {
         try {
             const params: GetPermissionsByIdsRequest = req.body
-            const permissions = permissionService.getPermissionsByIds(params)
+            const permissions = permissionService.getPermissionsByIds(params.ids)
             const serviceResponse = ServiceResponse.success('权限批量获取成功', permissions)
+            res.status(serviceResponse.code).send(serviceResponse)
+        } catch (error) {
+            const serviceResponse = ServiceResponse.failure(
+                (error as Error).message,
+                null,
+                StatusCodes.INTERNAL_SERVER_ERROR
+            )
+            res.status(serviceResponse.code).send(serviceResponse)
+        }
+    }
+
+    /**
+     * 获取当前用户所有权限（根据 token 中的角色）
+     */
+    public getMyPermissions: RequestHandler = async (_req: Request, res: Response) => {
+        try {
+            const user = res.locals.user
+            if (!user) {
+                const serviceResponse = ServiceResponse.failure('未授权', null, StatusCodes.UNAUTHORIZED)
+                return res.status(serviceResponse.code).send(serviceResponse)
+            }
+
+            const roleIds = Array.isArray(user.role_ids) ? user.role_ids : []
+            const permissions = permissionService.getPermissionsByRoleIds(roleIds)
+            const serviceResponse = ServiceResponse.success('权限列表获取成功', permissions)
             res.status(serviceResponse.code).send(serviceResponse)
         } catch (error) {
             const serviceResponse = ServiceResponse.failure(

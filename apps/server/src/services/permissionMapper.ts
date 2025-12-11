@@ -314,6 +314,22 @@ export class PermissionMapper {
         logger.debug(`未找到路径权限映射: ${method} ${path}`)
         return undefined
     }
+
+    /**
+     * 根据角色ID列表获取权限ID（使用内存缓存）
+     */
+    public getPermissionIdsByRoleIds(roleIds: RoleId[]): Set<PermissionId> {
+        const permissionSet = new Set<PermissionId>()
+
+        for (const roleId of roleIds) {
+            const rolePermissions = this.rolePermissionMap.get(roleId)
+            if (rolePermissions) {
+                rolePermissions.forEach((pid) => permissionSet.add(pid))
+            }
+        }
+
+        return permissionSet
+    }
 }
 
 // 导出单例实例

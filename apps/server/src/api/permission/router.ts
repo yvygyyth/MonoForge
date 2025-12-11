@@ -25,6 +25,9 @@ permissionRouter.post(
     permissionController.getPermissionNodes
 )
 
+// 获取当前用户权限列表（基于token中的角色）
+permissionRouter.get('/my-permissions', permissionController.getMyPermissions)
+
 // 根据ID获取单个权限
 permissionRouter.get('/:id', validateRequest(GetPermissionRequestSchema), permissionController.getPermission)
 

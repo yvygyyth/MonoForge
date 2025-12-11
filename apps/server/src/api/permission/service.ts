@@ -5,13 +5,13 @@ import type {
     CreatePermissionRequest,
     UpdatePermissionRequest,
     GetPermissionNodesRequest,
-    GetPermissionsByIdsRequest,
     GetPermissionsListRequest
 } from '@zjasjs/types'
 import { PermissionRepository } from '@/api/permission/repository'
 import { logger } from '@/server'
 import { Events, eventManager } from '@/common/utils/eventManager'
 import { getAllowedAccessLevels, downgradeAccessLevel } from './permissionRules'
+import { permissionMapper } from '@/services/permissionMapper'
 export class PermissionService {
     private permissionRepository: PermissionRepository
 
@@ -237,23 +237,14 @@ export class PermissionService {
     /**
      * 批量获取权限（根据ID数组）
      */
-    getPermissionsByIds(params: GetPermissionsByIdsRequest): PermissionAnyResponse[] {
+    getPermissionsByIds(ids: number[]): PermissionAnyResponse[] {
         try {
-            const { ids } = params
-
-            // 验证ID数组不为空
-            if (!ids || ids.length === 0) {
-                throw new Error('Permission IDs array cannot be empty')
-            }
-
             // 获取权限列表
             const permissions = this.permissionRepository.getPermissionsByIds(ids)
 
             // 检查是否所有权限都存在
             if (permissions.length !== ids.length) {
-                const foundIds = permissions.map((p) => p.id)
-                const missingIds = ids.filter((id: number) => !foundIds.includes(id))
-                throw new Error(`Some permissions not found: ${missingIds.join(', ')}`)
+                throw new Error(`Some permissions not found: ${ids.join(', ')}`)
             }
 
             return permissions
@@ -273,6 +264,30 @@ export class PermissionService {
             return this.permissionRepository.getPermissionsList(params)
         } catch (ex) {
             const errorMessage = `Error getting permissions list: ${(ex as Error).message}`
+            logger.error(errorMessage)
+            throw new Error(errorMessage)
+        }
+    }
+
+    /**
+     * 根据角色ID列表获取完整权限列表
+     */
+    getPermissionsByRoleIds(roleIds: number[]): PermissionAnyResponse[] {
+        try {
+            if (!roleIds || roleIds.length === 0) {
+                return []
+            }
+
+            const permissionIdSet = permissionMapper.getPermissionIdsByRoleIds(roleIds)
+            const uniquePermissionIds = Array.from(permissionIdSet)
+
+            if (uniquePermissionIds.length === 0) {
+                return []
+            }
+
+            return this.permissionRepository.getPermissionsByIds(uniquePermissionIds)
+        } catch (ex) {
+            const errorMessage = `Error getting permissions by role IDs: ${(ex as Error).message}`
             logger.error(errorMessage)
             throw new Error(errorMessage)
         }
