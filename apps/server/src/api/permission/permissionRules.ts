@@ -38,7 +38,7 @@ type RuleGroup = {
 // 特殊接口集合
 const publicOnly = new Set<string>(['/users/login_POST'])
 
-const privateOrProtected = new Set<string>(['/users/change-password_PUT', '/users/my-info_GET'])
+const privateOrProtected = new Set<string>(['/users/change-password_PUT', '/users/my-user_GET', '/users/my-user_PUT'])
 
 const privateOnly = new Set<string>([
     '/permissions_POST',

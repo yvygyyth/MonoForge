@@ -50,6 +50,9 @@ userRouter.get('/:id', validateRequest(GetUserRequestSchema), userController.get
 // 获取当前登录用户信息（需要token验证）
 userRouter.get('/my-user', userController.getMyUser)
 
+// 更新当前用户信息接口（需要token验证）
+userRouter.put('/my-user', validateRequest(UpdateMyInfoRouteSchema), userController.updateMyInfo)
+
 // 修改当前用户密码接口（需要token验证）
 userRouter.put('/change-password', validateRequest(ChangePasswordRouteSchema), userController.changeMyPassword)
 

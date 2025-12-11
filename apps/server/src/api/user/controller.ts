@@ -203,6 +203,25 @@ class UserController {
     }
 
     /**
+     * 更新当前用户信息（从token获取用户ID）
+     */
+    public updateMyInfo: RequestHandler = async (req: Request, res: Response) => {
+        try {
+            // 从token中获取用户ID
+            const userId = res.locals.user.id
+            await userService.updateUser({
+                id: userId,
+                ...req.body
+            })
+            const responseBody = ServiceResponse.success('用户信息更新成功', null)
+            res.status(responseBody.code).send(responseBody)
+        } catch (ex) {
+            const responseBody = ServiceResponse.failure('更新用户信息时发生错误', null, StatusCodes.BAD_REQUEST)
+            res.status(responseBody.code).send(responseBody)
+        }
+    }
+
+    /**
      * 获取所有用户信息（只查询 user_info 表）
      */
     public getAllUserInfo: RequestHandler = async (_req: Request, res: Response) => {

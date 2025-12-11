@@ -98,12 +98,14 @@ export const GetUserRequestSchema = z.object({
     params: z.object({ id: idParamSchema })
 })
 
-// 更新当前用户个人信息请求 Schema（目前只支持修改昵称）
-export const UpdateMyInfoRequestSchema = z.object({
-    nickname: z.string().min(1).max(50, '昵称长度必须在1-50字符之间')
+// 更新当前用户信息请求 Schema（不需要id，id从token获取）
+export const UpdateMyInfoRequestSchema = CreateUserRequestSchema.omit({
+    roleIds: true,
+    password: true,
+    is_enabled: true
 })
 
-// 更新当前用户个人信息路由验证 Schema（用于 PUT /my-info）
+// 更新当前用户信息路由验证 Schema（用于 PUT /my-user）
 export const UpdateMyInfoRouteSchema = z.object({
     body: UpdateMyInfoRequestSchema
 })
