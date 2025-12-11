@@ -44,11 +44,11 @@ userRouter.post('/query', validateRequest(QueryUsersRouteSchema), userController
 // 获取所有用户信息（只查询 user_info 表）
 userRouter.get('/info/all', userController.getAllUserInfo)
 
-// 根据ID获取单个用户
-userRouter.get('/:id', validateRequest(GetUserRequestSchema), userController.getUser)
-
 // 获取当前登录用户信息（需要token验证）
 userRouter.get('/my-user', userController.getMyUser)
+
+// 根据ID获取单个用户
+userRouter.get('/:id', validateRequest(GetUserRequestSchema), userController.getUser)
 
 // 更新当前用户信息接口（需要token验证）
 userRouter.put('/my-user', validateRequest(UpdateMyInfoRouteSchema), userController.updateMyInfo)

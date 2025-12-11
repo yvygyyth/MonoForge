@@ -93,7 +93,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
             // 自动携带token
             if (config.headers) {
                 const token = adminInfo.getToken()
-                if (token) (config.headers as anyObj).batoken = token
+                if (token) (config.headers as anyObj).authorization = `Bearer ${token}`
             }
 
             return config
@@ -116,7 +116,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
                             return refreshToken()
                                 .then((res: any) => {
                                     adminInfo.setToken(res.data.token, 'auth')
-                                    response.headers.batoken = `${res.data.token}`
+                                    response.headers.Authorization = `Bearer ${res.data.token}`
                                     window.requests.forEach((cb) => cb(res.data.token, 'admin-refresh'))
                                     window.requests = []
                                     return Axios(response.config)
@@ -126,7 +126,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
                                         router.push({ name: 'adminLogin' })
                                         return Promise.reject(err)
                                     } else {
-                                        response.headers.batoken = ''
+                                        response.headers.Authorization = ''
                                         window.requests.forEach((cb) => cb('', 'admin-refresh'))
                                         window.requests = []
                                         return Axios(response.config)
@@ -140,7 +140,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
                                 // 用函数形式将 resolve 存入，等待刷新后再执行
                                 window.requests.push((token: string, type: string) => {
                                     if (type == 'admin-refresh') {
-                                        response.headers.batoken = `${token}`
+                                        response.headers.Authorization = `Bearer ${token}`
                                     } else {
                                         response.headers['ba-user-token'] = `${token}`
                                     }

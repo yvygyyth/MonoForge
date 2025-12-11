@@ -2,7 +2,6 @@ import {
     AccessLevel,
     PermissionType,
     PermissionMetaApiSchema,
-    type PermissionApiResponse,
     type PermissionAnyResponse,
     type RoleResponse
 } from '@zjasjs/types'
@@ -103,26 +102,37 @@ export class PermissionMapper {
             // 只有私有权限需要建立路由映射（公开和保护权限不需要权限验证）
             if (permission.access_level === AccessLevel.PRIVATE) {
                 // 从 meta 中获取 method 和 route（根据新模型）
-                const meta = permission.meta
-                if (meta && PermissionMetaApiSchema.safeParse(meta).success) {
-                    const apiMeta = JSON.parse(meta) as z.infer<typeof PermissionMetaApiSchema>
-                    const route = apiMeta.route
-                    const method = apiMeta.method
+                const rawMeta = permission.meta
+                let parsedMeta: unknown
 
-                    if (route && method) {
-                        // 保持原有的直接映射（用于精确匹配）
-                        const routeKey = generatePermissionCode(route, method)
-                        this.routePermissionMap.set(routeKey, permission.id)
+                try {
+                    parsedMeta = typeof rawMeta === 'string' ? JSON.parse(rawMeta) : rawMeta
+                } catch (err) {
+                    logger.warn(`权限 meta 解析失败，跳过路由映射构建: ${permission.id}, ${err}`)
+                    continue
+                }
 
-                        const regexpResult = pathToRegexp(route)
+                const parseResult = PermissionMetaApiSchema.safeParse(parsedMeta)
+                if (!parseResult.success) {
+                    logger.warn(`权限 meta 结构不符合要求，跳过路由映射构建: ${permission.id}`)
+                    continue
+                }
 
-                        this.routePatterns.push({
-                            pattern: route,
-                            regexp: regexpResult.regexp,
-                            method: method,
-                            permissionId: permission.id
-                        })
-                    }
+                const { route, method } = parseResult.data
+
+                if (route && method) {
+                    // 保持原有的直接映射（用于精确匹配）
+                    const routeKey = generatePermissionCode(route, method)
+                    this.routePermissionMap.set(routeKey, permission.id)
+
+                    const regexpResult = pathToRegexp(route)
+
+                    this.routePatterns.push({
+                        pattern: route,
+                        regexp: regexpResult.regexp,
+                        method: method,
+                        permissionId: permission.id
+                    })
                 }
             }
         }
