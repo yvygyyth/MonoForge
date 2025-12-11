@@ -1,4 +1,4 @@
-import type { UserRoleDb, UserProfileDb, UserQueryResult } from '@/api/user/type'
+import type { UserRoleDb, UserInfoDb, UserQueryResult } from '@/api/user/type'
 import type { UpdateUserRequest, QueryUsersRequest, UserInfoResponse } from '@zjasjs/types'
 import type { InsertUserRow, UserForPasswordVerification } from '@/api/user/type'
 import { QueryBuilder, type PaginatedResult } from '@/common/utils/db/queryBuilder'
@@ -274,7 +274,7 @@ export class UserRepository {
      * 获取所有用户资料（查询 user_info 表）
      */
     findAllUserProfiles(): UserInfoResponse[] {
-        const qb = new QueryBuilder<UserProfileDb>(db, 'user_info up')
+        const qb = new QueryBuilder<UserInfoDb>(db, 'user_info up')
             .select('up.user_id', 'up.nickname')
             .orderBy('up.updated_at DESC')
 
