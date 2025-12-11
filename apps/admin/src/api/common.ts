@@ -2,7 +2,6 @@ import createAxios from '/@/utils/axios'
 import { isAdminApp, checkFileMimetype } from '/@/utils/common'
 import { getUrl } from '/@/utils/axios'
 import { useAdminInfo } from '/@/stores/adminInfo'
-import { useUserInfo } from '/@/stores/userInfo'
 import { ElNotification, type UploadRawFile } from 'element-plus'
 import { useSiteConfig } from '/@/stores/siteConfig'
 import { state as uploadExpandState, fileUpload as uploadExpand } from '/@/components/mixins/baUpload'
@@ -44,7 +43,12 @@ export const apiSendEms = '/api/Ems/send'
 /**
  * 上传文件
  */
-export function fileUpload(fd: FormData, params: anyObj = {}, forceLocal = false, config: AxiosRequestConfig = {}): ApiPromise {
+export function fileUpload(
+    fd: FormData,
+    params: anyObj = {},
+    forceLocal = false,
+    config: AxiosRequestConfig = {}
+): ApiPromise {
     let errorMsg = ''
     const file = fd.get('file') as UploadRawFile
     const siteConfig = useSiteConfig()
@@ -61,7 +65,7 @@ export function fileUpload(fd: FormData, params: anyObj = {}, forceLocal = false
             ElNotification({
                 type: 'error',
                 message: errorMsg,
-                zIndex: SYSTEM_ZINDEX,
+                zIndex: SYSTEM_ZINDEX
             })
             reject(errorMsg)
         })
@@ -77,7 +81,7 @@ export function fileUpload(fd: FormData, params: anyObj = {}, forceLocal = false
         data: fd,
         params: params,
         timeout: 0,
-        ...config,
+        ...config
     })
 }
 
@@ -115,7 +119,7 @@ export function getArea(values: number[]) {
     return createAxios({
         url: isAdminApp() ? adminAreaUrl : apiAreaUrl,
         method: 'GET',
-        params: params,
+        params: params
     })
 }
 
@@ -130,11 +134,11 @@ export function sendSms(mobile: string, templateCode: string, extend: anyObj = {
             data: {
                 mobile: mobile,
                 template_code: templateCode,
-                ...extend,
-            },
+                ...extend
+            }
         },
         {
-            showSuccessMessage: true,
+            showSuccessMessage: true
         }
     )
 }
@@ -150,11 +154,11 @@ export function sendEms(email: string, event: string, extend: anyObj = {}) {
             data: {
                 email: email,
                 event: event,
-                ...extend,
-            },
+                ...extend
+            }
         },
         {
-            showSuccessMessage: true,
+            showSuccessMessage: true
         }
     )
 }
@@ -168,11 +172,11 @@ export function postClearCache(type: string) {
             url: clearCacheUrl,
             method: 'POST',
             data: {
-                type: type,
-            },
+                type: type
+            }
         },
         {
-            showSuccessMessage: true,
+            showSuccessMessage: true
         }
     )
 }
@@ -183,7 +187,17 @@ export function postClearCache(type: string) {
 export function buildTerminalUrl(commandKey: string, uuid: string, extend: string) {
     const adminInfo = useAdminInfo()
     return (
-        getUrl() + terminalUrl + '?command=' + commandKey + '&uuid=' + uuid + '&extend=' + extend + '&batoken=' + adminInfo.getToken() + '&server=1'
+        getUrl() +
+        terminalUrl +
+        '?command=' +
+        commandKey +
+        '&uuid=' +
+        uuid +
+        '&extend=' +
+        extend +
+        '&batoken=' +
+        adminInfo.getToken() +
+        '&server=1'
     )
 }
 
@@ -194,7 +208,7 @@ export function postChangeTerminalConfig(data: { manager?: string; port?: string
     return createAxios({
         url: changeTerminalConfigUrl,
         method: 'POST',
-        data: data,
+        data: data
     })
 }
 
@@ -208,8 +222,8 @@ export function getSelectData(remoteUrl: string, q: string, params: anyObj = {})
         params: {
             select: true,
             quickSearch: q,
-            ...params,
-        },
+            ...params
+        }
     })
 }
 
@@ -222,8 +236,8 @@ export function getCaptchaData(id: string, apiBaseURL: string) {
         url: apiBaseURL + clickCaptchaUrl,
         method: 'get',
         params: {
-            id,
-        },
+            id
+        }
     })
 }
 
@@ -235,11 +249,11 @@ export function checkClickCaptcha(id: string, info: string, unset: boolean, apiB
             data: {
                 id,
                 info,
-                unset,
-            },
+                unset
+            }
         },
         {
-            showCodeMessage: false,
+            showCodeMessage: false
         }
     )
 }
@@ -250,8 +264,8 @@ export function getTablePk(table: string, connection = '') {
         method: 'get',
         params: {
             table: table,
-            connection: connection,
-        },
+            connection: connection
+        }
     })
 }
 
@@ -267,20 +281,19 @@ export function getTableFieldList(table: string, clean = true, connection = '') 
         params: {
             table: table,
             clean: clean ? 1 : 0,
-            connection: connection,
-        },
+            connection: connection
+        }
     })
 }
 
 export function refreshToken() {
     const adminInfo = useAdminInfo()
-    const userInfo = useUserInfo()
     return createAxios({
         url: refreshTokenUrl,
         method: 'POST',
         data: {
-            refreshToken: isAdminApp() ? adminInfo.getToken('refresh') : userInfo.getToken('refresh'),
-        },
+            refreshToken: adminInfo.getToken('refresh')
+        }
     })
 }
 
@@ -300,7 +313,7 @@ export class baTableApi {
             ['add', controllerUrl + 'add'],
             ['edit', controllerUrl + 'edit'],
             ['del', controllerUrl + 'del'],
-            ['sortable', controllerUrl + 'sortable'],
+            ['sortable', controllerUrl + 'sortable']
         ])
     }
 
@@ -312,7 +325,7 @@ export class baTableApi {
         return createAxios<TableDefaultData>({
             url: this.actionUrl.get('index'),
             method: 'get',
-            params: filter,
+            params: filter
         })
     }
 
@@ -324,7 +337,7 @@ export class baTableApi {
         return createAxios({
             url: this.actionUrl.get('edit'),
             method: 'get',
-            params,
+            params
         })
     }
 
@@ -338,11 +351,11 @@ export class baTableApi {
                 url: this.actionUrl.get('del'),
                 method: 'DELETE',
                 params: {
-                    ids,
-                },
+                    ids
+                }
             },
             {
-                showSuccessMessage: true,
+                showSuccessMessage: true
             }
         )
     }
@@ -357,10 +370,10 @@ export class baTableApi {
             {
                 url: this.actionUrl.has(action) ? this.actionUrl.get(action) : this.controllerUrl + action,
                 method: 'post',
-                data,
+                data
             },
             {
-                showSuccessMessage: true,
+                showSuccessMessage: true
             }
         )
     }
@@ -372,7 +385,7 @@ export class baTableApi {
         return createAxios({
             url: this.actionUrl.get('sortable'),
             method: 'post',
-            data,
+            data
         })
     }
 }

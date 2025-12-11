@@ -9,7 +9,6 @@ import { memberCenterBaseRoutePath } from '/@/router/static/memberCenterBase'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { useConfig } from '/@/stores/config'
 import { SYSTEM_ZINDEX } from '/@/stores/constant/common'
-import { useUserInfo } from '/@/stores/userInfo'
 import { isAdminApp } from '/@/utils/common'
 import { inject } from '@net-vert/core'
 
@@ -17,7 +16,7 @@ window.requests = []
 window.tokenRefreshing = false
 const loadingInstance: LoadingInstance = {
     target: null,
-    count: 0,
+    count: 0
 }
 
 /**
@@ -51,16 +50,15 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
 ): T {
     const config = useConfig()
     const adminInfo = useAdminInfo()
-    const userInfo = useUserInfo()
 
     const Axios = axios.create({
         baseURL: getUrl(),
         timeout: 1000 * 10,
         headers: {
             'think-lang': config.lang.defaultLang,
-            server: true,
+            server: true
         },
-        responseType: 'json',
+        responseType: 'json'
     })
 
     // 自定义后台入口
@@ -76,7 +74,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
             showErrorMessage: true, // 是否开启接口错误信息展示,默认为true
             showCodeMessage: true, // 是否开启code不为200时的信息提示, 默认为true
             showSuccessMessage: false, // 是否开启code为200时的信息提示, 默认为false
-            anotherToken: '', // 当前请求使用另外的用户token
+            anotherToken: '' // 当前请求使用另外的用户token
         },
         options
     )
@@ -96,8 +94,6 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
             if (config.headers) {
                 const token = adminInfo.getToken()
                 if (token) (config.headers as anyObj).batoken = token
-                const userToken = options.anotherToken || userInfo.getToken()
-                if (userToken) (config.headers as anyObj)['ba-user-token'] = userToken
             }
 
             return config
@@ -126,28 +122,14 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
                                     return Axios(response.config)
                                 })
                                 .catch((err: any) => {
-                                    if (isAdminApp()) {
-                                        adminInfo.removeToken()
-                                        if (router.currentRoute.value.name != 'adminLogin') {
-                                            router.push({ name: 'adminLogin' })
-                                            return Promise.reject(err)
-                                        } else {
-                                            response.headers.batoken = ''
-                                            window.requests.forEach((cb) => cb('', 'admin-refresh'))
-                                            window.requests = []
-                                            return Axios(response.config)
-                                        }
+                                    if (router.currentRoute.value.name != 'adminLogin') {
+                                        router.push({ name: 'adminLogin' })
+                                        return Promise.reject(err)
                                     } else {
-                                        userInfo.removeToken()
-                                        if (router.currentRoute.value.name != 'userLogin') {
-                                            router.push({ name: 'userLogin' })
-                                            return Promise.reject(err)
-                                        } else {
-                                            response.headers['ba-user-token'] = ''
-                                            window.requests.forEach((cb) => cb('', 'user-refresh'))
-                                            window.requests = []
-                                            return Axios(response.config)
-                                        }
+                                        response.headers.batoken = ''
+                                        window.requests.forEach((cb) => cb('', 'admin-refresh'))
+                                        window.requests = []
+                                        return Axios(response.config)
                                     }
                                 })
                                 .finally(() => {
@@ -171,12 +153,15 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
                         ElNotification({
                             type: 'error',
                             message: response.data.msg,
-                            zIndex: SYSTEM_ZINDEX,
+                            zIndex: SYSTEM_ZINDEX
                         })
                     }
                     // 自动跳转到路由name或path
                     if (response.data.code == 302) {
-                        router.push({ path: response.data.data.routePath ?? '', name: response.data.data.routeName ?? '' })
+                        router.push({
+                            path: response.data.data.routePath ?? '',
+                            name: response.data.data.routeName ?? ''
+                        })
                     }
                     if (response.data.code == 303) {
                         const isAdminAppFlag = isAdminApp()
@@ -184,11 +169,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
 
                         // 需要登录，清理 token，转到登录页
                         if (response.data.data.type == 'need login') {
-                            if (isAdminAppFlag) {
-                                adminInfo.removeToken()
-                            } else {
-                                userInfo.removeToken()
-                            }
+                            adminInfo.removeToken()
                             routerPath += '/login'
                         }
                         router.push({ path: routerPath })
@@ -199,7 +180,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
                     ElNotification({
                         message: response.data.msg ? response.data.msg : i18n.global.t('axios.Operation successful'),
                         type: 'success',
-                        zIndex: SYSTEM_ZINDEX,
+                        zIndex: SYSTEM_ZINDEX
                     })
                 }
             }
@@ -235,7 +216,7 @@ const createAxiosAdapter = <Data = any, T = ApiPromise<Data>>(
                   // 将 AxiosProgressEvent 适配为泛型 ProgressEvent
                   config.onDownloadProgress?.(progressEvent as any)
               }
-            : undefined,
+            : undefined
     }
     return createAxios(axiosConfig, options, loading as LoadingOptions)
 }
@@ -297,12 +278,14 @@ function httpErrorStatusHandle(error: any) {
     }
     if (error.message.includes('timeout')) message = i18n.global.t('axios.Network request timeout!')
     if (error.message.includes('Network'))
-        message = window.navigator.onLine ? i18n.global.t('axios.Server exception!') : i18n.global.t('axios.You are disconnected!')
+        message = window.navigator.onLine
+            ? i18n.global.t('axios.Server exception!')
+            : i18n.global.t('axios.You are disconnected!')
 
     ElNotification({
         type: 'error',
         message,
-        zIndex: SYSTEM_ZINDEX,
+        zIndex: SYSTEM_ZINDEX
     })
 }
 

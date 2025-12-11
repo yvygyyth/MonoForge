@@ -11,8 +11,7 @@ export const useAdminInfo = defineStore('adminInfo', {
             avatar: '',
             last_login_time: '',
             token: '',
-            refresh_token: '',
-            super: false
+            refresh_token: ''
         }
     },
     actions: {
@@ -47,9 +46,6 @@ export const useAdminInfo = defineStore('adminInfo', {
         },
         getToken(type: 'auth' | 'refresh' = 'auth') {
             return type === 'auth' ? this.token : this.refresh_token
-        },
-        setSuper(val: boolean) {
-            this.super = val
         }
     },
     persist: {

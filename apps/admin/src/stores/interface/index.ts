@@ -111,8 +111,6 @@ export interface AdminInfo {
     last_login_time: string
     token: string
     refresh_token: string
-    // 是否是 superAdmin，用于判定是否显示终端按钮等，不做任何权限判断
-    super: boolean
 }
 
 export interface TaskItem {
