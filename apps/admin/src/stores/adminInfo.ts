@@ -1,18 +1,18 @@
 import { defineStore } from 'pinia'
-import { ADMIN_INFO } from '/@/stores/constant/cacheKey'
+import { ADMIN_INFO } from '@/stores/constant/cacheKey'
 import type { AdminInfo } from '/@/stores/interface'
 
 export const useAdminInfo = defineStore('adminInfo', {
     state: (): AdminInfo => {
         return {
             id: 0,
-            username: '',
+            account: '',
             nickname: '',
             avatar: '',
             last_login_time: '',
             token: '',
             refresh_token: '',
-            super: false,
+            super: false
         }
     },
     actions: {
@@ -50,9 +50,9 @@ export const useAdminInfo = defineStore('adminInfo', {
         },
         setSuper(val: boolean) {
             this.super = val
-        },
+        }
     },
     persist: {
-        key: ADMIN_INFO,
-    },
+        key: ADMIN_INFO
+    }
 })

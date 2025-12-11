@@ -88,20 +88,18 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { editDefaultLang } from '/@/lang/index'
 import { useConfig } from '/@/stores/config'
-import { useAdminInfo } from '/@/stores/adminInfo'
-import { login } from '@/api/auth'
 import type { LoginRequest } from '@zjasjs/types'
-import router from '/@/router'
+import { useAuth } from '@/hooks/useAuth'
 import toggleDark from '/@/utils/useDark'
 import { fullUrl } from '/@/utils/common'
-import { adminBaseRoutePath } from '/@/router/static/adminBase'
+
 import LoadingForm from '/@/components/LoadingForm/index.vue'
 import LoadingButton from '/@/components/LoadingButton/index.vue'
 import { createRules } from './rules'
 import { usePageBubble } from './usePageBubble'
 
 const config = useConfig()
-const adminInfo = useAdminInfo()
+const { login } = useAuth()
 toggleDark(config.layout.isDark)
 
 const formData = ref<LoginRequest>({
@@ -117,9 +115,7 @@ const rules = createRules(t)
 usePageBubble()
 
 const onSubmit = async () => {
-    const res = await login(formData.value)
-    adminInfo.dataFill(res.data, false)
-    router.push({ path: adminBaseRoutePath })
+    await login(formData.value)
 }
 </script>
 
