@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { idParamSchema, paginationSchema, timeRangeSchema } from '../common'
+import { UserEnabledStatus } from './enums'
 
 /**
  * 前端入参的 Zod Schema 和类型
@@ -21,8 +22,10 @@ export const LoginRouteSchema = z.object({
 export const CreateUserRequestSchema = z.object({
     account: z.string().min(3).max(50, '账户名长度必须在3-50字符之间'),
     password: z.string().min(6).max(100, '密码长度必须在6-100字符之间'),
+    email: z.string().email().optional().nullable(),
+    phone: z.string().optional().nullable(),
     nickname: z.string().min(1).max(50),
-    is_enabled: z.number().default(1),
+    is_enabled: z.nativeEnum(UserEnabledStatus),
     roleIds: z.array(z.number()).optional()
 })
 
@@ -32,7 +35,7 @@ export const CreateUserRouteSchema = z.object({
 })
 
 // 更新用户请求 Schema
-export const UpdateUserRequestSchema = CreateUserRequestSchema.omit({ roleIds: true }).extend({
+export const UpdateUserRequestSchema = CreateUserRequestSchema.omit({ roleIds: true, password: true }).extend({
     id: z.number()
 })
 
@@ -53,11 +56,23 @@ export const ChangePasswordRouteSchema = z.object({
     body: ChangePasswordRequestSchema
 })
 
+// 根据ID修改密码请求 Schema（仅需新密码，用于管理员重置）
+export const ChangePasswordByIdRequestSchema = z.object({
+    newPassword: z.string().min(6).max(100, '新密码长度必须在6-100字符之间')
+})
+
+// 根据ID修改密码路由验证 Schema（用于 PUT /:id/change-password）
+export const ChangePasswordByIdRouteSchema = z.object({
+    params: z.object({ id: idParamSchema }),
+    body: ChangePasswordByIdRequestSchema
+})
+
 // 查询用户请求 Schema
 export const QueryUsersRequestSchema = z.object({
     account: z.string().optional(),
     nickname: z.string().optional(),
-    is_enabled: z.number().optional(),
+    email: z.string().optional(),
+    phone: z.string().optional(),
     timeRange: timeRangeSchema,
     ...paginationSchema.shape
 })
@@ -88,5 +103,6 @@ export type LoginRequest = z.infer<typeof LoginRequestSchema>
 export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>
 export type UpdateUserRequest = z.infer<typeof UpdateUserRequestSchema>
 export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>
+export type ChangePasswordByIdRequest = z.infer<typeof ChangePasswordByIdRequestSchema>
 export type QueryUsersRequest = z.infer<typeof QueryUsersRequestSchema>
 export type SetUserRolesRequest = z.infer<typeof SetUserRolesRequestSchema>

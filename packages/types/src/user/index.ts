@@ -4,3 +4,5 @@ export * from './request'
 // 导出回参类型
 export * from './response'
 
+// 导出枚举
+export * from './enums'

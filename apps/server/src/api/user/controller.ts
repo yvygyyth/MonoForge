@@ -94,7 +94,7 @@ class UserController {
     public deleteUser: RequestHandler = async (req: Request, res: Response) => {
         try {
             const id = Number.parseInt(req.params.id as string, 10)
-            const result = userService.deleteUser(id)
+            userService.deleteUser(id)
             const serviceResponse = ServiceResponse.success('User deleted successfully', null)
             res.status(serviceResponse.code).send(serviceResponse)
         } catch (error) {
@@ -116,8 +116,29 @@ class UserController {
             const userId = res.locals.user.id
             const { oldPassword, newPassword } = req.body as ChangePasswordRequest
 
-            const result = await userService.changePassword(userId, oldPassword, newPassword)
+            await userService.changePassword(userId, oldPassword, newPassword)
             const serviceResponse = ServiceResponse.success('密码修改成功', null)
+            res.status(serviceResponse.code).send(serviceResponse)
+        } catch (error) {
+            const serviceResponse = ServiceResponse.failure(
+                (error as Error).message,
+                null,
+                StatusCodes.INTERNAL_SERVER_ERROR
+            )
+            res.status(serviceResponse.code).send(serviceResponse)
+        }
+    }
+
+    /**
+     * 根据ID修改用户密码
+     */
+    public changePasswordById: RequestHandler = async (req: Request, res: Response) => {
+        try {
+            const userId = Number.parseInt(req.params.id as string, 10)
+            const { newPassword } = req.body as { newPassword: string }
+
+            const result = await userService.changePasswordById(userId, newPassword)
+            const serviceResponse = ServiceResponse.success('密码修改成功', result)
             res.status(serviceResponse.code).send(serviceResponse)
         } catch (error) {
             const serviceResponse = ServiceResponse.failure(
@@ -158,7 +179,6 @@ class UserController {
             const responseBody = ServiceResponse.success('用户创建成功', user)
             res.status(responseBody.code).send(responseBody)
         } catch (ex) {
-            const errorMessage = `Error in createUser: ${(ex as Error).message}`
             const responseBody = ServiceResponse.failure('创建用户时发生错误', null, StatusCodes.BAD_REQUEST)
             res.status(responseBody.code).send(responseBody)
         }
@@ -170,12 +190,13 @@ class UserController {
     public updateUser: RequestHandler = async (req: Request, res: Response) => {
         try {
             const userId = Number.parseInt(req.params.id as string, 10)
-            const params: CreateUserRequest = req.body
-            const user = await userService.updateUser(userId, params)
+            const user = await userService.updateUser({
+                id: userId,
+                ...req.body
+            })
             const responseBody = ServiceResponse.success('用户更新成功', user)
             res.status(responseBody.code).send(responseBody)
         } catch (ex) {
-            const errorMessage = `Error in updateUser: ${(ex as Error).message}`
             const responseBody = ServiceResponse.failure('更新用户时发生错误', null, StatusCodes.BAD_REQUEST)
             res.status(responseBody.code).send(responseBody)
         }

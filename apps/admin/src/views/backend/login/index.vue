@@ -89,7 +89,8 @@ import { useI18n } from 'vue-i18n'
 import { editDefaultLang } from '/@/lang/index'
 import { useConfig } from '/@/stores/config'
 import { useAdminInfo } from '/@/stores/adminInfo'
-import { login, type LoginParams } from '@/api/user'
+import { login } from '@/api/user'
+import type { LoginRequest } from '@zjasjs/types'
 import router from '/@/router'
 import toggleDark from '/@/utils/useDark'
 import { fullUrl } from '/@/utils/common'
@@ -103,7 +104,7 @@ const config = useConfig()
 const adminInfo = useAdminInfo()
 toggleDark(config.layout.isDark)
 
-const formData = ref<LoginParams>({
+const formData = ref<LoginRequest>({
     account: 'admin',
     password: 'admin123'
 })

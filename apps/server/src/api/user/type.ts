@@ -1,111 +1,64 @@
+import type { CreateUserRequest } from '@zjasjs/types'
+
 /**
  * 用户数据库类型定义
  * 对应数据库表结构
  */
 
 /**
- * 账户表数据库类型
+ * 用户表数据库类型
  */
-export interface AccountDb {
-    /** 账户ID */
+export interface UserDbBase {
     id: number
-    /** 账户名 */
     account: string
-    /** 创建时间（时间戳） */
+    email: string | null
+    phone: string | null
     created_at: number
+    updated_at: number
 }
 
-/**
- * 用户信息表数据库类型
- */
-export interface UserInfoDb {
-    /** 用户信息ID */
-    id: number
-    /** 关联账户ID */
+export interface AuthCredentialDb {
     user_id: number
-    /** 密码哈希值 */
     password_hash: string
-    /** 昵称 */
-    nickname: string | null
-    /** 最后登录时间（时间戳） */
-    last_login: number | null
-    /** 创建时间（时间戳） */
-    created_at: number
+    updated_at: number
 }
 
-/**
- * 用户角色关系表数据库类型
- */
-export interface UserRoleDb {
-    /** 关系ID */
-    id: number
-    /** 用户ID */
+export interface UserProfileDb {
     user_id: number
-    /** 角色ID */
+    nickname: string
+    updated_at: number
+}
+
+export interface UserRoleDb {
+    id: number
+    user_id: number
     role_id: number
 }
 
-/**
- * 完整用户数据库类型（关联查询结果）
- * 包含账户、用户信息和角色信息
- */
-export interface UserDb extends AccountDb {
-    /** 密码哈希值 */
+export type InsertUserRow = Omit<CreateUserRequest, 'password'> & {
     password_hash: string
-    /** 昵称 */
-    nickname: string | null
-    /** 是否启用 */
-    is_enabled: number
-    /** 最后登录时间（时间戳） */
-    last_login: number | null
-    /** 角色ID数组 */
-    roleIds: number[]
 }
 
 /**
- * 用户表插入时的数据类型
- * 用于 INSERT 操作
+ * 用户查询结果类型（数据库直接返回的原始数据）
+ * 对应 queryUsersByParams 方法的查询结果
  */
-export interface UserInsertRow {
-    /** 账户名 */
-    account: string
-    /** 密码哈希值 */
-    password_hash: string
-    /** 昵称 */
-    nickname?: string | null
-    /** 角色ID数组 */
-    roleIds?: number[]
-}
-
-/**
- * 用户表更新时的数据类型
- * 用于 UPDATE 操作
- */
-export interface UserUpdateRow {
-    /** 用户ID */
+export interface UserQueryResult {
     id: number
-    /** 账户名 */
-    account?: string
-    /** 密码哈希值（如果更新密码） */
-    password_hash?: string
-    /** 昵称 */
-    nickname?: string | null
-    /** 角色ID数组 */
-    roleIds?: number[]
+    account: string
+    email: string | null
+    phone: string | null
+    created_at: number
+    updated_at: number
+    is_enabled: number
+    nickname: string
+    profile_updated_at: number
+    role_ids: string | null // GROUP_CONCAT 返回的字符串，逗号分隔
 }
 
-/**
- * 查询用户参数类型
- */
-export interface QueryUsersParams {
-    /** 账户名（模糊搜索） */
-    account?: string
-    /** 昵称（模糊搜索） */
-    nickname?: string
-    /** 时间范围 [开始时间, 结束时间] */
-    timeRange?: [number | null, number | null]
-    /** 页码 */
-    page?: number
-    /** 每页数量 */
-    limit?: number
+export interface UserForPasswordVerification {
+    id: number
+    account: string
+    is_enabled: number
+    password_hash: string
 }

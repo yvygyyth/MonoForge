@@ -1,5 +1,5 @@
 import { z } from 'zod'
-
+import { UserEnabledStatus } from './enums'
 /**
  * 后端返回给前端的 Zod Schema 和类型定义
  * 这些 Schema 用于生成 OpenAPI 文档，类型通过 z.infer 从 Schema 生成
@@ -9,20 +9,20 @@ import { z } from 'zod'
 export const UserResponseSchema = z.object({
     id: z.number(),
     account: z.string(),
-    nickname: z.string(),
-    is_enabled: z.number(),
-    last_login: z.number().nullable(),
-    created_at: z.number(),
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
+    is_enabled: z.nativeEnum(UserEnabledStatus),
+    user_info: z.object({
+        nickname: z.string(),
+        updated_at: z.number()
+    }),
     roleIds: z.array(z.number()).optional()
 })
 
-// 用户信息响应 Schema（只包含 user_info 表字段）
+// 用户信息响应 Schema（用于选择器）
 export const UserInfoResponseSchema = z.object({
-    id: z.number(),
     user_id: z.number(),
-    nickname: z.string().nullable(),
-    last_login: z.number().nullable(),
-    created_at: z.number()
+    nickname: z.string()
 })
 
 // 登录响应 Schema

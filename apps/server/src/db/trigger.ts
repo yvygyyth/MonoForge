@@ -21,12 +21,12 @@ export const triggerConfigs: TriggerConfig[] = [
         statements: "SELECT RAISE(ABORT, 'Cannot update role with id=1 (admin role)');"
     },
     {
-        name: 'prevent_delete_account_id_1',
+        name: 'prevent_delete_user_id_1',
         timing: TriggerTiming.BEFORE,
         event: TriggerEvent.DELETE,
-        tableName: 'accounts',
+        tableName: 'users',
         when: 'OLD.id = 1',
-        statements: "SELECT RAISE(ABORT, 'Cannot delete account with id=1');"
+        statements: "SELECT RAISE(ABORT, 'Cannot delete user with id=1');"
     },
     {
         name: 'prevent_update_user_roles_user_id_1',

@@ -7,13 +7,14 @@ import type {
     ChangePasswordRequest,
     QueryUsersRequest
 } from '@zjasjs/types'
-import type { UserDb, QueryUsersParams } from '@/api/user/type'
+import { UserEnabledStatus } from '@zjasjs/types'
 import type { UserInfoResponse } from '@zjasjs/types'
 import { UserRepository } from '@/api/user/repository'
+import type { UserQueryResult, UserForPasswordVerification } from '@/api/user/type'
 import type { PaginatedResult } from '@/common/utils/db/queryBuilder'
 import { signToken } from '@/common/utils/token'
 import { logger } from '@/server'
-import { hashPassword } from '@/common/utils/crypto'
+import { hashPassword, verifyPassword } from '@/common/utils/crypto'
 
 export class UserService {
     private userRepository: UserRepository
@@ -21,16 +22,41 @@ export class UserService {
     constructor(repository: UserRepository = new UserRepository()) {
         this.userRepository = repository
     }
+    /**
+     * 创建新用户
+     */
+    async createUser(params: CreateUserRequest): Promise<number> {
+        try {
+            // 处理密码哈希
+            const hashedPassword = await hashPassword(params.password)
+
+            // 准备创建参数
+            const createParams = {
+                ...params,
+                password_hash: hashedPassword
+            }
+            return this.userRepository.createUser(createParams)
+        } catch (ex) {
+            const message = (ex as Error).message
+            const isAccountConflict =
+                message.includes('UNIQUE constraint failed: users.account') || message.includes('account is not unique')
+
+            const errorMessage = isAccountConflict
+                ? `账户 '${params.account}' 已存在`
+                : `Error creating user: ${message}`
+            logger.error(errorMessage)
+            throw new Error(errorMessage)
+        }
+    }
 
     /**
-     * 获取所有用户
+     * 更新用户信息
      */
-    findAll(): UserResponse[] {
+    async updateUser(params: UpdateUserRequest): Promise<void> {
         try {
-            const users = this.userRepository.findAll()
-            return this.mapUserDbToResponse(users)
+            this.userRepository.updateUser(params)
         } catch (ex) {
-            const errorMessage = `Error finding all users: ${(ex as Error).message}`
+            const errorMessage = `Error updating user: ${(ex as Error).message}`
             logger.error(errorMessage)
             throw new Error(errorMessage)
         }
@@ -43,7 +69,7 @@ export class UserService {
         try {
             const result = this.userRepository.queryUsersByParams(params)
             return {
-                data: this.mapUserDbToResponse(result.data),
+                data: this.mapQueryResultToResponse(result.data),
                 total: result.total
             }
         } catch (ex) {
@@ -62,7 +88,7 @@ export class UserService {
             if (!user) {
                 throw new Error('User not found')
             }
-            return this.mapUserDbToResponse([user])[0]
+            return this.mapQueryResultToResponse([user])[0]
         } catch (ex) {
             const errorMessage = `Error finding user with id ${id}: ${(ex as Error).message}`
             logger.error(errorMessage)
@@ -124,22 +150,20 @@ export class UserService {
      */
     async changePassword(userId: number, oldPassword: string, newPassword: string): Promise<boolean> {
         try {
-            // 获取用户信息用于验证密码，如果用户不存在findById会返回null
-            const user = this.userRepository.findById(userId)
-            if (!user) {
+            // 获取密码哈希
+            const passwordHash = this.userRepository.findPasswordHashById(userId)
+            if (!passwordHash) {
                 throw new Error('用户不存在')
             }
 
             // 验证旧密码
-            const isOldPasswordValid = await this.userRepository.verifyPassword(user.account, oldPassword)
-            if (!isOldPasswordValid) {
+            const isValid = await verifyPassword(oldPassword, passwordHash)
+            if (!isValid) {
                 throw new Error('原密码不正确')
             }
 
-            // 哈希新密码
+            // 哈希新密码并更新
             const hashedNewPassword = await hashPassword(newPassword)
-
-            // 更新密码，依赖数据库返回值判断是否成功
             const success = this.userRepository.updatePassword(userId, hashedNewPassword)
             if (!success) {
                 throw new Error('密码更新失败')
@@ -154,77 +178,50 @@ export class UserService {
     }
 
     /**
-     * 创建新用户
+     * 根据ID修改密码（无需旧密码，适用于管理操作）
      */
-    async createUser(params: CreateUserRequest): Promise<UserResponse> {
+    async changePasswordById(userId: number, newPassword: string): Promise<void> {
         try {
-            // 检查账户是否已存在
-            if (this.userRepository.accountExists(params.account)) {
-                throw new Error(`账户 '${params.account}' 已存在`)
+            // 哈希新密码
+            const hashedNewPassword = await hashPassword(newPassword)
+            const success = this.userRepository.updatePassword(userId, hashedNewPassword)
+            if (!success) {
+                throw new Error('密码更新失败')
             }
-
-            // 处理密码哈希
-            const hashedPassword = await hashPassword(params.password)
-
-            // 准备创建参数
-            const createParams = {
-                account: params.account,
-                password_hash: hashedPassword,
-                nickname: params.nickname || null,
-                roleIds: params.roleIds || []
-            }
-
-            const user = this.userRepository.createUser(createParams)
-            return this.mapUserDbToResponse([user])[0]
         } catch (ex) {
-            const errorMessage = `Error creating user: ${(ex as Error).message}`
+            const errorMessage = `Error changing password by id ${userId}: ${(ex as Error).message}`
             logger.error(errorMessage)
             throw new Error(errorMessage)
         }
     }
 
     /**
-     * 更新用户信息
+     * 将查询结果转换为UserResponse格式
      */
-    async updateUser(userId: number, params: CreateUserRequest): Promise<UserResponse> {
-        try {
-            // 准备更新参数
-            const updateParams: any = {
-                id: userId,
-                account: params.account,
-                nickname: params.nickname,
-                is_enabled: params.is_enabled,
-                roleIds: params.roleIds
+    private mapQueryResultToResponse(rows: UserQueryResult[]): UserResponse[] {
+        return rows.map((row) => {
+            // 处理 role_ids：将字符串转换为数字数组
+            let roleIds: number[] | undefined = undefined
+            if (row.role_ids) {
+                roleIds = row.role_ids
+                    .split(',')
+                    .filter((id: string) => id.trim() !== '')
+                    .map((id: string) => parseInt(id.trim(), 10))
             }
 
-            // 如果提供了密码，进行哈希处理
-            if (params.password) {
-                const hashedPassword = await hashPassword(params.password)
-                updateParams.password_hash = hashedPassword
+            return {
+                id: row.id,
+                account: row.account,
+                email: row.email ?? null,
+                phone: row.phone ?? null,
+                is_enabled: row.is_enabled,
+                user_info: {
+                    nickname: row.nickname,
+                    updated_at: row.profile_updated_at
+                },
+                roleIds: roleIds
             }
-
-            const user = this.userRepository.updateUser(updateParams)
-            return this.mapUserDbToResponse([user])[0]
-        } catch (ex) {
-            const errorMessage = `Error updating user: ${(ex as Error).message}`
-            logger.error(errorMessage)
-            throw new Error(errorMessage)
-        }
-    }
-
-    /**
-     * 将UserDb转换为UserResponse
-     */
-    private mapUserDbToResponse(users: UserDb[]): UserResponse[] {
-        return users.map((user) => ({
-            id: user.id,
-            account: user.account,
-            nickname: user.nickname ?? '',
-            is_enabled: user.is_enabled,
-            last_login: user.last_login,
-            created_at: user.created_at,
-            roleIds: user.roleIds
-        }))
+        })
     }
 
     /**
@@ -232,7 +229,7 @@ export class UserService {
      */
     findAllUserInfo(): UserInfoResponse[] {
         try {
-            return this.userRepository.findAllUserInfo()
+            return this.userRepository.findAllUserProfiles()
         } catch (ex) {
             const errorMessage = `Error finding all user info: ${(ex as Error).message}`
             logger.error(errorMessage)
@@ -251,25 +248,57 @@ export class AuthService {
     }
 
     /**
+     * 验证用户密码
+     * 返回用户基本信息（包含角色信息），用于登录后生成 token
+     */
+    async verifyAccountPassword(account: string, password: string): Promise<UserForPasswordVerification | null> {
+        try {
+            // 1. 通过账户获取启用状态、hash密码等信息
+            const user = this.userRepository.findByAccountForPassword(account)
+            if (!user) {
+                return null
+            }
+
+            // 2. 检查账户是否启用
+            if (user.is_enabled !== UserEnabledStatus.ENABLED) {
+                return null
+            }
+
+            // 3. 在业务层校验hash密码是否正确
+            const isValid = await verifyPassword(password, user.password_hash)
+            if (!isValid) {
+                return null
+            }
+
+            // 4. 密码正确的情况下，再去查用户的角色关联信息
+
+            return user
+        } catch (ex) {
+            logger.error(`密码验证错误: ${(ex as Error).message}`)
+            return null
+        }
+    }
+
+    /**
      * 用户登录
      */
     async login(account: string, password: string): Promise<LoginResponse> {
         try {
-            // 使用新的密码验证方法
-            const user = await this.userRepository.verifyPassword(account, password)
+            // 使用业务层的密码验证方法
+            const user = await this.verifyAccountPassword(account, password)
+
             if (!user) {
                 throw new Error('账户或者密码不正确')
             }
 
-            // 更新最后登录时间
-            this.userRepository.updateLastLogin(user.id)
+            const roleIds = this.userRepository.getUserRoles(user.id)
 
             // 生成JWT token，包含用户角色信息
             const token = signToken(
                 {
                     id: user.id,
                     account: user.account,
-                    role_ids: user.roleIds || []
+                    role_ids: roleIds
                 },
                 { expiresInSeconds: 60 * 60 * 24 }
             )

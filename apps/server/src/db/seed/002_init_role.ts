@@ -9,14 +9,14 @@ import { db } from '@/db'
  * @param permissionIds 所有需要赋予超管的权限ID
  * @returns 超管角色ID（始终为1）
  */
-export function initRoleSeed(permissionIds: number[]): number {
+export function initRoleSeed(permissionIds: number[]) {
     const roleId = SYSTEM_CONSTANTS.DEFAULT_ADMIN_ID // 确保使用 id=1
     const existingRole = roleService.getRoleById(roleId)
 
     if (existingRole) {
         // 角色已存在，更新权限列表（覆盖模式，确保拥有所有权限）
         roleService.setRolePermissions(roleId, permissionIds)
-        return roleId
+        return
     }
 
     // 角色不存在，创建id=1的角色并绑定所有权限
@@ -24,18 +24,10 @@ export function initRoleSeed(permissionIds: number[]): number {
     const stmt = db.prepare(`
         INSERT INTO roles (id, name, description, created_at) 
         VALUES (?, ?, ?, ?)
-        RETURNING *
     `)
     const now = Math.floor(Date.now() / 1000)
-    const result = stmt.get(
-        roleId,
-        SYSTEM_CONSTANTS.SUPER_ADMIN_ROLE_NAME,
-        SYSTEM_CONSTANTS.SUPER_ADMIN_ROLE_DESC,
-        now
-    ) as { id: number }
+    stmt.run(roleId, SYSTEM_CONSTANTS.SUPER_ADMIN_ROLE_NAME, SYSTEM_CONSTANTS.SUPER_ADMIN_ROLE_DESC, now)
 
     // 设置权限
     roleService.setRolePermissions(roleId, permissionIds)
-
-    return result.id // 应该始终返回 1
 }

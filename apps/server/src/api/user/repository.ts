@@ -1,197 +1,209 @@
-import type { UserDb, UserInsertRow, UserUpdateRow, QueryUsersParams, UserRoleDb } from '@/api/user/type'
-import type { UserInfoResponse } from '@zjasjs/types'
+import type { UserRoleDb, UserProfileDb, UserQueryResult } from '@/api/user/type'
+import type { UpdateUserRequest, QueryUsersRequest, UserInfoResponse } from '@zjasjs/types'
+import type { InsertUserRow, UserForPasswordVerification } from '@/api/user/type'
 import { QueryBuilder, type PaginatedResult } from '@/common/utils/db/queryBuilder'
-import { verifyPassword } from '@/common/utils/crypto'
 import { db } from '@/db'
 
 export class UserRepository {
     /**
-     * 将查询结果转换为UserDb对象
+     * 创建新用户（Repository层）
      */
-    private mapRowToUser(row: any): UserDb {
-        return {
-            id: row.id,
-            account: row.account,
-            password_hash: row.password_hash,
-            nickname: row.nickname,
-            is_enabled: row.is_enabled ?? 1,
-            last_login: row.last_login,
-            created_at: row.created_at,
-            roleIds: row.role_ids ? row.role_ids.split(',').map(Number) : []
-        }
+    createUser(params: InsertUserRow): number {
+        const transaction = db.transaction(() => {
+            // 1. 创建用户
+            const accountStmt = db.prepare(`
+				INSERT INTO users (account, email, phone) VALUES (?, ?, ?)
+			`)
+            const accountResult = accountStmt.run(params.account, params.email || null, params.phone || null)
+            const userId = accountResult.lastInsertRowid as number
+
+            // 2. 创建认证信息
+            const userInfoStmt = db.prepare(`
+				INSERT INTO auth_credentials (user_id, password_hash) VALUES (?, ?)
+			`)
+            userInfoStmt.run(userId, params.password_hash)
+
+            // 3. 创建资料
+            const profileStmt = db.prepare(`
+				INSERT INTO user_profile (user_id, nickname) VALUES (?, ?)
+			`)
+            profileStmt.run(userId, params.nickname || null)
+
+            // 4. 分配角色（如果有）
+            if (params.roleIds && params.roleIds.length > 0) {
+                const roleStmt = db.prepare(`
+					INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)
+				`)
+                for (const roleId of params.roleIds) {
+                    roleStmt.run(userId, roleId)
+                }
+            }
+
+            return userId
+        })
+
+        return transaction()
     }
 
     /**
-     * 获取所有用户（包含角色信息）
+     * 更新用户（Repository层）
      */
-    findAll(): UserDb[] {
-        const qb = new QueryBuilder<UserDb>(db, 'accounts a')
-            .select(
-                'a.id',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at',
-                'GROUP_CONCAT(ur.role_id) as role_ids'
-            )
-            .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
-            .join('user_roles', 'ur', 'a.id = ur.user_id', 'LEFT')
-            .groupBy(
-                'a.id',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at'
-            )
-            .orderBy('a.created_at DESC')
+    updateUser(params: UpdateUserRequest): void {
+        const transaction = db.transaction(() => {
+            const userId = params.id
 
-        const data = qb.execute()
-        return data.map((row) => this.mapRowToUser(row))
+            // 1. 更新用户基础信息
+            if (params.account || params.email !== undefined || params.phone !== undefined) {
+                const accountStmt = db.prepare(`
+					UPDATE users
+					SET account = COALESCE(?, account),
+					    email = COALESCE(?, email),
+					    phone = COALESCE(?, phone),
+					    updated_at = strftime('%s','now')
+					WHERE id = ?
+				`)
+                const result = accountStmt.run(params.account, params.email ?? null, params.phone ?? null, userId)
+                if (result.changes === 0) {
+                    throw new Error('User not found for update')
+                }
+            }
+
+            // 2. 更新资料
+            if (params.nickname !== undefined) {
+                const nicknameStmt = db.prepare(`
+					UPDATE user_profile SET nickname = ?, updated_at = strftime('%s','now') WHERE user_id = ?
+				`)
+                nicknameStmt.run(params.nickname, userId)
+            }
+        })
+
+        transaction()
     }
 
     /**
      * 分页获取用户列表（使用扩展的 QueryBuilder）
+     * 返回原始查询结果，数据转换由 Service 层处理
      */
-    queryUsersByParams(params: QueryUsersParams): PaginatedResult<UserDb> {
+    queryUsersByParams(params: QueryUsersRequest): PaginatedResult<UserQueryResult> {
         const page = params.page ?? 1
         const limit = params.limit ?? 10
         const [createdAfter, createdBefore] = params.timeRange ?? []
 
-        const qb = new QueryBuilder<UserDb>(db, 'accounts a')
+        const qb = new QueryBuilder<UserQueryResult>(db, 'users u')
             .select(
-                'a.id',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at',
+                'u.id',
+                'u.account',
+                'u.email',
+                'u.phone',
+                'u.created_at',
+                'u.updated_at',
+                'u.is_enabled',
+                'up.nickname',
+                'up.updated_at as profile_updated_at',
                 'GROUP_CONCAT(ur.role_id) as role_ids'
             )
-            .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
-            .join('user_roles', 'ur', 'a.id = ur.user_id', 'LEFT')
-            .like('a.account', params.account)
-            .like('ui.nickname', params.nickname)
-            .timeRange('a.created_at', createdAfter, createdBefore)
+            .join('user_profile', 'up', 'u.id = up.user_id', 'LEFT')
+            .join('user_roles', 'ur', 'u.id = ur.user_id', 'LEFT')
+            .like('u.account', params.account)
+            .like('up.nickname', params.nickname)
+            .like('u.email', params.email)
+            .like('u.phone', params.phone)
+            .timeRange('u.created_at', createdAfter, createdBefore)
             .groupBy(
-                'a.id',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at'
+                'u.id',
+                'u.account',
+                'u.email',
+                'u.phone',
+                'u.created_at',
+                'u.updated_at',
+                'u.is_enabled',
+                'up.nickname',
+                'up.updated_at'
             )
-            .orderBy('a.created_at DESC')
+            .orderBy('u.created_at DESC')
 
-        const { data, total } = qb.paginate(page, limit, 'a.id')
+        const { data, total } = qb.paginate(page, limit, 'u.id')
 
-        // 转换数据格式
-        const users = data.map((row) => this.mapRowToUser(row))
-
-        return { data: users, total }
+        return { data, total }
     }
 
     /**
      * 根据ID获取用户
      */
-    findById(id: number): UserDb | null {
-        const qb = new QueryBuilder<UserDb>(db, 'accounts a')
+    findById(id: number): UserQueryResult | null {
+        const qb = new QueryBuilder<UserQueryResult>(db, 'users u')
             .select(
-                'a.id',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at',
+                'u.id',
+                'u.account',
+                'u.email',
+                'u.phone',
+                'u.created_at',
+                'u.updated_at',
+                'u.is_enabled',
+                'up.nickname',
+                'up.updated_at as profile_updated_at',
                 'GROUP_CONCAT(ur.role_id) as role_ids'
             )
-            .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
-            .join('user_roles', 'ur', 'a.id = ur.user_id', 'LEFT')
-            .eq('a.id', id)
+            .join('user_profile', 'up', 'u.id = up.user_id', 'LEFT')
+            .join('user_roles', 'ur', 'u.id = ur.user_id', 'LEFT')
+            .eq('u.id', id)
             .groupBy(
-                'a.id',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at'
+                'u.id',
+                'u.account',
+                'u.email',
+                'u.phone',
+                'u.created_at',
+                'u.updated_at',
+                'u.is_enabled',
+                'up.nickname',
+                'up.updated_at'
             )
             .limit(1)
 
         const data = qb.execute()
         const row = data[0]
-        return row ? this.mapRowToUser(row) : null
+        return row || null
     }
-
-    /**
-     * 根据账户名获取用户
-     */
-    findByAccount(account: string): UserDb | null {
-        const qb = new QueryBuilder<UserDb>(db, 'accounts a')
-            .select(
-                'a.id',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at',
-                'GROUP_CONCAT(ur.role_id) as role_ids'
-            )
-            .join('user_info', 'ui', 'a.id = ui.user_id', 'LEFT')
-            .join('user_roles', 'ur', 'a.id = ur.user_id', 'LEFT')
-            .eq('a.account', account)
-            .groupBy(
-                'a.id',
-                'a.account',
-                'a.is_enabled',
-                'ui.password_hash',
-                'ui.nickname',
-                'ui.last_login',
-                'a.created_at'
-            )
-            .limit(1)
-
-        const data = qb.execute()
-        const row = data[0]
-        return row ? this.mapRowToUser(row) : null
-    }
-
     /**
      * 删除用户
      */
     delete(id: number): boolean {
-        const stmt = db.prepare(`DELETE FROM accounts WHERE id = ?`)
+        const stmt = db.prepare(`DELETE FROM users WHERE id = ?`)
         const result = stmt.run(id)
         return result.changes > 0
     }
 
     /**
-     * 更新最后登录时间
+     * 通过账户查询用户密码哈希
+     * 返回用户ID、账户、密码哈希和启用状态
      */
-    updateLastLogin(id: number): void {
+    findByAccountForPassword(account: string): UserForPasswordVerification | null {
         const stmt = db.prepare(`
-			UPDATE user_info SET last_login = strftime('%s','now') WHERE user_id = ?
-		`)
-        stmt.run(id)
+            SELECT u.id, u.account, u.is_enabled, ac.password_hash
+            FROM users u
+            LEFT JOIN auth_credentials ac ON u.id = ac.user_id
+            WHERE u.account = ?
+            LIMIT 1
+        `)
+        const result = stmt.get(account) as
+            | { id: number; account: string; password_hash: string; is_enabled: number }
+            | undefined
+        return result || null
     }
 
     /**
-     * 验证用户密码
+     * 通过ID查询用户密码哈希
+     * 返回密码哈希字符串
      */
-    async verifyPassword(account: string, password: string): Promise<UserDb | null> {
-        const user = this.findByAccount(account)
-        if (!user) return null
-
-        const isValid = await verifyPassword(password, user.password_hash)
-        return isValid ? user : null
+    findPasswordHashById(id: number): string | null {
+        const stmt = db.prepare(`
+            SELECT ac.password_hash
+            FROM auth_credentials ac
+            WHERE ac.user_id = ?
+            LIMIT 1
+        `)
+        const result = stmt.get(id) as { password_hash: string } | undefined
+        return result?.password_hash || null
     }
 
     /**
@@ -199,7 +211,7 @@ export class UserRepository {
      */
     updatePassword(id: number, hashedPassword: string): boolean {
         const stmt = db.prepare(`
-			UPDATE user_info SET password_hash = ? WHERE user_id = ?
+			UPDATE auth_credentials SET password_hash = ?, updated_at = strftime('%s','now') WHERE user_id = ?
 		`)
         const result = stmt.run(hashedPassword, id)
         return result.changes > 0
@@ -217,7 +229,7 @@ export class UserRepository {
      * 检查账户是否存在
      */
     accountExists(account: string): boolean {
-        const stmt = db.prepare('SELECT COUNT(*) as count FROM accounts WHERE account = ?')
+        const stmt = db.prepare('SELECT COUNT(*) as count FROM users WHERE account = ?')
         const result = stmt.get(account) as { count: number }
         return result.count > 0
     }
@@ -226,7 +238,7 @@ export class UserRepository {
      * 检查账户是否被其他用户使用
      */
     accountExistsForOtherUser(account: string, excludeUserId: number): boolean {
-        const stmt = db.prepare('SELECT COUNT(*) as count FROM accounts WHERE account = ? AND id != ?')
+        const stmt = db.prepare('SELECT COUNT(*) as count FROM users WHERE account = ? AND id != ?')
         const result = stmt.get(account, excludeUserId) as { count: number }
         return result.count > 0
     }
@@ -259,110 +271,12 @@ export class UserRepository {
     }
 
     /**
-     * 创建新用户（Repository层）
+     * 获取所有用户资料（查询 user_profile 表）
      */
-    createUser(params: UserInsertRow & { roleIds?: number[] }): UserDb {
-        const transaction = db.transaction(() => {
-            // 1. 创建账户
-            const accountStmt = db.prepare(`
-				INSERT INTO accounts (account) VALUES (?)
-			`)
-            const accountResult = accountStmt.run(params.account)
-            const userId = accountResult.lastInsertRowid as number
-
-            // 2. 创建用户信息
-            const userInfoStmt = db.prepare(`
-				INSERT INTO user_info (user_id, password_hash, nickname) VALUES (?, ?, ?)
-			`)
-            userInfoStmt.run(userId, params.password_hash, params.nickname || null)
-
-            // 3. 分配角色（如果有）
-            if (params.roleIds && params.roleIds.length > 0) {
-                const roleStmt = db.prepare(`
-					INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)
-				`)
-                for (const roleId of params.roleIds) {
-                    roleStmt.run(userId, roleId)
-                }
-            }
-
-            return userId
-        })
-
-        const userId = transaction()
-        const user = this.findById(userId)
-        if (!user) throw new Error('Failed to create user')
-
-        return user
-    }
-
-    /**
-     * 更新用户（Repository层）
-     */
-    updateUser(params: UserUpdateRow & { roleIds?: number[] }): UserDb {
-        const transaction = db.transaction(() => {
-            const userId = params.id
-
-            // 1. 更新账户信息
-            if (params.account) {
-                const accountStmt = db.prepare(`
-					UPDATE accounts SET account = ? WHERE id = ?
-				`)
-                const result = accountStmt.run(params.account, userId)
-                if (result.changes === 0) {
-                    throw new Error('User not found for account update')
-                }
-            }
-
-            // 2. 更新用户信息
-            if (params.password_hash) {
-                const passwordStmt = db.prepare(`
-					UPDATE user_info SET password_hash = ? WHERE user_id = ?
-				`)
-                passwordStmt.run(params.password_hash, userId)
-            }
-
-            if (params.nickname !== undefined) {
-                const nicknameStmt = db.prepare(`
-					UPDATE user_info SET nickname = ? WHERE user_id = ?
-				`)
-                nicknameStmt.run(params.nickname, userId)
-            }
-
-            // 3. 更新角色（覆盖模式）
-            if (params.roleIds !== undefined) {
-                // 删除现有角色
-                const deleteRolesStmt = db.prepare(`
-					DELETE FROM user_roles WHERE user_id = ?
-				`)
-                deleteRolesStmt.run(userId)
-
-                // 添加新角色
-                if (params.roleIds.length > 0) {
-                    const addRoleStmt = db.prepare(`
-						INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)
-					`)
-                    for (const roleId of params.roleIds) {
-                        addRoleStmt.run(userId, roleId)
-                    }
-                }
-            }
-        })
-
-        transaction()
-        const user = this.findById(params.id)
-        if (!user) throw new Error('Failed to update user')
-
-        return user
-    }
-
-    /**
-     * 获取所有用户信息（只查询 user_info 表）
-     */
-    findAllUserInfo(): UserInfoResponse[] {
-        const qb = new QueryBuilder<UserInfoResponse>(db, 'user_info')
-            .select('id', 'user_id', 'nickname', 'last_login', 'created_at')
-            .orderBy('created_at DESC')
+    findAllUserProfiles(): UserInfoResponse[] {
+        const qb = new QueryBuilder<UserProfileDb>(db, 'user_profile up')
+            .select('up.user_id', 'up.nickname')
+            .orderBy('up.updated_at DESC')
 
         return qb.execute()
     }
