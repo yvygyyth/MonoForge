@@ -23,7 +23,7 @@ export interface AuthCredentialDb {
     updated_at: number
 }
 
-export interface UserProfileDb {
+export interface UserInfoDb {
     user_id: number
     nickname: string
     updated_at: number
@@ -52,7 +52,7 @@ export interface UserQueryResult {
     updated_at: number
     is_enabled: number
     nickname: string
-    profile_updated_at: number
+    info_updated_at: number
     role_ids: string | null // GROUP_CONCAT 返回的字符串，逗号分隔
 }
 

@@ -7,7 +7,8 @@ import {
     ChangePasswordRouteSchema,
     ChangePasswordByIdRouteSchema,
     QueryUsersRouteSchema,
-    SetUserRolesRouteSchema
+    SetUserRolesRouteSchema,
+    UpdateMyInfoRouteSchema
 } from '@zjasjs/types'
 import { validateRequest } from '@/common/utils/httpHandlers'
 import { userController } from './controller'
@@ -47,7 +48,7 @@ userRouter.get('/info/all', userController.getAllUserInfo)
 userRouter.get('/:id', validateRequest(GetUserRequestSchema), userController.getUser)
 
 // 获取当前登录用户信息（需要token验证）
-userRouter.get('/my-info', userController.getMyProfile)
+userRouter.get('/my-user', userController.getMyUser)
 
 // 修改当前用户密码接口（需要token验证）
 userRouter.put('/change-password', validateRequest(ChangePasswordRouteSchema), userController.changeMyPassword)

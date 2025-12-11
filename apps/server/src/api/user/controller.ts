@@ -2,7 +2,7 @@ import type { Request, RequestHandler, Response } from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { userService, authService } from '@/api/user/service'
 import { ServiceResponse } from '@/common/models/serviceResponse'
-import type { CreateUserRequest, QueryUsersRequest, ChangePasswordRequest, UserInfoResponse } from '@zjasjs/types'
+import type { CreateUserRequest, QueryUsersRequest, ChangePasswordRequest, UpdateMyInfoRequest } from '@zjasjs/types'
 
 class UserController {
     /**
@@ -153,7 +153,7 @@ class UserController {
     /**
      * 获取当前登录用户信息（根据token）
      */
-    public getMyProfile: RequestHandler = async (_req: Request, res: Response) => {
+    public getMyUser: RequestHandler = async (_req: Request, res: Response) => {
         try {
             const userId = res.locals.user.id
             const user = userService.findById(userId)

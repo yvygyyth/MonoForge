@@ -98,6 +98,16 @@ export const GetUserRequestSchema = z.object({
     params: z.object({ id: idParamSchema })
 })
 
+// 更新当前用户个人信息请求 Schema（目前只支持修改昵称）
+export const UpdateMyInfoRequestSchema = z.object({
+    nickname: z.string().min(1).max(50, '昵称长度必须在1-50字符之间')
+})
+
+// 更新当前用户个人信息路由验证 Schema（用于 PUT /my-info）
+export const UpdateMyInfoRouteSchema = z.object({
+    body: UpdateMyInfoRequestSchema
+})
+
 // 从 Schema 推断类型
 export type LoginRequest = z.infer<typeof LoginRequestSchema>
 export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>
@@ -106,3 +116,4 @@ export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>
 export type ChangePasswordByIdRequest = z.infer<typeof ChangePasswordByIdRequestSchema>
 export type QueryUsersRequest = z.infer<typeof QueryUsersRequestSchema>
 export type SetUserRolesRequest = z.infer<typeof SetUserRolesRequestSchema>
+export type UpdateMyInfoRequest = z.infer<typeof UpdateMyInfoRequestSchema>

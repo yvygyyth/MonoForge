@@ -2,9 +2,7 @@ import type {
     CreateUserRequest,
     UpdateUserRequest,
     UserResponse,
-    LoginRequest,
     LoginResponse,
-    ChangePasswordRequest,
     QueryUsersRequest
 } from '@zjasjs/types'
 import { UserEnabledStatus } from '@zjasjs/types'
@@ -217,7 +215,7 @@ export class UserService {
                 is_enabled: row.is_enabled,
                 user_info: {
                     nickname: row.nickname,
-                    updated_at: row.profile_updated_at
+                    updated_at: row.info_updated_at
                 },
                 roleIds: roleIds
             }
