@@ -6,7 +6,7 @@ const user: RouteRecordRaw = {
     name: 'user-group',
     meta: {
         title: '权限管理',
-        icon: 'User',
+        icon: 'fa fa-group',
         menu_type: MenuType.TAB
     },
     children: [
@@ -16,6 +16,7 @@ const user: RouteRecordRaw = {
             component: () => import('@/views/backend/user/user/index.vue'),
             meta: {
                 title: '用户管理',
+                icon: '',
                 menu_type: MenuType.TAB
             }
         },
@@ -25,6 +26,7 @@ const user: RouteRecordRaw = {
             component: () => import('@/views/backend/user/role/index.vue'),
             meta: {
                 title: '角色管理',
+                icon: '',
                 menu_type: MenuType.TAB
             }
         },
@@ -34,6 +36,7 @@ const user: RouteRecordRaw = {
             component: () => import('@/views/backend/user/permission/index.vue'),
             meta: {
                 title: '权限管理',
+                icon: '',
                 menu_type: MenuType.TAB
             }
         }

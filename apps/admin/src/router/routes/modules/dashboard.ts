@@ -7,6 +7,7 @@ const dashboard: RouteRecordRaw = {
     component: () => import('@/views/backend/dashboard/index.vue'),
     meta: {
         title: '仪表盘',
+        icon: 'fa fa-dashboard',
         menu_type: MenuType.TAB
     }
 }
