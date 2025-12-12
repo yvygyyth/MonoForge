@@ -71,21 +71,9 @@ const init = async () => {
     //     adminInfo.dataFill(res.data.adminInfo)
     //     siteConfig.setUserInitialize(true)
     // }
-    // if (res.data.menus) {
-    //     handleAdminRoute(res.data.menus)
-    //     // 预跳转到上次路径
-    //     if (route.params.to) {
-    //         const lastRoute = JSON.parse(route.params.to as string)
-    //         if (lastRoute.path != adminBaseRoutePath) {
-    //             let query = !isEmpty(lastRoute.query) ? lastRoute.query : {}
-    //             routePush({ path: lastRoute.path, query: query })
-    //             return
-    //         }
-    //     }
-    //     // 跳转到第一个菜单
-    //     let firstRoute = getFirstRoute(navTabs.state.tabsViewRoutes)
-    //     if (firstRoute) routePush(firstRoute.path)
-    // }
+    // 跳转到第一个菜单
+    let firstRoute = getFirstRoute(navTabs.state.tabsViewRoutes)
+    if (firstRoute) routePush(firstRoute.path)
 }
 
 const onAdaptiveLayout = () => {

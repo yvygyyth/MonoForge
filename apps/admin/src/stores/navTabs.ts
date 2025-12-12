@@ -51,7 +51,6 @@ export const useNavTabs = defineStore(
          */
         function _addTab(route: RouteLocationNormalized) {
             const tabView = { ...route, matched: [], meta: { ...route.meta } }
-            console.log('tabView', tabView, route)
 
             // 通过路由寻找菜单的原始数据
             const tabViewRoute = getTabsViewDataByRoute(tabView)
@@ -136,7 +135,6 @@ export const useNavTabs = defineStore(
          * 设置从后台加载到的菜单路由列表
          */
         const setTabsViewRoutes = (data: RouteRecordRaw[]): void => {
-            console.log(data, 'data')
             state.tabsViewRoutes = encodeRoutesURI(data)
         }
 

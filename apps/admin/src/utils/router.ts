@@ -20,7 +20,6 @@ import { MenuType } from '@zjasjs/types'
  */
 export const routePush = async (to: RouteLocationRaw) => {
     try {
-        console.log(to, 'to')
         const failure = await router.push(to)
         if (isNavigationFailure(failure, NavigationFailureType.aborted)) {
             ElNotification({
@@ -52,11 +51,13 @@ export const getFirstRoute = (routes: RouteRecordRaw[]): false | RouteRecordRaw 
         if (item.path) routerPaths.push(item.path)
     })
     let find: boolean | RouteRecordRaw = false
-    for (const key in routes) {
-        if (routes[key].meta?.type == 'menu' && routerPaths.indexOf(routes[key].path) !== -1) {
-            return routes[key]
-        } else if (routes[key].children && routes[key].children?.length) {
-            find = getFirstRoute(routes[key].children!)
+    console.log(routes, 'routes')
+    console.log(routerPaths, 'routerPaths')
+    for (const route of routes) {
+        if (route.meta?.menu_type == MenuType.TAB && routerPaths.indexOf(route.path) !== -1) {
+            return route
+        } else if (route.children && route.children?.length) {
+            find = getFirstRoute(route.children!)
             if (find) return find
         }
     }
@@ -103,7 +104,6 @@ export const handleAdminRoute = (routes: RouteRecordRaw[]) => {
 
     // 更新stores中的路由菜单数据
     const navTabs = useNavTabs()
-    console.log(routes, 'handleMenuRule')
     navTabs.setTabsViewRoutes(handleMenuRule(routes, menuAdminBaseRoute))
     navTabs.fillAuthNode(handleAuthNode(routes, menuAdminBaseRoute))
 }
@@ -144,7 +144,6 @@ const handleMenuRule = (
 ) => {
     const menuRule: RouteRecordRaw[] = []
     for (const route of routes) {
-        console.log(route, 'route')
         let children: RouteRecordRaw[] | undefined = undefined
         if (route.children && route.children.length > 0) {
             children = handleMenuRule(route.children, pathPrefix, type)

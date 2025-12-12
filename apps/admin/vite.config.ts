@@ -2,6 +2,7 @@ import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 import type { ConfigEnv, UserConfig } from 'vite'
 import { loadEnv } from 'vite'
+import vueJsx from '@vitejs/plugin-vue-jsx'
 import { svgBuilder } from '/@/components/icon/svg/index'
 import { customHotUpdate, isProd } from '/@/utils/vite'
 import { codeInspectorPlugin } from 'code-inspector-plugin'
@@ -25,6 +26,9 @@ const viteConfig = ({ mode }: ConfigEnv): UserConfig => {
     return {
         plugins: [
             vue(),
+            vueJsx({
+                transformOn: true
+            }),
             svgBuilder('./src/assets/icons/'),
             customHotUpdate(),
             codeInspectorPlugin({

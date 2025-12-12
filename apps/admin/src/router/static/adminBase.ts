@@ -1,5 +1,4 @@
 import type { RouteRecordRaw } from 'vue-router'
-import { appRoutes } from '@/router/routes'
 
 /**
  * 后台基础路由路径
@@ -20,7 +19,6 @@ const adminBaseRoute: RouteRecordRaw = {
         title: `pagesTitle.admin`
     },
     children: [
-        // ...appRoutes,
         {
             path: 'loading/:to?',
             name: 'adminMainLoading',
