@@ -2,29 +2,22 @@
 <template>
     <div>
         <el-dialog v-model="model" class="ba-account-dialog" width="25%" :title="t('layouts.Member information')">
-            <template v-if="baAccount.token">
+            <template v-if="adminInfo.token">
                 <div v-loading="state.loading" class="userinfo">
                     <div class="user-avatar-box">
-                        <img class="user-avatar" :src="baAccount.avatar" alt="" />
-                        <Icon
-                            class="user-avatar-gender"
-                            :name="baAccount.getGenderIcon()['name']"
-                            size="14"
-                            :color="baAccount.getGenderIcon()['color']"
-                        />
+                        <img class="user-avatar" :src="adminInfo.avatar" alt="" />
+                        <Icon class="user-avatar-gender" :name="adminInfo.avatar" size="14" :color="adminInfo.avatar" />
                     </div>
-                    <p class="username">{{ baAccount.nickname }}</p>
-                    <p class="user-info">
-                        <span>{{ $t('Integral') + ' ' + baAccount.score }}</span>
-                        <span>{{ $t('Balance') + ' ' + baAccount.money }}</span>
-                    </p>
+                    <p class="username">{{ adminInfo.nickname }}</p>
                     <div class="userinfo-buttons">
                         <a href="https://uni.buildadmin.com/user" target="_blank" rel="noopener noreferrer">
                             <el-button v-blur size="default" type="primary">
                                 {{ $t('layouts.Member center') }}
                             </el-button>
                         </a>
-                        <el-button @click="baAccount.logout()" v-blur size="default" type="warning">{{ $t('layouts.Logout') }}</el-button>
+                        <!-- <el-button @click="adminInfo.logout()" v-blur size="default" type="warning">{{
+                            $t('layouts.Logout')
+                        }}</el-button> -->
                     </div>
                 </div>
             </template>
@@ -44,7 +37,7 @@
                             prop="username"
                             :placeholder="t('layouts.Please enter buildadmin account name or email')"
                             :input-attr="{
-                                size: 'large',
+                                size: 'large'
                             }"
                         />
                         <FormItem
@@ -53,11 +46,17 @@
                             prop="password"
                             :placeholder="t('layouts.Please enter the buildadmin account password')"
                             :input-attr="{
-                                size: 'large',
+                                size: 'large'
                             }"
                         />
                         <el-form-item class="form-buttons">
-                            <el-button @click="onBaAccountSubmitPre()" :loading="state.submitLoading" round type="primary" size="large">
+                            <el-button
+                                @click="onBaAccountSubmitPre()"
+                                :loading="state.submitLoading"
+                                round
+                                type="primary"
+                                size="large"
+                            >
                                 {{ t('layouts.Login') }}
                             </el-button>
                             <a
@@ -66,7 +65,9 @@
                                 href="https://uni.buildadmin.com/user/login?type=register"
                                 rel="noopener noreferrer"
                             >
-                                <el-button round plain type="info" size="large"> {{ t('layouts.Register') }} </el-button>
+                                <el-button round plain type="info" size="large">
+                                    {{ t('layouts.Register') }}
+                                </el-button>
                             </a>
                         </el-form-item>
                     </el-form>
@@ -80,17 +81,17 @@
 import type { FormItemRule } from 'element-plus'
 import { reactive, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { baAccountCheckIn, baAccountGetUserInfo } from '/@/api/backend/index'
+import { baAccountCheckIn } from '/@/api/backend/index'
 import clickCaptcha from '/@/components/clickCaptcha'
 import FormItem from '/@/components/formItem/index.vue'
-import { useBaAccount } from '/@/stores/baAccount'
 import { useSiteConfig } from '/@/stores/siteConfig'
+import { useAdminInfo } from '/@/stores/adminInfo'
 import { uuid } from '/@/utils/random'
 import { buildValidatorData } from '/@/utils/validate'
 
 const { t } = useI18n()
-const baAccount = useBaAccount()
 const siteConfig = useSiteConfig()
+const adminInfo = useAdminInfo()
 const model = defineModel<boolean>()
 const baAccountFormRef = useTemplateRef('baAccountFormRef')
 
@@ -99,7 +100,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    loginCallback: () => {},
+    loginCallback: () => {}
 })
 
 const state = reactive({
@@ -111,14 +112,16 @@ const state = reactive({
         password: '',
         captchaId: uuid(),
         captchaInfo: '',
-        keep: false,
-    },
+        keep: false
+    }
 })
 
 const onBaAccountSubmitPre = () => {
     baAccountFormRef.value?.validate((valid) => {
         if (valid) {
-            clickCaptcha(state.user.captchaId, (captchaInfo: string) => onBaAccountSubmit(captchaInfo), { apiBaseURL: siteConfig.apiUrl })
+            clickCaptcha(state.user.captchaId, (captchaInfo: string) => onBaAccountSubmit(captchaInfo), {
+                apiBaseURL: siteConfig.apiUrl
+            })
         }
     })
 }
@@ -128,7 +131,7 @@ const onBaAccountSubmit = (captchaInfo = '') => {
     state.user.captchaInfo = captchaInfo
     baAccountCheckIn(state.user)
         .then((res) => {
-            baAccount.dataFill(res.data.userInfo, false)
+            adminInfo.dataFill(res.data.userInfo, false)
             props.loginCallback(res)
         })
         .finally(() => {
@@ -138,26 +141,11 @@ const onBaAccountSubmit = (captchaInfo = '') => {
 
 const baAccountFormRules: Partial<Record<string, FormItemRule[]>> = reactive({
     username: [buildValidatorData({ name: 'required', title: t('layouts.Username') })],
-    password: [buildValidatorData({ name: 'required', title: t('layouts.Password') }), buildValidatorData({ name: 'password' })],
+    password: [
+        buildValidatorData({ name: 'required', title: t('layouts.Password') }),
+        buildValidatorData({ name: 'password' })
+    ]
 })
-
-watch(
-    () => model.value,
-    (newVal) => {
-        if (newVal && baAccount.token) {
-            baAccountGetUserInfo()
-                .then((res) => {
-                    baAccount.dataFill(res.data.userInfo)
-                })
-                .catch(() => {
-                    baAccount.removeToken()
-                })
-                .finally(() => {
-                    state.loading = false
-                })
-        }
-    }
-)
 </script>
 
 <style scoped lang="scss">
@@ -174,16 +162,6 @@ watch(
         padding-top: 10px;
         font-size: var(--el-font-size-large);
         font-weight: bold;
-    }
-    .user-info {
-        display: block;
-        text-align: center;
-        width: 100%;
-        padding: 10px 0;
-        font-size: var(--el-font-size-base);
-        span {
-            padding: 0 4px;
-        }
     }
     .user-avatar-box {
         position: relative;

@@ -7,7 +7,7 @@ import { reactive } from 'vue'
 import { useConfig } from '/@/stores/config'
 import { useNavTabs } from '/@/stores/navTabs'
 import { useTerminal } from '/@/stores/terminal'
-import { useSiteConfig } from '/@/stores/siteConfig'
+import { useSiteConfig } from '@/stores/siteConfig'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { useRoute } from 'vue-router'
 import Default from '/@/layouts/backend/container/default.vue'
@@ -19,11 +19,13 @@ import { Session } from '/@/utils/storage'
 import { getMyPermissions } from '@/api/auth'
 import { handleAdminRoute, getFirstRoute, routePush } from '/@/utils/router'
 import router from '/@/router/index'
-import { adminBaseRoutePath } from '/@/router/static/adminBase'
+import { appRoutes } from '@/router/routes'
 import { useEventListener } from '@vueuse/core'
 import { BEFORE_RESIZE_LAYOUT } from '/@/stores/constant/cacheKey'
-import { isEmpty } from 'lodash-es'
 import { setNavTabsWidth } from '/@/utils/layout'
+import { index } from '@/api/backend/index'
+import { isEmpty } from 'lodash-es'
+import { adminBaseRoutePath } from '@/router/static/adminBase'
 
 defineOptions({
     components: { Default, Classic, Streamline, Double }
@@ -57,7 +59,10 @@ const init = async () => {
      * 后台初始化请求，获取站点配置，动态路由等信息
      */
     const res = await getMyPermissions()
-    console.log(res.data, 'res.data')
+    // console.log(res.data, 'res.data')
+    // console.log(appRoutes, 'adminBaseRoutePath')
+    handleAdminRoute(appRoutes)
+    // const res = await index()
     // siteConfig.dataFill(res.data.siteConfig)
     // terminal.changePackageManager(res.data.terminal.npmPackageManager)
     // terminal.changePHPDevelopmentServer(res.data.terminal.phpDevelopmentServer)

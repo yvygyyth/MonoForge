@@ -19,7 +19,7 @@ import { onBeforeRouteUpdate, useRoute, type RouteLocationNormalizedLoaded } fro
 import MenuTree from '/@/layouts/backend/components/menus/menuTree.vue'
 import { useConfig } from '/@/stores/config'
 import { useNavTabs } from '/@/stores/navTabs'
-import { layoutMenuRef, layoutMenuScrollbarRef } from '/@/stores/refs'
+import { layoutMenuScrollbarRef } from '/@/stores/refs'
 import { getMenuKey } from '/@/utils/router'
 
 const config = useConfig()
@@ -27,7 +27,7 @@ const navTabs = useNavTabs()
 const route = useRoute()
 
 const state = reactive({
-    defaultActive: '',
+    defaultActive: ''
 })
 
 const verticalMenusScrollbarHeight = computed(() => {

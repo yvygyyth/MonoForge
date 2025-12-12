@@ -1,7 +1,7 @@
 <template>
     <!-- 公共搜索 -->
     <transition name="el-zoom-in-bottom" mode="out-in">
-        <ComSearch v-if="props.buttons.includes('comSearch') && baTable.table.showComSearch">
+        <ComSearch>
             <template v-for="(slot, idx) in $slots" :key="idx" #[idx]>
                 <slot :name="idx"></slot>
             </template>
@@ -11,26 +11,37 @@
     <!-- 操作按钮组 -->
     <div v-bind="$attrs" class="table-header ba-scroll-style">
         <slot name="refreshPrepend"></slot>
-        <el-tooltip v-if="props.buttons.includes('refresh')" :content="t('Refresh')" placement="top">
-            <el-button v-blur @click="onAction('refresh', { loading: true })" color="#40485b" class="table-header-operate btns-ml-12" type="info">
+        <el-tooltip :content="t('Refresh')" placement="top">
+            <el-button
+                v-blur
+                @click="onAction('refresh', { loading: true })"
+                color="#40485b"
+                class="table-header-operate btns-ml-12"
+                type="info"
+            >
                 <Icon name="fa fa-refresh" />
             </el-button>
         </el-tooltip>
         <slot name="refreshAppend"></slot>
-        <el-tooltip v-if="props.buttons.includes('add') && baTable.auth('add')" :content="t('Add')" placement="top">
+        <el-tooltip :content="t('Add')" placement="top">
             <el-button v-blur @click="onAction('add')" class="table-header-operate btns-ml-12" type="primary">
                 <Icon name="fa fa-plus" />
                 <span class="table-header-operate-text">{{ t('Add') }}</span>
             </el-button>
         </el-tooltip>
-        <el-tooltip v-if="props.buttons.includes('edit') && baTable.auth('edit')" :content="t('Edit selected row')" placement="top">
-            <el-button v-blur @click="onAction('edit')" :disabled="!enableBatchOpt" class="table-header-operate btns-ml-12" type="primary">
+        <el-tooltip :content="t('Edit selected row')" placement="top">
+            <el-button
+                v-blur
+                @click="onAction('edit')"
+                :disabled="!enableBatchOpt"
+                class="table-header-operate btns-ml-12"
+                type="primary"
+            >
                 <Icon name="fa fa-pencil" />
                 <span class="table-header-operate-text">{{ t('Edit') }}</span>
             </el-button>
         </el-tooltip>
         <el-popconfirm
-            v-if="props.buttons.includes('delete') && baTable.auth('del')"
             @confirm="onAction('delete')"
             :confirm-button-text="t('Delete')"
             :cancel-button-text="t('Cancel')"
@@ -49,18 +60,16 @@
                 </div>
             </template>
         </el-popconfirm>
-        <el-tooltip
-            v-if="props.buttons.includes('unfold')"
-            :content="(baTable.table.expandAll ? t('Shrink') : t('Open')) + t('All submenus')"
-            placement="top"
-        >
+        <el-tooltip :content="(baTable.table.expandAll ? t('Shrink') : t('Open')) + t('All submenus')" placement="top">
             <el-button
                 v-blur
                 @click="baTable.onTableHeaderAction('unfold', { unfold: !baTable.table.expandAll })"
                 class="table-header-operate btns-ml-12"
                 :type="baTable.table.expandAll ? 'danger' : 'warning'"
             >
-                <span class="table-header-operate-text">{{ baTable.table.expandAll ? t('Shrink all') : t('Expand all') }}</span>
+                <span class="table-header-operate-text">{{
+                    baTable.table.expandAll ? t('Shrink all') : t('Expand all')
+                }}</span>
             </el-button>
         </el-tooltip>
 
@@ -71,15 +80,14 @@
         <div class="table-search">
             <slot name="quickSearchPrepend"></slot>
             <el-input
-                v-if="props.buttons.includes('quickSearch')"
                 v-model="baTable.table.filter!.quickSearch"
                 class="xs-hidden quick-search"
                 @input="onSearchInput"
                 :placeholder="quickSearchPlaceholder ? quickSearchPlaceholder : t('Search')"
                 clearable
             />
-            <div class="table-search-button-group" v-if="props.buttons.includes('columnDisplay') || props.buttons.includes('comSearch')">
-                <el-dropdown v-if="props.buttons.includes('columnDisplay')" :max-height="380" :hide-on-click="false">
+            <div class="table-search-button-group">
+                <el-dropdown :max-height="380" :hide-on-click="false">
                     <el-button
                         class="table-search-button-item"
                         :class="props.buttons.includes('comSearch') ? 'right-border' : ''"
@@ -105,7 +113,6 @@
                     </template>
                 </el-dropdown>
                 <el-tooltip
-                    v-if="props.buttons.includes('comSearch')"
                     :disabled="baTable.table.showComSearch"
                     :content="t('Expand generic search')"
                     placement="top"
@@ -143,13 +150,15 @@ const props = withDefaults(defineProps<Props>(), {
     buttons: () => {
         return ['refresh', 'add', 'edit', 'delete']
     },
-    quickSearchPlaceholder: '',
+    quickSearchPlaceholder: ''
 })
 
 const columnDisplay = computed(() => {
     let columnDisplayArr = []
     for (let item of baTable.table.column) {
-        item.type === 'selection' || item.render === 'buttons' || item.enableColumnDisplayControl === false ? '' : columnDisplayArr.push(item)
+        item.type === 'selection' || item.render === 'buttons' || item.enableColumnDisplayControl === false
+            ? ''
+            : columnDisplayArr.push(item)
     }
     return columnDisplayArr
 })

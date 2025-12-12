@@ -1,4 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { appRoutes } from '@/router/routes'
+
 /**
  * 后台基础路由路径
  * 您可以随时于后台->系统配置中修改此值，程序可自动完成代码修改，同时建立对应的API入口和禁止admin应用访问
@@ -15,18 +17,19 @@ const adminBaseRoute: RouteRecordRaw = {
     // 直接重定向到 loading 路由
     redirect: adminBaseRoutePath + '/loading',
     meta: {
-        title: `pagesTitle.admin`,
+        title: `pagesTitle.admin`
     },
     children: [
+        // ...appRoutes,
         {
             path: 'loading/:to?',
             name: 'adminMainLoading',
             component: () => import('/@/layouts/common/components/loading.vue'),
             meta: {
-                title: `pagesTitle.loading`,
-            },
-        },
-    ],
+                title: `pagesTitle.loading`
+            }
+        }
+    ]
 }
 
 export default adminBaseRoute

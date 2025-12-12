@@ -1,6 +1,12 @@
 <template>
     <div class="default-main ba-table-box">
-        <el-alert class="ba-table-alert" v-if="baTable.table.remark" :title="baTable.table.remark" type="info" show-icon />
+        <el-alert
+            class="ba-table-alert"
+            v-if="baTable.table.remark"
+            :title="baTable.table.remark"
+            type="info"
+            show-icon
+        />
 
         <!-- 表格顶部菜单 -->
         <TableHeader
@@ -28,7 +34,7 @@ import { baTableApi } from '/@/api/common'
 import { useI18n } from 'vue-i18n'
 
 defineOptions({
-    name: 'user/rule',
+    name: 'user/rule'
 })
 
 const { t } = useI18n()
@@ -41,7 +47,14 @@ const baTable = new baTableClass(
         column: [
             { type: 'selection', align: 'center', operator: false },
             { label: t('auth.rule.title'), prop: 'title', align: 'left', width: '200' },
-            { label: t('auth.rule.Icon'), prop: 'icon', align: 'center', width: '60', render: 'icon', default: 'fa fa-circle-o' },
+            {
+                label: t('auth.rule.Icon'),
+                prop: 'icon',
+                align: 'center',
+                width: '60',
+                render: 'icon',
+                default: 'fa fa-circle-o'
+            },
             { label: t('auth.rule.name'), prop: 'name', align: 'center', showOverflowTooltip: true },
             {
                 label: t('auth.rule.type'),
@@ -55,15 +68,15 @@ const baTable = new baTableClass(
                     route: t('user.rule.Normal routing'),
                     nav: t('user.rule.Top bar menu items'),
                     button: t('user.rule.Page button'),
-                    nav_user_menu: t('user.rule.Top bar user dropdown'),
-                },
+                    nav_user_menu: t('user.rule.Top bar user dropdown')
+                }
             },
             { label: t('State'), prop: 'status', align: 'center', width: '80', render: 'switch' },
             { label: t('Update time'), prop: 'update_time', align: 'center', width: '160', render: 'datetime' },
             { label: t('Create time'), prop: 'create_time', align: 'center', width: '160', render: 'datetime' },
-            { label: t('Operate'), align: 'center', width: '130', render: 'buttons', buttons: defaultOptButtons() },
+            { label: t('Operate'), align: 'center', width: '130', render: 'buttons', buttons: defaultOptButtons() }
         ],
-        dblClickNotEditColumn: [undefined, 'status'],
+        dblClickNotEditColumn: [undefined, 'status']
     },
     {
         defaultItems: {
@@ -73,8 +86,8 @@ const baTable = new baTableClass(
             no_login_valid: '0',
             keepalive: 0,
             status: 1,
-            icon: 'fa fa-circle-o',
-        },
+            icon: 'fa fa-circle-o'
+        }
     }
 )
 

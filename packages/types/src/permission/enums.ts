@@ -24,3 +24,10 @@ export enum Method {
     PUT = 'PUT',
     DELETE = 'DELETE'
 }
+
+// 菜单类型
+export enum MenuType {
+    TAB = 'tab',
+    LINK = 'link',
+    IFRAME = 'iframe'
+}

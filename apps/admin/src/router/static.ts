@@ -1,6 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
-import { adminBaseRoutePath } from '/@/router/static/adminBase'
-import { memberCenterBaseRoutePath } from '/@/router/static/memberCenterBase'
+import { adminBaseRoutePath } from '@/router/static/adminBase'
 
 const pageTitle = (name: string): string => {
     return `pagesTitle.${name}`

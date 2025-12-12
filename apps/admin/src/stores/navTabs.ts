@@ -17,7 +17,7 @@ export const useNavTabs = defineStore(
             tabsView: [],
             tabFullScreen: false,
             tabsViewRoutes: [],
-            authNode: new Map(),
+            authNode: new Map()
         })
 
         /**
@@ -51,7 +51,7 @@ export const useNavTabs = defineStore(
          */
         function _addTab(route: RouteLocationNormalized) {
             const tabView = { ...route, matched: [], meta: { ...route.meta } }
-            if (!tabView.meta.addtab) return
+            console.log('tabView', tabView, route)
 
             // 通过路由寻找菜单的原始数据
             const tabViewRoute = getTabsViewDataByRoute(tabView)
@@ -63,7 +63,10 @@ export const useNavTabs = defineStore(
 
             for (const key in state.tabsView) {
                 // 菜单已在 tabs 存在，更新 params 和 query
-                if (state.tabsView[key].meta.id === tabView.meta.id || state.tabsView[key].fullPath == tabView.fullPath) {
+                if (
+                    state.tabsView[key].meta.id === tabView.meta.id ||
+                    state.tabsView[key].fullPath == tabView.fullPath
+                ) {
                     state.tabsView[key].fullPath = tabView.fullPath
                     state.tabsView[key].params = !isEmpty(tabView.params) ? tabView.params : state.tabsView[key].params
                     state.tabsView[key].query = !isEmpty(tabView.query) ? tabView.query : state.tabsView[key].query
@@ -71,7 +74,9 @@ export const useNavTabs = defineStore(
                 }
             }
             if (typeof tabView.meta.title == 'string') {
-                tabView.meta.title = i18n.global.te(tabView.meta.title) ? i18n.global.t(tabView.meta.title) : tabView.meta.title
+                tabView.meta.title = i18n.global.te(tabView.meta.title)
+                    ? i18n.global.t(tabView.meta.title)
+                    : tabView.meta.title
             }
             state.tabsView.push(tabView)
         }
@@ -131,6 +136,7 @@ export const useNavTabs = defineStore(
          * 设置从后台加载到的菜单路由列表
          */
         const setTabsViewRoutes = (data: RouteRecordRaw[]): void => {
+            console.log(data, 'data')
             state.tabsViewRoutes = encodeRoutesURI(data)
         }
 
@@ -161,7 +167,10 @@ export const useNavTabs = defineStore(
          * @param route 路由
          * @param returnType 返回值要求:normal=返回被搜索的路径对应的菜单数据,above=返回被搜索的路径对应的上一级菜单数组
          */
-        const getTabsViewDataByRoute = (route: RouteLocationNormalized, returnType: 'normal' | 'above' = 'normal'): RouteRecordRaw | false => {
+        const getTabsViewDataByRoute = (
+            route: RouteLocationNormalized,
+            returnType: 'normal' | 'above' = 'normal'
+        ): RouteRecordRaw | false => {
             // 以完整路径寻找
             let found = getTabsViewDataByPath(route.fullPath, state.tabsViewRoutes, returnType)
             if (found) {
@@ -185,7 +194,11 @@ export const useNavTabs = defineStore(
          * @param menus 菜单数据（只有 path 代表完整 url，没有 fullPath）
          * @param returnType 返回值要求:normal=返回被搜索的路径对应的菜单数据,above=返回被搜索的路径对应的上一级菜单数组
          */
-        const getTabsViewDataByPath = (path: string, menus: RouteRecordRaw[], returnType: 'normal' | 'above'): RouteRecordRaw | false => {
+        const getTabsViewDataByPath = (
+            path: string,
+            menus: RouteRecordRaw[],
+            returnType: 'normal' | 'above'
+        ): RouteRecordRaw | false => {
             for (const key in menus) {
                 // 找到目标
                 if (menus[key].path === path) {
@@ -217,14 +230,14 @@ export const useNavTabs = defineStore(
             _closeTab,
             _closeTabs,
             _setActiveRoute,
-            _updateTabTitle,
+            _updateTabTitle
         }
     },
     {
         persist: {
             key: STORE_TAB_VIEW_CONFIG,
-            pick: ['state.tabFullScreen'],
-        },
+            pick: ['state.tabFullScreen']
+        }
     }
 )
 

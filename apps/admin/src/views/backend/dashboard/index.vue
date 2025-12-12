@@ -15,7 +15,8 @@
                     <div class="working">
                         <img class="working-coffee" :src="coffeeSvg" alt="" />
                         <div class="working-text">
-                            {{ t('dashboard.You have worked today') }}<span class="time">{{ state.workingTimeFormat }}</span>
+                            {{ t('dashboard.You have worked today')
+                            }}<span class="time">{{ state.workingTimeFormat }}</span>
                         </div>
                         <div @click="onChangeWorkState()" class="working-opt working-rest">
                             {{ state.pauseWork ? t('dashboard.Continue to work') : t('dashboard.have a bit of rest') }}
@@ -30,7 +31,6 @@
 <script setup lang="ts">
 import { onBeforeMount, onMounted, onUnmounted, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { index } from '/@/api/backend/dashboard'
 import coffeeSvg from '/@/assets/dashboard/coffee.svg'
 import headerSvg from '/@/assets/dashboard/header-1.svg'
 import { useAdminInfo } from '/@/stores/adminInfo'
@@ -40,7 +40,7 @@ import { Local } from '/@/utils/storage'
 let workTimer: number
 
 defineOptions({
-    name: 'dashboard',
+    name: 'dashboard'
 })
 
 const d = new Date()
@@ -56,13 +56,8 @@ const state: {
     charts: [],
     remark: 'dashboard.Loading',
     workingTimeFormat: '',
-    pauseWork: false,
+    pauseWork: false
 })
-
-index().then((res) => {
-    state.remark = res.data.remark
-})
-
 
 const onChangeWorkState = () => {
     const time = parseInt((new Date().getTime() / 1000).toString())
@@ -154,7 +149,6 @@ const formatSeconds = (seconds: number) => {
     }
     return result
 }
-
 
 onMounted(() => {
     startWork()

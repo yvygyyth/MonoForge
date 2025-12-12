@@ -123,6 +123,9 @@ importers:
       async-validator:
         specifier: 4.2.5
         version: 4.2.5
+      code-inspector-plugin:
+        specifier: 1.3.1
+        version: 1.3.1
       eslint:
         specifier: 9.17.0
         version: 9.17.0(jiti@2.6.1)
@@ -439,6 +442,24 @@ packages:
     engines: {node: '>=14.21.3'}
     cpu: [x64]
     os: [win32]
+
+  '@code-inspector/core@1.3.1':
+    resolution: {integrity: sha512-gXTRG1v68wsA57mLg4zSeuWUAMjFFLLlidbIB3+wATvoKSzd+E/iV3aH+9uxT6+Oe782Bjy6qD12pDYlOJxuRQ==}
+
+  '@code-inspector/esbuild@1.3.1':
+    resolution: {integrity: sha512-JsGYqds0V024OAsvCiiNFMCIad7fX7QHMWIVmmeC3an1OwzA9yiCqEOgo7V1MpkGBjWVZ+0rCKoAxRvPoH4yQA==}
+
+  '@code-inspector/mako@1.3.1':
+    resolution: {integrity: sha512-BnXmn9ean3ggDHHkboxzuZRGFYBRMt9SlP9vB6PuHqFL0JNdlJgXZk5twEG9dQ6AB2/+2mD418rMHMhbI8FTBA==}
+
+  '@code-inspector/turbopack@1.3.1':
+    resolution: {integrity: sha512-rde5VC+TBXLph2w6cEeZBGNsj343GYghZr2O71w5MDVvooDeSS6ld/Hdt7nNFQbrEmLu9VyKo70CeXrvvimgOQ==}
+
+  '@code-inspector/vite@1.3.1':
+    resolution: {integrity: sha512-7C3FOajEmPpfqw+c7727qV4fYtG0Qvirr9FvvkxTzF0x50VFe5URl+rBMkiPq1UDHJvjrbiRRzjP2k76DFj5nw==}
+
+  '@code-inspector/webpack@1.3.1':
+    resolution: {integrity: sha512-eWBmyiFCweuUZcHe9jc+Ms1K8y5aC2o5vOhCy000V4ZW9FStCGH3XGMuWuArMN/6R3agJb+jwvhcP2xmUdC8kg==}
 
   '@ctrl/tinycolor@3.6.1':
     resolution: {integrity: sha512-SITSV6aIXsuVNV3f3O0f2n/cgyEDWoSqtZMYiAmcsYHydcKrOz3gUxB/iXd/Qf08+IZX4KpgNbvUdMBmWz+kcA==}
@@ -1468,6 +1489,10 @@ packages:
     resolution: {integrity: sha512-Mti+f9lpJNcwF4tWV8/OrTTtF1gZi+f8FqlyAdouralcFWFQWF2+NgCHShjkCb+IFBLq9buZwE1xckQU4peSuQ==}
     engines: {node: '>=4'}
 
+  chalk@4.1.1:
+    resolution: {integrity: sha512-diHzdDKxcU+bAsUboHLPEDQiw0qEe0qd7SYUn3HgcFlWgbDcfLGswOHYeGrHKzG9z6UYf01d9VFMfZxPM1xZSg==}
+    engines: {node: '>=10'}
+
   chalk@4.1.2:
     resolution: {integrity: sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA==}
     engines: {node: '>=10'}
@@ -1489,6 +1514,9 @@ packages:
   clean-css@5.3.3:
     resolution: {integrity: sha512-D5J+kHaVb/wKSFcyyV75uCn8fiY4sV38XJoe4CUyGQ+mOU/fMVYUdH1hJC+CJQ5uY3EnW27SbJYS4X8BiLrAFg==}
     engines: {node: '>= 10.0'}
+
+  code-inspector-plugin@1.3.1:
+    resolution: {integrity: sha512-/C9Wnk0lPbaHvzCtY3zsuntR5ghpxI+cxpwYs21Vh1948LaQUnjgbS+0QGjH0C23x94Q4OOwxt3zJIAGz79fyQ==}
 
   color-convert@1.9.3:
     resolution: {integrity: sha512-QfAUtd+vFdAtFQcC8CCyYt1fYWxSqAiK2cSD6zDB8N3cpsEBAvRxp9zOGg6G/SHHJYAT88/az/IuDGALsNVbGg==}
@@ -2490,6 +2518,9 @@ packages:
     resolution: {integrity: sha512-QUOgl5ZrS9IRuhq5FvOKFSsD/3+IA6MLE81/bOOTRA/YQpKDza2sFdN5g6JCB9BOpqMJDGefLCQ9F12hRS13TA==}
     engines: {node: '>=20.0.0'}
 
+  launch-ide@1.2.1:
+    resolution: {integrity: sha512-L2NK8PXqNb6xikVWVwsA/qvTKCWBdQc6LU2woP7h1pZxvJU0QonRu2scL3NiB+3ZkkeoHD8Zl0rd8eFqRPXnLA==}
+
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
     engines: {node: '>= 0.8.0'}
@@ -2994,6 +3025,10 @@ packages:
 
   pkg-types@2.3.0:
     resolution: {integrity: sha512-SIqCzDRg0s9npO5XQ3tNZioRY1uK06lA41ynBC1YmFTmnY6FjUjVt6s4LoADmwoig1qqD0oK8h1p/8mlMx8Oig==}
+
+  portfinder@1.0.38:
+    resolution: {integrity: sha512-rEwq/ZHlJIKw++XtLAO8PPuOQA/zaPJOZJ37BVuN97nLpMJeuDVLVGRwbFoBgLudgdTMP2hdRJP++H+8QOA3vg==}
+    engines: {node: '>= 10.12'}
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -4028,6 +4063,48 @@ snapshots:
 
   '@biomejs/cli-win32-x64@2.1.4':
     optional: true
+
+  '@code-inspector/core@1.3.1':
+    dependencies:
+      '@vue/compiler-dom': 3.5.25
+      chalk: 4.1.2
+      dotenv: 16.6.1
+      launch-ide: 1.2.1
+      portfinder: 1.0.38
+    transitivePeerDependencies:
+      - supports-color
+
+  '@code-inspector/esbuild@1.3.1':
+    dependencies:
+      '@code-inspector/core': 1.3.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@code-inspector/mako@1.3.1':
+    dependencies:
+      '@code-inspector/core': 1.3.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@code-inspector/turbopack@1.3.1':
+    dependencies:
+      '@code-inspector/core': 1.3.1
+      '@code-inspector/webpack': 1.3.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@code-inspector/vite@1.3.1':
+    dependencies:
+      '@code-inspector/core': 1.3.1
+      chalk: 4.1.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@code-inspector/webpack@1.3.1':
+    dependencies:
+      '@code-inspector/core': 1.3.1
+    transitivePeerDependencies:
+      - supports-color
 
   '@ctrl/tinycolor@3.6.1': {}
 
@@ -5114,6 +5191,11 @@ snapshots:
       escape-string-regexp: 1.0.5
       supports-color: 5.5.0
 
+  chalk@4.1.1:
+    dependencies:
+      ansi-styles: 4.3.0
+      supports-color: 7.2.0
+
   chalk@4.1.2:
     dependencies:
       ansi-styles: 4.3.0
@@ -5134,6 +5216,18 @@ snapshots:
   clean-css@5.3.3:
     dependencies:
       source-map: 0.6.1
+
+  code-inspector-plugin@1.3.1:
+    dependencies:
+      '@code-inspector/core': 1.3.1
+      '@code-inspector/esbuild': 1.3.1
+      '@code-inspector/mako': 1.3.1
+      '@code-inspector/turbopack': 1.3.1
+      '@code-inspector/vite': 1.3.1
+      '@code-inspector/webpack': 1.3.1
+      chalk: 4.1.1
+    transitivePeerDependencies:
+      - supports-color
 
   color-convert@1.9.3:
     dependencies:
@@ -6221,6 +6315,11 @@ snapshots:
 
   kysely@0.28.8: {}
 
+  launch-ide@1.2.1:
+    dependencies:
+      chalk: 4.1.2
+      dotenv: 16.6.1
+
   levn@0.4.1:
     dependencies:
       prelude-ls: 1.2.1
@@ -6650,6 +6749,13 @@ snapshots:
       confbox: 0.2.2
       exsolve: 1.0.8
       pathe: 2.0.3
+
+  portfinder@1.0.38:
+    dependencies:
+      async: 3.2.6
+      debug: 4.4.3
+    transitivePeerDependencies:
+      - supports-color
 
   possible-typed-array-names@1.1.0: {}
 

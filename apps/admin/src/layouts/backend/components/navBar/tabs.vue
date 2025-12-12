@@ -11,7 +11,13 @@
         >
             {{ item.meta.title }}
             <transition @after-leave="selectNavTab(tabsRefs[navTabs.state.activeIndex])" name="el-fade-in">
-                <Icon v-show="navTabs.state.tabsView.length > 1" class="close-icon" @click.stop="closeTab(item)" size="15" name="el-icon-Close" />
+                <Icon
+                    v-show="navTabs.state.tabsView.length > 1"
+                    class="close-icon"
+                    @click.stop="closeTab(item)"
+                    size="15"
+                    name="el-icon-Close"
+                />
             </transition>
         </div>
         <div :style="activeBoxStyle" class="nav-tabs-active-box"></div>
@@ -50,13 +56,13 @@ const state: {
         { name: 'close', label: '关闭标签', icon: 'fa fa-times' },
         { name: 'fullScreen', label: '当前标签全屏', icon: 'el-icon-FullScreen' },
         { name: 'closeOther', label: '关闭其他标签', icon: 'fa fa-minus' },
-        { name: 'closeAll', label: '关闭全部标签', icon: 'fa fa-stop' },
-    ],
+        { name: 'closeAll', label: '关闭全部标签', icon: 'fa fa-stop' }
+    ]
 })
 
 const activeBoxStyle = reactive({
     width: '0',
-    transform: 'translateX(0px)',
+    transform: 'translateX(0px)'
 })
 
 const onTab = (menu: RouteLocationNormalized) => {
@@ -133,12 +139,13 @@ const onContextmenu = (menu: RouteLocationNormalized, el: MouseEvent) => {
     // 禁用刷新
     state.contextmenuItems[0].disabled = route.fullPath !== menu.fullPath
     // 禁用关闭其他和关闭全部
-    state.contextmenuItems[4].disabled = state.contextmenuItems[3].disabled = navTabs.state.tabsView.length == 1 ? true : false
+    state.contextmenuItems[4].disabled = state.contextmenuItems[3].disabled =
+        navTabs.state.tabsView.length == 1 ? true : false
 
     const { clientX, clientY } = el
     contextmenuRef.value?.onShowContextmenu(menu, {
         x: clientX,
-        y: clientY,
+        y: clientY
     })
 }
 
@@ -217,7 +224,7 @@ const updateTabTitle = (fullPath: string, title: string) => {
 defineExpose({
     closeAllTab,
     closeTabByPath,
-    updateTabTitle,
+    updateTabTitle
 })
 </script>
 

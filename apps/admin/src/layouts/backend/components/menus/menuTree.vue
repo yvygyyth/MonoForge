@@ -3,7 +3,10 @@
         <template v-if="menu.children && menu.children.length > 0">
             <el-sub-menu @click="onClickSubMenu(menu)" :index="getMenuKey(menu)" :key="getMenuKey(menu)">
                 <template #title>
-                    <Icon :color="config.getColorVal('menuColor')" :name="menu.meta?.icon ? menu.meta?.icon : config.layout.menuDefaultIcon" />
+                    <Icon
+                        :color="config.getColorVal('menuColor')"
+                        :name="menu.meta?.icon ? menu.meta?.icon : config.layout.menuDefaultIcon"
+                    />
                     <span>{{ menu.meta?.title ? menu.meta?.title : $t('noTitle') }}</span>
                 </template>
                 <MenuTree :extends="{ ...props.extends, level: props.extends.level + 1 }" :menus="menu.children" />
@@ -11,7 +14,10 @@
         </template>
         <template v-else>
             <el-menu-item @click="onClickMenu(menu)" :index="getMenuKey(menu)" :key="getMenuKey(menu)">
-                <Icon :color="config.getColorVal('menuColor')" :name="menu.meta?.icon ? menu.meta?.icon : config.layout.menuDefaultIcon" />
+                <Icon
+                    :color="config.getColorVal('menuColor')"
+                    :name="menu.meta?.icon ? menu.meta?.icon : config.layout.menuDefaultIcon"
+                />
                 <span>{{ menu.meta?.title ? menu.meta?.title : $t('noTitle') }}</span>
             </el-menu-item>
         </template>
@@ -39,9 +45,9 @@ const props = withDefaults(defineProps<Props>(), {
     menus: () => [],
     extends: () => {
         return {
-            level: 1,
+            level: 1
         }
-    },
+    }
 })
 
 /**
@@ -59,7 +65,7 @@ const onClickSubMenu = (menu: RouteRecordRaw) => {
         } else {
             ElNotification({
                 type: 'error',
-                message: t('utils.No child menu to jump to!'),
+                message: t('utils.No child menu to jump to!')
             })
         }
     }

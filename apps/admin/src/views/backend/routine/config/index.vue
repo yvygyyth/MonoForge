@@ -13,7 +13,13 @@
                     :key="state.formKey"
                 >
                     <el-tabs v-model="state.activeTab" type="border-card" :before-leave="onBeforeLeave">
-                        <el-tab-pane class="config-tab-pane" v-for="(group, key) in state.config" :key="key" :name="key" :label="group.title">
+                        <el-tab-pane
+                            class="config-tab-pane"
+                            v-for="(group, key) in state.config"
+                            :key="key"
+                            :name="key"
+                            :label="group.title"
+                        >
                             <div class="config-form-item" v-for="(item, idx) in group.list" :key="idx">
                                 <template v-if="item.group == state.activeTab">
                                     <FormItem
@@ -37,9 +43,9 @@
                                         :attr="{ prop: item.name, ...item.extend }"
                                         :input-attr="{
                                             style: {
-                                                zIndex: 99,
+                                                zIndex: 99
                                             },
-                                            ...item.input_extend,
+                                            ...item.input_extend
                                         }"
                                         :tip="item.tip"
                                         :key="'editor-' + item.id"
@@ -62,7 +68,11 @@
                                         :type="item.type"
                                         v-model="state.form[item.name]"
                                         :attr="{ prop: item.name, ...item.extend }"
-                                        :input-attr="!isEmpty(item.content) ? { content: item.content, ...item.input_extend } : item.input_extend"
+                                        :input-attr="
+                                            !isEmpty(item.content)
+                                                ? { content: item.content, ...item.input_extend }
+                                                : item.input_extend
+                                        "
                                         :tip="item.tip"
                                         :key="'other-' + item.id"
                                     />
@@ -82,7 +92,9 @@
                                 </template>
                             </div>
                             <div v-if="group.name == 'mail'" class="send-test-mail">
-                                <el-button @click="onTestSendMail()">{{ t('routine.config.Test mail sending') }}</el-button>
+                                <el-button @click="onTestSendMail()">{{
+                                    t('routine.config.Test mail sending')
+                                }}</el-button>
                             </div>
                             <el-button type="primary" @click="onSubmit()">{{ t('Save') }}</el-button>
                         </el-tab-pane>
@@ -114,7 +126,7 @@ import { isEmpty } from 'lodash-es'
 import { onActivated, onDeactivated, onMounted, onUnmounted, reactive, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AddFrom from './add.vue'
-import { del, index, postData, postSendTestMail } from '/@/api/backend/routine/config'
+// import { del, index, postData, postSendTestMail } from '/@/api/backend/routine/config'
 import FormItem from '/@/components/formItem/index.vue'
 import { adminBaseRoutePath } from '/@/router/static/adminBase'
 import type { SiteConfig } from '/@/stores/interface'
@@ -125,7 +137,7 @@ import { buildValidatorData, type buildValidatorParams } from '/@/utils/validate
 import { closeHotUpdate, openHotUpdate } from '/@/utils/vite'
 
 defineOptions({
-    name: 'routine/config',
+    name: 'routine/config'
 })
 
 const { t } = useI18n()
@@ -154,51 +166,50 @@ const state: {
     rules: {},
     form: {},
     quickEntrance: {},
-    formKey: uuid(),
+    formKey: uuid()
 })
 
 const getData = () => {
-    index()
-        .then((res) => {
-            state.config = res.data.list
-            state.remark = res.data.remark
-            state.configGroup = res.data.configGroup
-            state.quickEntrance = res.data.quickEntrance
-            state.loading = false
-            for (const key in state.configGroup) {
-                state.activeTab = key
-                break
-            }
-            let formNames: anyObj = {}
-            let rules: Partial<Record<string, FormItemRule[]>> = {}
-            for (const key in state.config) {
-                for (const lKey in state.config[key].list) {
-                    if (state.config[key].list[lKey].rule) {
-                        let ruleStr = state.config[key].list[lKey].rule.split(',')
-                        let ruleArr: anyObj = []
-                        ruleStr.forEach((item: string) => {
-                            ruleArr.push(
-                                buildValidatorData({ name: item as buildValidatorParams['name'], title: state.config[key].list[lKey].title })
-                            )
-                        })
-                        rules = Object.assign(rules, {
-                            [state.config[key].list[lKey].name]: ruleArr,
-                        })
-                    }
-                    formNames[state.config[key].list[lKey].name] =
-                        state.config[key].list[lKey].type == 'number'
-                            ? parseFloat(state.config[key].list[lKey].value)
-                            : state.config[key].list[lKey].value
-                }
-            }
-
-            state.form = formNames
-            state.rules = rules
-            state.formKey = uuid()
-        })
-        .catch(() => {
-            state.loading = false
-        })
+    // index()
+    //     .then((res) => {
+    //         state.config = res.data.list
+    //         state.remark = res.data.remark
+    //         state.configGroup = res.data.configGroup
+    //         state.quickEntrance = res.data.quickEntrance
+    //         state.loading = false
+    //         for (const key in state.configGroup) {
+    //             state.activeTab = key
+    //             break
+    //         }
+    //         let formNames: anyObj = {}
+    //         let rules: Partial<Record<string, FormItemRule[]>> = {}
+    //         for (const key in state.config) {
+    //             for (const lKey in state.config[key].list) {
+    //                 if (state.config[key].list[lKey].rule) {
+    //                     let ruleStr = state.config[key].list[lKey].rule.split(',')
+    //                     let ruleArr: anyObj = []
+    //                     ruleStr.forEach((item: string) => {
+    //                         ruleArr.push(
+    //                             buildValidatorData({ name: item as buildValidatorParams['name'], title: state.config[key].list[lKey].title })
+    //                         )
+    //                     })
+    //                     rules = Object.assign(rules, {
+    //                         [state.config[key].list[lKey].name]: ruleArr,
+    //                     })
+    //                 }
+    //                 formNames[state.config[key].list[lKey].name] =
+    //                     state.config[key].list[lKey].type == 'number'
+    //                         ? parseFloat(state.config[key].list[lKey].value)
+    //                         : state.config[key].list[lKey].value
+    //             }
+    //         }
+    //         state.form = formNames
+    //         state.rules = rules
+    //         state.formKey = uuid()
+    //     })
+    //     .catch(() => {
+    //         state.loading = false
+    //     })
 }
 
 const onBeforeLeave = (newTabName: string | number) => {
@@ -244,35 +255,46 @@ const onDelConfig = (config: anyObj) => {
 }
 
 const onTestSendMail = () => {
-    if (!state.form.smtp_server || !state.form.smtp_port || !state.form.smtp_user || !state.form.smtp_pass || !state.form.smtp_sender_mail) {
+    if (
+        !state.form.smtp_server ||
+        !state.form.smtp_port ||
+        !state.form.smtp_user ||
+        !state.form.smtp_pass ||
+        !state.form.smtp_sender_mail
+    ) {
         ElNotification({
             type: 'error',
-            message: t('routine.config.Please enter the correct mail configuration'),
+            message: t('routine.config.Please enter the correct mail configuration')
         })
         return false
     }
 
-    ElMessageBox.prompt(t('routine.config.Please enter the recipient email address'), t('routine.config.Test mail sending'), {
-        confirmButtonText: t('routine.config.send out'),
-        cancelButtonText: t('Cancel'),
-        inputPattern: /[\w!#$%&'*+/=?^_`{|}~-]+(?:\.[\w!#$%&'*+/=?^_`{|}~-]+)*@(?:[\w](?:[\w-]*[\w])?\.)+[\w](?:[\w-]*[\w])?/,
-        inputErrorMessage: t('routine.config.Please enter the correct email address'),
-        beforeClose: (action, instance, done) => {
-            if (action === 'confirm') {
-                instance.confirmButtonLoading = true
-                instance.confirmButtonText = t('routine.config.Sending')
-                postSendTestMail(state.form, instance.inputValue)
-                    .then(() => {
-                        done()
-                    })
-                    .catch(() => {
-                        done()
-                    })
-            } else {
-                done()
+    ElMessageBox.prompt(
+        t('routine.config.Please enter the recipient email address'),
+        t('routine.config.Test mail sending'),
+        {
+            confirmButtonText: t('routine.config.send out'),
+            cancelButtonText: t('Cancel'),
+            inputPattern:
+                /[\w!#$%&'*+/=?^_`{|}~-]+(?:\.[\w!#$%&'*+/=?^_`{|}~-]+)*@(?:[\w](?:[\w-]*[\w])?\.)+[\w](?:[\w-]*[\w])?/,
+            inputErrorMessage: t('routine.config.Please enter the correct email address'),
+            beforeClose: (action, instance, done) => {
+                if (action === 'confirm') {
+                    instance.confirmButtonLoading = true
+                    instance.confirmButtonText = t('routine.config.Sending')
+                    postSendTestMail(state.form, instance.inputValue)
+                        .then(() => {
+                            done()
+                        })
+                        .catch(() => {
+                            done()
+                        })
+                } else {
+                    done()
+                }
             }
-        },
-    })
+        }
+    )
 }
 
 onMounted(() => {

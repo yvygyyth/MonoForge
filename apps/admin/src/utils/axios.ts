@@ -5,7 +5,6 @@ import { refreshToken } from '/@/api/common'
 import { i18n } from '/@/lang/index'
 import router from '/@/router/index'
 import adminBaseRoute from '/@/router/static/adminBase'
-import { memberCenterBaseRoutePath } from '/@/router/static/memberCenterBase'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { useConfig } from '/@/stores/config'
 import { SYSTEM_ZINDEX } from '/@/stores/constant/common'
@@ -164,8 +163,7 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
                         })
                     }
                     if (response.data.code == 303) {
-                        const isAdminAppFlag = isAdminApp()
-                        let routerPath = isAdminAppFlag ? adminBaseRoute.path : memberCenterBaseRoutePath
+                        let routerPath = adminBaseRoute.path
 
                         // 需要登录，清理 token，转到登录页
                         if (response.data.data.type == 'need login') {

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PermissionType, AccessLevel } from './enums'
+import { PermissionType, AccessLevel, MenuType } from './enums'
 import { idParamSchema, paginationSchema } from '../common'
 
 /**
@@ -19,7 +19,8 @@ export const PermissionMetaUiSchema = z.object({
     icon: z.string(),
     hidden: z.boolean(),
     sort: z.number(),
-    keepAlive: z.boolean()
+    keepAlive: z.boolean(),
+    menuType: z.nativeEnum(MenuType)
 })
 
 // Extra 扩展类型

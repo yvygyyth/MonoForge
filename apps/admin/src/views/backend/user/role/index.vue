@@ -27,7 +27,6 @@
 import { onMounted, provide, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PopupForm from './popupForm.vue'
-import { getUserRules } from '../../../../api/user/group'
 import { baTableApi } from '/@/api/common'
 import { defaultOptButtons } from '/@/components/table'
 import TableHeader from '/@/components/table/header/index.vue'
@@ -151,24 +150,23 @@ baTable.after.getEditData = () => {
 }
 
 const menuRuleTreeUpdate = () => {
-    getUserRules().then((res) => {
-        baTable.form.extend!.menuRules = res.data.list
-
-        if (baTable.form.items!.rules && baTable.form.items!.rules.length) {
-            if (baTable.form.items!.rules.includes('*')) {
-                let arr: number[] = []
-                for (const key in baTable.form.extend!.menuRules) {
-                    arr.push(baTable.form.extend!.menuRules[key].id)
-                }
-                baTable.form.extend!.defaultCheckedKeys = arr
-            } else {
-                baTable.form.extend!.defaultCheckedKeys = baTable.form.items!.rules
-            }
-        } else {
-            baTable.form.extend!.defaultCheckedKeys = []
-        }
-        baTable.form.extend!.treeKey = uuid()
-    })
+    // getUserRules().then((res) => {
+    //     baTable.form.extend!.menuRules = res.data.list
+    //     if (baTable.form.items!.rules && baTable.form.items!.rules.length) {
+    //         if (baTable.form.items!.rules.includes('*')) {
+    //             let arr: number[] = []
+    //             for (const key in baTable.form.extend!.menuRules) {
+    //                 arr.push(baTable.form.extend!.menuRules[key].id)
+    //             }
+    //             baTable.form.extend!.defaultCheckedKeys = arr
+    //         } else {
+    //             baTable.form.extend!.defaultCheckedKeys = baTable.form.items!.rules
+    //         }
+    //     } else {
+    //         baTable.form.extend!.defaultCheckedKeys = []
+    //     }
+    //     baTable.form.extend!.treeKey = uuid()
+    // })
 }
 
 provide('baTable', baTable)

@@ -4,6 +4,7 @@ import type { ConfigEnv, UserConfig } from 'vite'
 import { loadEnv } from 'vite'
 import { svgBuilder } from '/@/components/icon/svg/index'
 import { customHotUpdate, isProd } from '/@/utils/vite'
+import { codeInspectorPlugin } from 'code-inspector-plugin'
 
 const pathResolve = (dir: string): any => {
     return resolve(__dirname, '.', dir)
@@ -22,7 +23,14 @@ const viteConfig = ({ mode }: ConfigEnv): UserConfig => {
     }
 
     return {
-        plugins: [vue(), svgBuilder('./src/assets/icons/'), customHotUpdate()],
+        plugins: [
+            vue(),
+            svgBuilder('./src/assets/icons/'),
+            customHotUpdate(),
+            codeInspectorPlugin({
+                bundler: 'vite'
+            })
+        ],
 
         root: process.cwd(),
         resolve: { alias },

@@ -5,13 +5,14 @@ import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { i18n } from '/@/lang/index'
 import router from '/@/router/index'
 import adminBaseRoute from '/@/router/static/adminBase'
-import memberCenterBaseRoute from '/@/router/static/memberCenterBase'
 import { useConfig } from '/@/stores/config'
 import { useMemberCenter } from '/@/stores/memberCenter'
 import { useNavTabs } from '/@/stores/navTabs'
 import { useSiteConfig } from '/@/stores/siteConfig'
 import { isAdminApp } from '/@/utils/common'
 import { closeShade } from '/@/utils/pageShade'
+import { PermissionType } from '@zjasjs/types'
+import { MenuType } from '@zjasjs/types'
 
 /**
  * 导航失败有错误消息的路由push
@@ -19,22 +20,23 @@ import { closeShade } from '/@/utils/pageShade'
  */
 export const routePush = async (to: RouteLocationRaw) => {
     try {
+        console.log(to, 'to')
         const failure = await router.push(to)
         if (isNavigationFailure(failure, NavigationFailureType.aborted)) {
             ElNotification({
                 message: i18n.global.t('utils.Navigation failed, navigation guard intercepted!'),
-                type: 'error',
+                type: 'error'
             })
         } else if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
             ElNotification({
                 message: i18n.global.t('utils.Navigation failed, it is at the navigation target position!'),
-                type: 'warning',
+                type: 'warning'
             })
         }
     } catch (error) {
         ElNotification({
             message: i18n.global.t('utils.Navigation failed, invalid route!'),
-            type: 'error',
+            type: 'error'
         })
         console.error(error)
     }
@@ -67,18 +69,18 @@ export const getFirstRoute = (routes: RouteRecordRaw[]): false | RouteRecordRaw 
  */
 export const onClickMenu = (menu: RouteRecordRaw) => {
     switch (menu.meta?.menu_type) {
-        case 'iframe':
-        case 'tab':
+        case MenuType.IFRAME:
+        case MenuType.TAB:
             routePush(menu.path)
             break
-        case 'link':
+        case MenuType.LINK:
             window.open(menu.path, '_blank')
             break
 
         default:
             ElNotification({
                 message: i18n.global.t('utils.Navigation failed, the menu type is unrecognized!'),
-                type: 'error',
+                type: 'error'
             })
             break
     }
@@ -91,17 +93,17 @@ export const onClickMenu = (menu: RouteRecordRaw) => {
     }
 }
 
-
 /**
  * 处理后台的路由
  */
-export const handleAdminRoute = (routes: any) => {
-    const viewsComponent = import.meta.glob('/src/views/backend/**/*.vue')
-    addRouteAll(viewsComponent, routes, adminBaseRoute.name as string)
+export const handleAdminRoute = (routes: RouteRecordRaw[]) => {
+    // const viewsComponent = import.meta.glob('/src/views/backend/**/*.vue')
+    addRouteAll(routes, adminBaseRoute.name as string)
     const menuAdminBaseRoute = (adminBaseRoute.path as string) + '/'
 
     // 更新stores中的路由菜单数据
     const navTabs = useNavTabs()
+    console.log(routes, 'handleMenuRule')
     navTabs.setTabsViewRoutes(handleMenuRule(routes, menuAdminBaseRoute))
     navTabs.fillAuthNode(handleAuthNode(routes, menuAdminBaseRoute))
 }
@@ -135,43 +137,28 @@ export const getMenuKey = (menu: RouteRecordRaw, prefix = '') => {
 /**
  * 会员中心和后台的菜单处理
  */
-const handleMenuRule = (routes: any, pathPrefix = '/', type = ['menu', 'menu_dir']) => {
+const handleMenuRule = (
+    routes: RouteRecordRaw[],
+    pathPrefix = '/',
+    type = [PermissionType.MENU, PermissionType.MODULE]
+) => {
     const menuRule: RouteRecordRaw[] = []
-    for (const key in routes) {
-        if (routes[key].extend == 'add_rules_only') {
-            continue
+    for (const route of routes) {
+        console.log(route, 'route')
+        let children: RouteRecordRaw[] | undefined = undefined
+        if (route.children && route.children.length > 0) {
+            children = handleMenuRule(route.children, pathPrefix, type)
         }
-        if (!type.includes(routes[key].type)) {
-            continue
+        const newRoute: RouteRecordRaw = {
+            ...route,
+            path: pathPrefix + route.path
         }
-        if (routes[key].type == 'menu_dir' && routes[key].children && !routes[key].children.length) {
-            continue
+        if (children && children.length > 0) {
+            newRoute.children = children
+        } else if (route.children) {
+            newRoute.children = route.children
         }
-        if (
-            ['route', 'menu', 'nav_user_menu', 'nav'].includes(routes[key].type) &&
-            ((routes[key].menu_type == 'tab' && !routes[key].component) || (['link', 'iframe'].includes(routes[key].menu_type) && !routes[key].url))
-        ) {
-            continue
-        }
-        const currentPath = ['link', 'iframe'].includes(routes[key].menu_type) ? routes[key].url : pathPrefix + routes[key].path
-        let children: RouteRecordRaw[] = []
-        if (routes[key].children && routes[key].children.length > 0) {
-            children = handleMenuRule(routes[key].children, pathPrefix, type)
-        }
-        menuRule.push({
-            path: currentPath,
-            name: routes[key].name,
-            component: routes[key].component,
-            meta: {
-                id: routes[key].id,
-                title: routes[key].title,
-                icon: routes[key].icon,
-                keepalive: routes[key].keepalive,
-                menu_type: routes[key].menu_type,
-                type: routes[key].type,
-            },
-            children: children,
-        })
+        menuRule.push(newRoute)
     }
     return menuRule
 }
@@ -182,17 +169,25 @@ const handleMenuRule = (routes: any, pathPrefix = '/', type = ['menu', 'menu_dir
  * @param prefix 节点前缀
  * @returns 组装好的权限节点
  */
-const handleAuthNode = (routes: any, prefix = '/') => {
+const handleAuthNode = (routes: RouteRecordRaw[], prefix = '/') => {
     const authNode: Map<string, string[]> = new Map([])
     assembleAuthNode(routes, authNode, prefix, prefix)
     return authNode
 }
-const assembleAuthNode = (routes: any, authNode: Map<string, string[]>, prefix = '/', parent = '/') => {
-    const authNodeTemp = []
-    for (const key in routes) {
-        if (routes[key].type == 'button') authNodeTemp.push(prefix + routes[key].name)
-        if (routes[key].children && routes[key].children.length > 0) {
-            assembleAuthNode(routes[key].children, authNode, prefix, prefix + routes[key].name)
+const assembleAuthNode = (routes: RouteRecordRaw[], authNode: Map<string, string[]>, prefix = '/', parent = '/') => {
+    const authNodeTemp: string[] = []
+    for (const route of routes) {
+        // 如果路由有权限节点信息，添加到权限节点中
+        if (route.meta?.permissionNode) {
+            const nodes = Array.isArray(route.meta.permissionNode)
+                ? route.meta.permissionNode
+                : [route.meta.permissionNode]
+            authNodeTemp.push(...nodes.map((node) => prefix + String(node)))
+        }
+        if (route.children && route.children.length > 0) {
+            const routeName = route.name ? String(route.name) : ''
+            const childPrefix = routeName ? `${prefix}${routeName}/` : prefix
+            assembleAuthNode(route.children, authNode, childPrefix, childPrefix)
         }
     }
     if (authNodeTemp && authNodeTemp.length > 0) {
@@ -202,46 +197,51 @@ const assembleAuthNode = (routes: any, authNode: Map<string, string[]>, prefix =
 
 /**
  * 动态添加路由-带子路由
- * @param viewsComponent
- * @param routes
- * @param parentName
+ * @param routes 路由配置数组
+ * @param parentName 父路由名称
  * @param analyticRelation 根据 name 从已注册路由分析父级路由
  */
-export const addRouteAll = (viewsComponent: Record<string, any>, routes: any, parentName: string, analyticRelation = false) => {
-    for (const idx in routes) {
-        if (routes[idx].extend == 'add_menu_only') {
-            continue
-        }
-        if ((routes[idx].menu_type == 'tab' && viewsComponent[routes[idx].component]) || routes[idx].menu_type == 'iframe') {
-            addRouteItem(viewsComponent, routes[idx], parentName, analyticRelation)
+export const addRouteAll = (routes: RouteRecordRaw[], parentName: string, analyticRelation = false) => {
+    for (const route of routes) {
+        const menuType = route.meta?.menu_type
+        // 只处理 TAB 和 IFRAME 类型的路由
+        if (menuType === MenuType.TAB || menuType === MenuType.IFRAME) {
+            addRouteItem(route, parentName, analyticRelation)
         }
 
-        if (routes[idx].children && routes[idx].children.length > 0) {
-            addRouteAll(viewsComponent, routes[idx].children, parentName, analyticRelation)
+        // 递归处理子路由
+        if (route.children && route.children.length > 0) {
+            addRouteAll(route.children, parentName, analyticRelation)
         }
     }
 }
 
 /**
  * 动态添加路由
- * @param viewsComponent
- * @param route
- * @param parentName
+ * @param route 路由配置
+ * @param parentName 父路由名称
  * @param analyticRelation 根据 name 从已注册路由分析父级路由
  */
-export const addRouteItem = (viewsComponent: Record<string, any>, route: any, parentName: string, analyticRelation: boolean) => {
-    let path = '',
-        component
-    if (route.menu_type == 'iframe') {
-        path = (isAdminApp() ? adminBaseRoute.path : memberCenterBaseRoute.path) + '/iframe/' + encodeURIComponent(route.url)
-        component = () => import('/@/layouts/common/router-view/iframe.vue')
+export const addRouteItem = (route: RouteRecordRaw, parentName: string, analyticRelation: boolean) => {
+    const menuType = route.meta?.menu_type
+    let routeToAdd: RouteRecordRaw
+
+    // 处理 IFRAME 类型的路由
+    if (menuType === MenuType.IFRAME) {
+        const iframeUrl = (route.meta?.url as string) || route.path
+        routeToAdd = {
+            name: route.name,
+            path: adminBaseRoute.path + '/iframe/' + encodeURIComponent(String(iframeUrl)),
+            component: () => import('/@/layouts/common/router-view/iframe.vue'),
+            meta: route.meta
+        } as RouteRecordRaw
     } else {
-        path = parentName ? route.path : '/' + route.path
-        component = viewsComponent[route.component]
+        routeToAdd = route
     }
 
-    if (route.menu_type == 'tab' && analyticRelation) {
-        const parentNames = getParentNames(route.name)
+    // 如果启用了关系分析，尝试找到父路由
+    if (menuType === MenuType.TAB && analyticRelation && route.name) {
+        const parentNames = getParentNames(String(route.name))
         if (parentNames.length) {
             for (const key in parentNames) {
                 if (router.hasRoute(parentNames[key])) {
@@ -252,25 +252,11 @@ export const addRouteItem = (viewsComponent: Record<string, any>, route: any, pa
         }
     }
 
-    const routeBaseInfo: RouteRecordRaw = {
-        path: path,
-        name: route.name,
-        component: component,
-        meta: {
-            title: route.title,
-            extend: route.extend,
-            icon: route.icon,
-            keepalive: route.keepalive,
-            menu_type: route.menu_type,
-            type: route.type,
-            url: route.url,
-            addtab: true,
-        },
-    }
+    // 添加路由
     if (parentName) {
-        router.addRoute(parentName, routeBaseInfo)
+        router.addRoute(parentName, routeToAdd)
     } else {
-        router.addRoute(routeBaseInfo)
+        router.addRoute(routeToAdd)
     }
 }
 
