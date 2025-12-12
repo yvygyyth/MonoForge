@@ -26,14 +26,12 @@
                         <span>
                             {{ t('module.The built-in terminal of the system is automatically installing these dependencies, please wait~') }}
                         </span>
-                        <span class="span-a" @click="showTerminal">{{ t('module.View progress') }}</span>
                     </div>
                     <div v-if="state.common.dependInstallState == 'success'" class="color-green">
                         {{ t('module.Dependency installation completed~') }}
                     </div>
                     <div v-if="state.common.dependInstallState == 'fail'" class="exec-fail color-red">
                         {{ t('module.Dependency installation fail 1') }}
-                        <span class="span-a" @click="showTerminal">{{ t('module.Dependency installation fail 2') }}</span>
                         {{ t('module.Dependency installation fail 3') }}
                         <el-link target="_blank" type="primary" href="https://doc.buildadmin.com/guide/install/manualOperation.html">
                             {{ t('module.Dependency installation fail 4') }}
@@ -107,29 +105,14 @@ import { moduleInstallState } from '../types'
 import { dependentInstallComplete } from '/@/api/backend/module'
 import BaInput from '/@/components/baInput/index.vue'
 import FormItem from '/@/components/formItem/index.vue'
-import { taskStatus } from '/@/stores/constant/terminalTaskStatus'
-import { useTerminal } from '/@/stores/terminal'
 
 const { t } = useI18n()
-const terminal = useTerminal()
 const form = reactive({
     rebuild: 0,
 })
 
-const showTerminal = () => {
-    terminal.toggle(true)
-}
-
 const onSubmitInstallDone = () => {
     state.dialog.common = false
-    if (form.rebuild == 1) {
-        terminal.toggle(true)
-        terminal.addTaskPM('web-build', false, '', (res: number) => {
-            if (res == taskStatus.Success) {
-                terminal.toggle(false)
-            }
-        })
-    }
 }
 
 const onConfirmDepend = () => {

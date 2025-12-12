@@ -17,9 +17,7 @@ import { i18n } from '/@/lang/index'
 import router from '/@/router/index'
 import { useBaAccount } from '/@/stores/baAccount'
 import { SYSTEM_ZINDEX } from '/@/stores/constant/common'
-import { taskStatus } from '/@/stores/constant/terminalTaskStatus'
 import type { UserInfo } from '/@/stores/interface'
-import { useTerminal } from '/@/stores/terminal'
 import { fullUrl } from '/@/utils/common'
 import { uuid } from '/@/utils/random'
 
@@ -355,22 +353,6 @@ export const execInstall = (
                 state.common.moduleState = moduleInstallState.DEPENDENT_WAIT_INSTALL
                 state.common.waitInstallDepend = res.data.wait_install
                 state.common.dependInstallState = 'executing'
-                const terminal = useTerminal()
-                if (res.data.wait_install.includes('npm_dependent_wait_install')) {
-                    terminal.addTaskPM('web-install', true, 'module-install:' + res.data.uid, (res: number) => {
-                        terminalTaskExecComplete(res, 'npm_dependent_wait_install')
-                    })
-                }
-                if (res.data.wait_install.includes('nuxt_npm_dependent_wait_install')) {
-                    terminal.addTaskPM('nuxt-install', true, 'module-install:' + res.data.uid, (res: number) => {
-                        terminalTaskExecComplete(res, 'nuxt_npm_dependent_wait_install')
-                    })
-                }
-                if (res.data.wait_install.includes('composer_dependent_wait_install')) {
-                    terminal.addTask('composer.update', true, 'module-install:' + res.data.uid, (res: number) => {
-                        terminalTaskExecComplete(res, 'composer_dependent_wait_install')
-                    })
-                }
             } else if (res.code == 0) {
                 ElNotification({
                     type: 'error',
@@ -386,30 +368,6 @@ export const execInstall = (
         })
 }
 
-const terminalTaskExecComplete = (res: number, type: string) => {
-    if (res == taskStatus.Success) {
-        state.common.waitInstallDepend = state.common.waitInstallDepend.filter((depend: string) => {
-            return depend != type
-        })
-        if (state.common.waitInstallDepend.length == 0) {
-            state.common.dependInstallState = 'success'
-
-            // 仅在命令全部执行完毕才刷新数据
-            if (router.currentRoute.value.name === 'moduleStore/moduleStore') {
-                onRefreshTableData()
-            }
-        }
-    } else {
-        const terminal = useTerminal()
-        terminal.toggle(true)
-        state.common.dependInstallState = 'fail'
-
-        // 有命令执行失败了，刷新一次数据
-        if (router.currentRoute.value.name === 'moduleStore/moduleStore') {
-            onRefreshTableData()
-        }
-    }
-}
 
 export const onDisable = (confirmConflict = false) => {
     state.loading.common = true
@@ -536,18 +494,8 @@ export const execCommand = (data: anyObj) => {
         state.common.dialogTitle = i18n.global.t('module.Wait for dependent installation')
         state.common.moduleState = moduleInstallState.DISABLE
         state.common.dependInstallState = 'executing'
-        const terminal = useTerminal()
         data.commands.forEach((item: anyObj) => {
             state.common.waitInstallDepend.push(item.type)
-            if (item.pm) {
-                terminal.addTaskPM(item.command, true, '', (res: number) => {
-                    terminalTaskExecComplete(res, item.type)
-                })
-            } else {
-                terminal.addTask(item.command, true, '', (res: number) => {
-                    terminalTaskExecComplete(res, item.type)
-                })
-            }
         })
     }
 }

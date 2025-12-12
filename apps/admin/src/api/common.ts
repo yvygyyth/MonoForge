@@ -23,8 +23,6 @@ export const getTablePkUrl = '/admin/ajax/getTablePk'
 export const getTableListUrl = '/admin/ajax/getTableList'
 export const getTableFieldListUrl = '/admin/ajax/getTableFieldList'
 export const getDatabaseConnectionListUrl = '/admin/ajax/getDatabaseConnectionList'
-export const terminalUrl = adminBaseRoutePath + '/ajax/terminal'
-export const changeTerminalConfigUrl = '/admin/ajax/changeTerminalConfig'
 export const clearCacheUrl = '/admin/ajax/clearCache'
 
 // 公共
@@ -179,37 +177,6 @@ export function postClearCache(type: string) {
             showSuccessMessage: true
         }
     )
-}
-
-/**
- * 构建命令执行窗口url
- */
-export function buildTerminalUrl(commandKey: string, uuid: string, extend: string) {
-    const adminInfo = useAdminInfo()
-    return (
-        getUrl() +
-        terminalUrl +
-        '?command=' +
-        commandKey +
-        '&uuid=' +
-        uuid +
-        '&extend=' +
-        extend +
-        '&batoken=' +
-        adminInfo.getToken() +
-        '&server=1'
-    )
-}
-
-/**
- * 请求修改终端配置
- */
-export function postChangeTerminalConfig(data: { manager?: string; port?: string }) {
-    return createAxios({
-        url: changeTerminalConfigUrl,
-        method: 'POST',
-        data: data
-    })
 }
 
 /**

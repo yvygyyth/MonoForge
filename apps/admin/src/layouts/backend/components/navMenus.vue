@@ -61,18 +61,6 @@
             />
         </div>
 
-        <!-- 终端 - 仅超管 -->
-        <div @click="terminal.toggle()" class="nav-menu-item pt2">
-            <el-badge :is-dot="terminal.state.showDot">
-                <Icon
-                    :color="configStore.getColorVal('headerBarTabColor')"
-                    class="nav-menu-icon"
-                    name="local-terminal"
-                    size="26"
-                />
-            </el-badge>
-        </div>
-
         <!-- 清理缓存 - 仅超管 -->
         <el-dropdown
             @visible-change="onCurrentNavMenu($event, 'clear')"
@@ -150,7 +138,6 @@
         </div>
 
         <Config />
-        <Terminal />
     </div>
 </template>
 
@@ -162,14 +149,12 @@ import { useI18n } from 'vue-i18n'
 import Config from './config.vue'
 import { logout } from '/@/api/backend/index'
 import { postClearCache } from '/@/api/common'
-import Terminal from '/@/components/terminal/index.vue'
 import { editDefaultLang } from '/@/lang'
 import router from '/@/router'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { useConfig } from '/@/stores/config'
 import { ADMIN_INFO, BA_ACCOUNT } from '/@/stores/constant/cacheKey'
 import { useSiteConfig } from '/@/stores/siteConfig'
-import { useTerminal } from '/@/stores/terminal'
 import { fullUrl, timeFormat } from '/@/utils/common'
 import { routePush } from '/@/utils/router'
 import { Local, Session } from '/@/utils/storage'
@@ -178,7 +163,6 @@ const { t } = useI18n()
 
 const adminInfo = useAdminInfo()
 const configStore = useConfig()
-const terminal = useTerminal()
 const siteConfig = useSiteConfig()
 
 const state = reactive({
@@ -191,7 +175,6 @@ const state = reactive({
 const onCurrentNavMenu = (status: boolean, name: string) => {
     state.currentNavMenu = status ? name : ''
 }
-
 
 const onFullScreen = () => {
     if (!screenfull.isEnabled) {

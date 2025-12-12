@@ -690,7 +690,6 @@ import { getDatabaseConnectionListUrl, getTableFieldList, getTableListUrl } from
 import BaInput from '/@/components/baInput/index.vue'
 import FormItem from '/@/components/formItem/index.vue'
 import { useConfig } from '/@/stores/config'
-import { useTerminal } from '/@/stores/terminal'
 import { getArrayKey } from '/@/utils/common'
 import { buildValidatorData, regularVarName } from '/@/utils/validate'
 import type { FieldItem, TableDesignChange, TableDesignChangeType } from '/@/views/backend/crud/index'
@@ -699,7 +698,6 @@ import { changeStep, state as crudState, designTypes, fieldItem, getTableAttr, t
 let nameRepeatCount = 1
 const { t } = useI18n()
 const config = useConfig()
-const terminal = useTerminal()
 const formRef = useTemplateRef('formRef')
 const tabsRefs = useTemplateRefsList<HTMLElement>()
 const designWindowRef = useTemplateRef('designWindowRef')
@@ -1144,15 +1142,6 @@ const startGenerate = () => {
         fields: fields,
     })
         .then((res) => {
-            const callback = () => {
-                const webViewsDir = state.table.webViewsDir.replace(/^web/, '.')
-                terminal.toggle(true)
-                terminal.addTask('npx.prettier', false, webViewsDir, () => {
-                    terminal.toggle(false)
-                    terminal.toggleDot(true)
-                })
-            }
-
             if ((state.sync > 0 && config.crud.syncedUpdate === 'yes') || (state.sync == 0 && config.crud.syncType == 'automatic')) {
                 uploadLog({
                     logs: [
@@ -1165,15 +1154,8 @@ const startGenerate = () => {
                     save: 1,
                 })
                     .then((res) => {
-                        uploadCompleted({ syncIds: res.data.syncIds }).finally(() => {
-                            callback()
-                        })
+                        uploadCompleted({ syncIds: res.data.syncIds })
                     })
-                    .catch(() => {
-                        callback()
-                    })
-            } else {
-                callback()
             }
         })
         .finally(() => {
