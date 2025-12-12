@@ -188,7 +188,6 @@ import { postChangeTerminalConfig } from '/@/api/common'
 import FormItem from '/@/components/formItem/index.vue'
 import { taskStatus } from '/@/stores/constant/terminalTaskStatus'
 import { useTerminal } from '/@/stores/terminal'
-import { changeListenDirtyFileSwitch } from '/@/utils/vite'
 
 type SourceType = 'npm' | 'composer'
 
@@ -258,10 +257,7 @@ const webBuild = () => {
         cancelButtonText: t('Cancel'),
         type: 'warning',
     }).then(() => {
-        changeListenDirtyFileSwitch(false)
-        addTerminalTask('web-build', true, true, '', () => {
-            changeListenDirtyFileSwitch(true)
-        })
+        addTerminalTask('web-build', true, true, '', () => {})
     })
 }
 

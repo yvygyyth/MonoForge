@@ -9,7 +9,6 @@ import { taskStatus } from '/@/stores/constant/terminalTaskStatus'
 import type { Terminal } from '/@/stores/interface/index'
 import { timeFormat } from '/@/utils/common'
 import { uuid } from '/@/utils/random'
-import { closeHotUpdate, openHotUpdate } from '/@/utils/vite'
 
 export const useTerminal = defineStore(
     'terminal',
@@ -23,12 +22,15 @@ export const useTerminal = defineStore(
             automaticCleanupTask: '1',
             phpDevelopmentServer: false,
             npmRegistry: 'unknown',
-            composerRegistry: 'unknown',
+            composerRegistry: 'unknown'
         })
 
         function init() {
             for (const key in state.taskList) {
-                if (state.taskList[key].status == taskStatus.Connecting || state.taskList[key].status == taskStatus.Executing) {
+                if (
+                    state.taskList[key].status == taskStatus.Connecting ||
+                    state.taskList[key].status == taskStatus.Executing
+                ) {
                     state.taskList[key].status = taskStatus.Unknown
                 }
             }
@@ -74,10 +76,6 @@ export const useTerminal = defineStore(
         }
 
         function taskCompleted(idx: number) {
-            // 默认开启热更新，已移除自动开启逻辑
-            // 命令执行完毕，重新打开热更新
-            // openHotUpdate('terminal')
-
             if (typeof state.taskList[idx].callback != 'function') return
 
             const status = state.taskList[idx].status
@@ -111,7 +109,7 @@ export const useTerminal = defineStore(
                 showMessage: false,
                 blockOnFailure: blockOnFailure,
                 extend: extend,
-                callback: callback,
+                callback: callback
             })
 
             // 清理任务列表
@@ -122,11 +120,16 @@ export const useTerminal = defineStore(
             // 检查是否有已经失败的任务
             if (state.show === false) {
                 for (const key in state.taskList) {
-                    if (state.taskList[key].status == taskStatus.Failed || state.taskList[key].status == taskStatus.Unknown) {
+                    if (
+                        state.taskList[key].status == taskStatus.Failed ||
+                        state.taskList[key].status == taskStatus.Unknown
+                    ) {
                         ElNotification({
                             type: 'error',
-                            message: i18n.global.t('terminal.Newly added tasks will never start because they are blocked by failed tasks'),
-                            zIndex: SYSTEM_ZINDEX,
+                            message: i18n.global.t(
+                                'terminal.Newly added tasks will never start because they are blocked by failed tasks'
+                            ),
+                            zIndex: SYSTEM_ZINDEX
                         })
                         break
                     }
@@ -141,7 +144,10 @@ export const useTerminal = defineStore(
         }
 
         function delTask(idx: number) {
-            if (state.taskList[idx].status != taskStatus.Connecting && state.taskList[idx].status != taskStatus.Executing) {
+            if (
+                state.taskList[idx].status != taskStatus.Connecting &&
+                state.taskList[idx].status != taskStatus.Executing
+            ) {
                 state.taskList.splice(idx, 1)
             }
             startTask()
@@ -156,13 +162,19 @@ export const useTerminal = defineStore(
                     taskKey = parseInt(key)
                     break
                 }
-                if (state.taskList[key].status == taskStatus.Connecting || state.taskList[key].status == taskStatus.Executing) {
+                if (
+                    state.taskList[key].status == taskStatus.Connecting ||
+                    state.taskList[key].status == taskStatus.Executing
+                ) {
                     break
                 }
                 if (state.taskList[key].status == taskStatus.Success) {
                     continue
                 }
-                if (state.taskList[key].status == taskStatus.Failed || state.taskList[key].status == taskStatus.Unknown) {
+                if (
+                    state.taskList[key].status == taskStatus.Failed ||
+                    state.taskList[key].status == taskStatus.Unknown
+                ) {
                     if (state.taskList[key].blockOnFailure) {
                         break
                     } else {
@@ -177,12 +189,12 @@ export const useTerminal = defineStore(
         }
 
         function startEventSource(taskKey: number) {
-            // 默认开启热更新，已移除自动关闭逻辑
-            // 命令执行期间禁用热更新
-            // closeHotUpdate('terminal')
-
             window.eventSource = new EventSource(
-                buildTerminalUrl(state.taskList[taskKey].command, state.taskList[taskKey].uuid, state.taskList[taskKey].extend)
+                buildTerminalUrl(
+                    state.taskList[taskKey].command,
+                    state.taskList[taskKey].uuid,
+                    state.taskList[taskKey].extend
+                )
             )
             window.eventSource.onmessage = function (e) {
                 const data = JSON.parse(e.data)
@@ -247,7 +259,10 @@ export const useTerminal = defineStore(
             if (!state.taskList[idx]) {
                 let taskKey = -1
                 for (const key in state.taskList) {
-                    if (state.taskList[key].status == taskStatus.Connecting || state.taskList[key].status == taskStatus.Executing) {
+                    if (
+                        state.taskList[key].status == taskStatus.Connecting ||
+                        state.taskList[key].status == taskStatus.Executing
+                    ) {
                         taskKey = parseInt(key)
                     }
                 }
@@ -282,13 +297,19 @@ export const useTerminal = defineStore(
             changeRegistry,
             changePackageManager,
             changePHPDevelopmentServer,
-            changeAutomaticCleanupTask,
+            changeAutomaticCleanupTask
         }
     },
     {
         persist: {
             key: STORE_TERMINAL,
-            pick: ['state.showDot', 'state.taskList', 'state.automaticCleanupTask', 'state.npmRegistry', 'state.composerRegistry'],
-        },
+            pick: [
+                'state.showDot',
+                'state.taskList',
+                'state.automaticCleanupTask',
+                'state.npmRegistry',
+                'state.composerRegistry'
+            ]
+        }
     }
 )

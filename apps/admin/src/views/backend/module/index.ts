@@ -11,7 +11,7 @@ import {
     payCheck,
     payOrder,
     postInstallModule,
-    preDownload,
+    preDownload
 } from '/@/api/backend/module'
 import { i18n } from '/@/lang/index'
 import router from '/@/router/index'
@@ -22,7 +22,6 @@ import type { UserInfo } from '/@/stores/interface'
 import { useTerminal } from '/@/stores/terminal'
 import { fullUrl } from '/@/utils/common'
 import { uuid } from '/@/utils/random'
-import { changeListenDirtyFileSwitch, closeHotUpdate } from '/@/utils/vite'
 
 export const loadData = () => {
     state.loading.table = true
@@ -57,7 +56,7 @@ const loadIndex = () => {
                 installedModuleUids.push(item.uid)
                 installedModuleVersions.push({
                     uid: item.uid,
-                    version: item.version,
+                    version: item.version
                 })
             })
             state.installedModuleUids = installedModuleUids
@@ -68,7 +67,9 @@ const loadIndex = () => {
 
 const getModules = () => {
     if (typeof state.table.modulesEbak[state.table.params.activeTab] != 'undefined') {
-        state.table.modules[state.table.params.activeTab] = modulesOnlyLocalHandle(state.table.modulesEbak[state.table.params.activeTab])
+        state.table.modules[state.table.params.activeTab] = modulesOnlyLocalHandle(
+            state.table.modulesEbak[state.table.params.activeTab]
+        )
         state.loading.table = false
         return
     }
@@ -114,7 +115,7 @@ const getModules = () => {
                 if (item.new_version && item.tags) {
                     item.tags.push({
                         name: i18n.global.t('module.New version'),
-                        type: 'danger',
+                        type: 'danger'
                     })
                 }
 
@@ -139,7 +140,7 @@ export const showInfo = (uid: string) => {
     info({
         uid: uid,
         localVersion: localItem?.version,
-        sysVersion: state.sysVersion,
+        sysVersion: state.sysVersion
     })
         .then((res) => {
             if (localItem) {
@@ -177,7 +178,7 @@ export const onBuy = (renew = false) => {
     state.dialog.buy = true
     state.loading.buy = true
     createOrder({
-        goods_id: state.goodsInfo.id,
+        goods_id: state.goodsInfo.id
     })
         .then((res) => {
             state.loading.buy = false
@@ -245,7 +246,12 @@ export const showCommonLoading = (loadingTitle: moduleState['common']['loadingTi
 /**
  * 模块预安装
  */
-export const onPreInstallModule = (uid: string, id: number, needGetInstallableVersion: boolean, update: boolean = false) => {
+export const onPreInstallModule = (
+    uid: string,
+    id: number,
+    needGetInstallableVersion: boolean,
+    update: boolean = false
+) => {
     state.dialog.common = true
     showCommonLoading('init')
     state.common.dialogTitle = i18n.global.t('module.Install')
@@ -259,7 +265,7 @@ export const onPreInstallModule = (uid: string, id: number, needGetInstallableVe
                 orderId: id,
                 sysVersion: state.sysVersion,
                 nuxtVersion: state.nuxtVersion,
-                installed: state.installedModuleUids,
+                installed: state.installedModuleUids
             })
                 .then((res) => {
                     state.common.uid = uid
@@ -304,7 +310,9 @@ export const onPreInstallModule = (uid: string, id: number, needGetInstallableVe
                     message:
                         res.data.state === moduleInstallState.INSTALLED || res.data.state === moduleInstallState.DISABLE
                             ? i18n.global.t('module.Installation cancelled because module already exists!')
-                            : i18n.global.t('module.Installation cancelled because the directory required by the module is occupied!'),
+                            : i18n.global.t(
+                                  'module.Installation cancelled because the directory required by the module is occupied!'
+                              )
                 })
                 state.dialog.common = false
                 return
@@ -318,7 +326,13 @@ export const onPreInstallModule = (uid: string, id: number, needGetInstallableVe
 /**
  * 执行安装请求，还包含启用、安装时的冲突处理
  */
-export const execInstall = (uid: string, id: number, version: string = '', update: boolean = false, extend: anyObj = {}) => {
+export const execInstall = (
+    uid: string,
+    id: number,
+    version: string = '',
+    update: boolean = false,
+    extend: anyObj = {}
+) => {
     postInstallModule(uid, id, version, update, extend)
         .then(() => {
             state.common.dialogTitle = i18n.global.t('module.Installation complete')
@@ -361,7 +375,7 @@ export const execInstall = (uid: string, id: number, version: string = '', updat
                 ElNotification({
                     type: 'error',
                     message: res.msg,
-                    zIndex: SYSTEM_ZINDEX,
+                    zIndex: SYSTEM_ZINDEX
                 })
                 state.dialog.common = false
                 onRefreshTableData()
@@ -395,12 +409,6 @@ const terminalTaskExecComplete = (res: number, type: string) => {
             onRefreshTableData()
         }
     }
-
-    // 默认开启热更新，已移除自动关闭逻辑
-    // 连续安装模块的情况中，首个模块的命令执行完毕时，自动启动了热更新
-    // if (router.currentRoute.value.name === 'moduleStore/moduleStore') {
-    //     closeHotUpdate('modules')
-    // }
 }
 
 export const onDisable = (confirmConflict = false) => {
@@ -416,7 +424,9 @@ export const onDisable = (confirmConflict = false) => {
             if (typeof dependConflict[state.common.disableDependConflict[key].env] == 'undefined') {
                 dependConflict[state.common.disableDependConflict[key].env] = []
             }
-            dependConflict[state.common.disableDependConflict[key].env].push(state.common.disableDependConflict[key].depend)
+            dependConflict[state.common.disableDependConflict[key].env].push(
+                state.common.disableDependConflict[key].depend
+            )
         }
         state.common.disableParams['confirmConflict'] = 1
         state.common.disableParams['dependConflictSolution'] = dependConflict
@@ -426,8 +436,10 @@ export const onDisable = (confirmConflict = false) => {
         .then(() => {
             ElNotification({
                 type: 'success',
-                message: i18n.global.t('module.The operation succeeds Please clear the system cache and refresh the browser ~'),
-                zIndex: SYSTEM_ZINDEX,
+                message: i18n.global.t(
+                    'module.The operation succeeds Please clear the system cache and refresh the browser ~'
+                ),
+                zIndex: SYSTEM_ZINDEX
             })
             state.dialog.common = false
             onRefreshTableData()
@@ -442,7 +454,7 @@ export const onDisable = (confirmConflict = false) => {
                     const conflictFile = []
                     for (const key in res.data.conflictFile) {
                         conflictFile.push({
-                            file: res.data.conflictFile[key],
+                            file: res.data.conflictFile[key]
                         })
                     }
                     state.common.disableConflictFile = conflictFile
@@ -451,7 +463,7 @@ export const onDisable = (confirmConflict = false) => {
                 state.dialog.common = true
                 const commandsData = {
                     type: 'disable',
-                    commands: res.data.wait_install,
+                    commands: res.data.wait_install
                 }
                 state.common.uid = state.goodsInfo.uid
                 execCommand(commandsData)
@@ -462,7 +474,7 @@ export const onDisable = (confirmConflict = false) => {
                 ElNotification({
                     type: 'error',
                     message: res.msg,
-                    zIndex: SYSTEM_ZINDEX,
+                    zIndex: SYSTEM_ZINDEX
                 })
                 if (state.common.disableParams && state.common.disableParams.uid) {
                     showInfo(state.common.disableParams.uid)
@@ -480,7 +492,7 @@ export const onEnable = (uid: string) => {
     state.loading.common = true
     changeState({
         uid: uid,
-        state: 1,
+        state: 1
     })
         .then(() => {
             state.dialog.common = true
@@ -494,7 +506,7 @@ export const onEnable = (uid: string) => {
             ElNotification({
                 type: 'error',
                 message: res.msg,
-                zIndex: SYSTEM_ZINDEX,
+                zIndex: SYSTEM_ZINDEX
             })
             state.loading.common = false
         })
@@ -528,14 +540,8 @@ export const execCommand = (data: anyObj) => {
         data.commands.forEach((item: anyObj) => {
             state.common.waitInstallDepend.push(item.type)
             if (item.pm) {
-                if (item.command == 'web-install') {
-                    changeListenDirtyFileSwitch(false)
-                }
                 terminal.addTaskPM(item.command, true, '', (res: number) => {
                     terminalTaskExecComplete(res, item.type)
-                    if (item.command == 'web-install') {
-                        changeListenDirtyFileSwitch(true)
-                    }
                 })
             } else {
                 terminal.addTask(item.command, true, '', (res: number) => {
@@ -566,32 +572,32 @@ export const moduleStatus = (state: number) => {
         case moduleInstallState.INSTALLED:
             return {
                 type: '',
-                text: i18n.global.t('module.installed'),
+                text: i18n.global.t('module.installed')
             }
         case moduleInstallState.WAIT_INSTALL:
             return {
                 type: 'success',
-                text: i18n.global.t('module.Wait for installation'),
+                text: i18n.global.t('module.Wait for installation')
             }
         case moduleInstallState.CONFLICT_PENDING:
             return {
                 type: 'danger',
-                text: i18n.global.t('module.Conflict pending'),
+                text: i18n.global.t('module.Conflict pending')
             }
         case moduleInstallState.DEPENDENT_WAIT_INSTALL:
             return {
                 type: 'warning',
-                text: i18n.global.t('module.Dependency to be installed'),
+                text: i18n.global.t('module.Dependency to be installed')
             }
         case moduleInstallState.DISABLE:
             return {
                 type: 'warning',
-                text: i18n.global.t('Disable'),
+                text: i18n.global.t('Disable')
             }
         default:
             return {
                 type: 'info',
-                text: i18n.global.t('Unknown'),
+                text: i18n.global.t('Unknown')
             }
     }
 }

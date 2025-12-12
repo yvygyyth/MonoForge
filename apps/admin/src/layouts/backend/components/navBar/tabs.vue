@@ -10,7 +10,7 @@
             :key="idx"
         >
             {{ item.meta.title }}
-            <transition @after-leave="selectNavTab(tabsRefs[navTabs.state.activeIndex])" name="el-fade-in">
+            <transition @after-leave="handleAfterLeave" name="el-fade-in">
                 <Icon
                     v-show="navTabs.state.tabsView.length > 1"
                     class="close-icon"
@@ -70,7 +70,7 @@ const onTab = (menu: RouteLocationNormalized) => {
 }
 
 // tab 激活状态切换
-const selectNavTab = function (dom: HTMLDivElement) {
+const selectNavTab = function (dom: HTMLDivElement | null | undefined) {
     if (!dom) {
         return false
     }
@@ -85,6 +85,18 @@ const selectNavTab = function (dom: HTMLDivElement) {
             tabScrollbarRef.value.scrollTo(scrollLeft, 0)
         }
     }
+}
+
+// 处理 transition after-leave 回调
+const handleAfterLeave = () => {
+    nextTick(() => {
+        const activeIndex = navTabs.state.activeIndex
+        const tabsArray = Array.isArray(tabsRefs) ? tabsRefs : (tabsRefs as any).value || []
+        const tab = tabsArray[activeIndex]
+        if (tab) {
+            selectNavTab(tab)
+        }
+    })
 }
 
 const toLastTab = () => {
@@ -104,7 +116,12 @@ const closeTab = (route: RouteLocationNormalized) => {
     } else {
         navTabs._setActiveRoute(navTabs.state.activeRoute!)
         nextTick(() => {
-            selectNavTab(tabsRefs.value[navTabs.state.activeIndex])
+            const activeIndex = navTabs.state.activeIndex
+            const tabsArray = Array.isArray(tabsRefs) ? tabsRefs : tabsRefs.value || []
+            const tab = tabsArray[activeIndex]
+            if (tab) {
+                selectNavTab(tab)
+            }
         })
     }
 
@@ -181,7 +198,10 @@ const updateTab = function (newRoute: RouteLocationNormalized) {
     navTabs._setActiveRoute(newRoute)
 
     nextTick(() => {
-        selectNavTab(tabsRefs.value[navTabs.state.activeIndex])
+        const tab = tabsRefs.value[navTabs.state.activeIndex]
+        if (tab) {
+            selectNavTab(tab)
+        }
     })
 }
 
@@ -217,7 +237,10 @@ const closeTabByPath = (fullPath: string) => {
 const updateTabTitle = (fullPath: string, title: string) => {
     navTabs._updateTabTitle(fullPath, title)
     nextTick(() => {
-        selectNavTab(tabsRefs.value[navTabs.state.activeIndex])
+        const tab = tabsRefs.value[navTabs.state.activeIndex]
+        if (tab) {
+            selectNavTab(tab)
+        }
     })
 }
 

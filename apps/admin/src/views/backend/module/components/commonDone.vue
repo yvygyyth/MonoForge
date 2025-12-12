@@ -81,41 +81,6 @@
                 />
             </div>
         </div>
-        <div class="install-tis-box" v-if="hotUpdateState.dirtyFile && state.common.moduleState != moduleInstallState.DISABLE">
-            <div class="install-form">
-                <el-form-item :label="t('module.After installation 2') + t('module.Restart Vite hot server')">
-                    <BaInput
-                        v-model="form.reloadHotServer"
-                        type="radio"
-                        :attr="{
-                            class: 'hot-server-input',
-                            border: true,
-                            content: {
-                                0: t('vite.Later') + t('module.Manual restart'),
-                                1: t('module.Restart Now'),
-                            },
-                        }"
-                    />
-                    <el-popover :width="360" placement="top">
-                        <div>
-                            <div class="el-popover__title">{{ t('vite.Reload hot server title') }}</div>
-                            <div class="reload-hot-server-content">
-                                <p>
-                                    <span>{{ t('vite.Reload hot server tips 1') }}</span>
-                                    <span>【{{ t(`vite.Close type ${hotUpdateState.closeType}`) }}】</span>
-                                    <span>{{ t('vite.Reload hot server tips 2') }}</span>
-                                </p>
-                                <p>{{ t('vite.Reload hot server tips 3') }}</p>
-                                <p>{{ t('module.Restart Vite hot server tips') }}</p>
-                            </div>
-                        </div>
-                        <template #reference>
-                            <div class="block-help hot-server-tips">{{ t('module.detailed information') }}？</div>
-                        </template>
-                    </el-popover>
-                </el-form-item>
-            </div>
-        </div>
         <div class="install-done-button-box">
             <el-button
                 v-blur
@@ -144,13 +109,11 @@ import BaInput from '/@/components/baInput/index.vue'
 import FormItem from '/@/components/formItem/index.vue'
 import { taskStatus } from '/@/stores/constant/terminalTaskStatus'
 import { useTerminal } from '/@/stores/terminal'
-import { hotUpdateState, reloadServer } from '/@/utils/vite'
 
 const { t } = useI18n()
 const terminal = useTerminal()
 const form = reactive({
     rebuild: 0,
-    reloadHotServer: 0,
 })
 
 const showTerminal = () => {
@@ -164,13 +127,8 @@ const onSubmitInstallDone = () => {
         terminal.addTaskPM('web-build', false, '', (res: number) => {
             if (res == taskStatus.Success) {
                 terminal.toggle(false)
-                if (form.reloadHotServer == 1 && state.common.moduleState != moduleInstallState.DISABLE) {
-                    reloadServer('modules')
-                }
             }
         })
-    } else if (form.reloadHotServer == 1 && state.common.moduleState != moduleInstallState.DISABLE) {
-        reloadServer('modules')
     }
 }
 

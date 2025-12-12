@@ -85,6 +85,7 @@ export const useNavTabs = defineStore(
          * ps: router.push 时可自动完成 tab 激活，无需调用此方法
          */
         const _setActiveRoute = (route: RouteLocationNormalized): void => {
+            console.log(state.tabsView, 'state.tabsView')
             const currentRouteIndex: number = state.tabsView.findIndex((item: RouteLocationNormalized) => {
                 return item.fullPath === route.fullPath
             })

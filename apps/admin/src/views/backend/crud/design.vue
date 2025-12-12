@@ -693,7 +693,6 @@ import { useConfig } from '/@/stores/config'
 import { useTerminal } from '/@/stores/terminal'
 import { getArrayKey } from '/@/utils/common'
 import { buildValidatorData, regularVarName } from '/@/utils/validate'
-import { reloadServer } from '/@/utils/vite'
 import type { FieldItem, TableDesignChange, TableDesignChangeType } from '/@/views/backend/crud/index'
 import { changeStep, state as crudState, designTypes, fieldItem, getTableAttr, tableFieldsKey } from '/@/views/backend/crud/index'
 
@@ -1151,17 +1150,6 @@ const startGenerate = () => {
                 terminal.addTask('npx.prettier', false, webViewsDir, () => {
                     terminal.toggle(false)
                     terminal.toggleDot(true)
-                    nextTick(() => {
-                        // 要求 Vite 服务端重启
-                        if (import.meta.hot) {
-                            reloadServer('crud')
-                        } else {
-                            ElNotification({
-                                type: 'error',
-                                message: t('crud.crud.Vite hot warning'),
-                            })
-                        }
-                    })
                 })
             }
 

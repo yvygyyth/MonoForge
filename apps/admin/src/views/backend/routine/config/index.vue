@@ -134,7 +134,6 @@ import { useSiteConfig } from '/@/stores/siteConfig'
 import { uuid } from '/@/utils/random'
 import { routePush } from '/@/utils/router'
 import { buildValidatorData, type buildValidatorParams } from '/@/utils/validate'
-import { closeHotUpdate, openHotUpdate } from '/@/utils/vite'
 
 defineOptions({
     name: 'routine/config'
@@ -299,20 +298,6 @@ const onTestSendMail = () => {
 
 onMounted(() => {
     getData()
-    // 默认开启热更新，已移除自动关闭逻辑
-    // closeHotUpdate('config')
-})
-onActivated(() => {
-    // 默认开启热更新，已移除自动关闭逻辑
-    // closeHotUpdate('config')
-})
-onDeactivated(() => {
-    // 默认开启热更新，已移除自动开启逻辑
-    // openHotUpdate('config')
-})
-onUnmounted(() => {
-    // 默认开启热更新，已移除自动开启逻辑
-    // openHotUpdate('config')
 })
 </script>
 

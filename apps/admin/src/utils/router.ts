@@ -51,8 +51,6 @@ export const getFirstRoute = (routes: RouteRecordRaw[]): false | RouteRecordRaw 
         if (item.path) routerPaths.push(item.path)
     })
     let find: boolean | RouteRecordRaw = false
-    console.log(routes, 'routes')
-    console.log(routerPaths, 'routerPaths')
     for (const route of routes) {
         if (route.meta?.menu_type == MenuType.TAB && routerPaths.indexOf(route.path) !== -1) {
             return route

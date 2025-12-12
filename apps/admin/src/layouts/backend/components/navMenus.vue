@@ -1,37 +1,5 @@
 <template>
     <div class="nav-menus" :class="configStore.layout.layoutMode">
-        <!-- 需要重启 Vite 热更新服务警告 -->
-        <el-popover
-            ref="reloadHotServerPopover"
-            @show="onCurrentNavMenu(true, 'reloadHotServer')"
-            @hide="onCurrentNavMenu(false, 'reloadHotServer')"
-            :width="360"
-            v-if="hotUpdateState.dirtyFile"
-        >
-            <div>
-                <div class="el-popover__title">{{ t('vite.Reload hot server title') }}</div>
-                <div class="reload-hot-server-content">
-                    <p>
-                        <span>{{ t('vite.Reload hot server tips 1') }}</span>
-                        <span>【{{ t(`vite.Close type ${hotUpdateState.closeType}`) }}】</span>
-                        <span>{{ t('vite.Reload hot server tips 2') }}</span>
-                    </p>
-                    <p>{{ t('vite.Reload hot server tips 3') }}</p>
-                    <div class="reload-hot-server-buttons">
-                        <el-button @click="onHotServerOpt('cancel')">{{ t('vite.Later') }}</el-button>
-                        <el-button @click="onHotServerOpt('reload')" type="primary">{{
-                            t('vite.Restart hot update')
-                        }}</el-button>
-                    </div>
-                </div>
-            </div>
-            <template #reference>
-                <div class="nav-menu-item" :class="state.currentNavMenu == 'reloadHotServer' ? 'hover' : ''">
-                    <Icon color="var(--el-color-danger)" class="nav-menu-icon" name="el-icon-Warning" size="18" />
-                </div>
-            </template>
-        </el-popover>
-
         <!-- 站点主页 -->
         <router-link class="h100" target="_blank" :title="t('Home')" to="/">
             <div class="nav-menu-item">
@@ -205,7 +173,6 @@ import { useTerminal } from '/@/stores/terminal'
 import { fullUrl, timeFormat } from '/@/utils/common'
 import { routePush } from '/@/utils/router'
 import { Local, Session } from '/@/utils/storage'
-import { hotUpdateState, reloadServer } from '/@/utils/vite'
 
 const { t } = useI18n()
 
@@ -213,7 +180,6 @@ const adminInfo = useAdminInfo()
 const configStore = useConfig()
 const terminal = useTerminal()
 const siteConfig = useSiteConfig()
-const reloadHotServerPopover = useTemplateRef('reloadHotServerPopover')
 
 const state = reactive({
     isFullScreen: false,
@@ -226,13 +192,6 @@ const onCurrentNavMenu = (status: boolean, name: string) => {
     state.currentNavMenu = status ? name : ''
 }
 
-const onHotServerOpt = (opt: 'reload' | 'cancel') => {
-    if (opt == 'cancel') {
-        reloadHotServerPopover.value?.hide()
-    } else {
-        reloadServer('manual')
-    }
-}
 
 const onFullScreen = () => {
     if (!screenfull.isEnabled) {
