@@ -20,8 +20,16 @@ export class PermissionRepository {
      * 根据pid获取权限节点
      */
     getPermissionNodesByParentId(params: GetPermissionNodesRequest): PermissionDb[] {
-        const rows = new QueryBuilder<PermissionDb>(db, 'permissions').eq('pid', params.pid).orderBy('id ASC').execute()
+        const queryBuilder = new QueryBuilder<PermissionDb>(db, 'permissions')
 
+        // 如果pid未传，则查询根节点（pid为null）
+        if (params.pid === undefined) {
+            queryBuilder.where('pid IS NULL')
+        } else {
+            queryBuilder.eq('pid', params.pid)
+        }
+
+        const rows = queryBuilder.orderBy('id ASC').execute()
         return rows
     }
 
