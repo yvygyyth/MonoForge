@@ -396,10 +396,11 @@ const terminalTaskExecComplete = (res: number, type: string) => {
         }
     }
 
+    // 默认开启热更新，已移除自动关闭逻辑
     // 连续安装模块的情况中，首个模块的命令执行完毕时，自动启动了热更新
-    if (router.currentRoute.value.name === 'moduleStore/moduleStore') {
-        closeHotUpdate('modules')
-    }
+    // if (router.currentRoute.value.name === 'moduleStore/moduleStore') {
+    //     closeHotUpdate('modules')
+    // }
 }
 
 export const onDisable = (confirmConflict = false) => {

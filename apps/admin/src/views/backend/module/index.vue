@@ -25,16 +25,20 @@ defineOptions({
 
 onMounted(() => {
     loadData()
-    closeHotUpdate('modules')
+    // 默认开启热更新，已移除自动关闭逻辑
+    // closeHotUpdate('modules')
 })
 onActivated(() => {
-    closeHotUpdate('modules')
+    // 默认开启热更新，已移除自动关闭逻辑
+    // closeHotUpdate('modules')
 })
 onDeactivated(() => {
-    openHotUpdate('modules')
+    // 默认开启热更新，已移除自动开启逻辑
+    // openHotUpdate('modules')
 })
 onUnmounted(() => {
-    openHotUpdate('modules')
+    // 默认开启热更新，已移除自动开启逻辑
+    // openHotUpdate('modules')
 })
 </script>
 

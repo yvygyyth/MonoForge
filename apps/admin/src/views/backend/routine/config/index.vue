@@ -299,16 +299,20 @@ const onTestSendMail = () => {
 
 onMounted(() => {
     getData()
-    closeHotUpdate('config')
+    // 默认开启热更新，已移除自动关闭逻辑
+    // closeHotUpdate('config')
 })
 onActivated(() => {
-    closeHotUpdate('config')
+    // 默认开启热更新，已移除自动关闭逻辑
+    // closeHotUpdate('config')
 })
 onDeactivated(() => {
-    openHotUpdate('config')
+    // 默认开启热更新，已移除自动开启逻辑
+    // openHotUpdate('config')
 })
 onUnmounted(() => {
-    openHotUpdate('config')
+    // 默认开启热更新，已移除自动开启逻辑
+    // openHotUpdate('config')
 })
 </script>
 

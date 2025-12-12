@@ -74,8 +74,9 @@ export const useTerminal = defineStore(
         }
 
         function taskCompleted(idx: number) {
+            // 默认开启热更新，已移除自动开启逻辑
             // 命令执行完毕，重新打开热更新
-            openHotUpdate('terminal')
+            // openHotUpdate('terminal')
 
             if (typeof state.taskList[idx].callback != 'function') return
 
@@ -176,8 +177,9 @@ export const useTerminal = defineStore(
         }
 
         function startEventSource(taskKey: number) {
+            // 默认开启热更新，已移除自动关闭逻辑
             // 命令执行期间禁用热更新
-            closeHotUpdate('terminal')
+            // closeHotUpdate('terminal')
 
             window.eventSource = new EventSource(
                 buildTerminalUrl(state.taskList[taskKey].command, state.taskList[taskKey].uuid, state.taskList[taskKey].extend)

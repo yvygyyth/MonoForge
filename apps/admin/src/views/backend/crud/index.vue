@@ -17,19 +17,23 @@ defineOptions({
 })
 
 onMounted(() => {
-    closeHotUpdate('crud')
+    // 默认开启热更新，已移除自动关闭逻辑
+    // closeHotUpdate('crud')
 })
 
 onActivated(() => {
-    closeHotUpdate('crud')
+    // 默认开启热更新，已移除自动关闭逻辑
+    // closeHotUpdate('crud')
 })
 
 onDeactivated(() => {
-    openHotUpdate('crud')
+    // 默认开启热更新，已移除自动开启逻辑
+    // openHotUpdate('crud')
 })
 
 onUnmounted(() => {
-    openHotUpdate('crud')
+    // 默认开启热更新，已移除自动开启逻辑
+    // openHotUpdate('crud')
 })
 </script>
 

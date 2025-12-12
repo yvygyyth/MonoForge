@@ -19,7 +19,9 @@
                     <p>{{ t('vite.Reload hot server tips 3') }}</p>
                     <div class="reload-hot-server-buttons">
                         <el-button @click="onHotServerOpt('cancel')">{{ t('vite.Later') }}</el-button>
-                        <el-button @click="onHotServerOpt('reload')" type="primary">{{ t('vite.Restart hot update') }}</el-button>
+                        <el-button @click="onHotServerOpt('reload')" type="primary">{{
+                            t('vite.Restart hot update')
+                        }}</el-button>
                     </div>
                 </div>
             </div>
@@ -33,7 +35,12 @@
         <!-- 站点主页 -->
         <router-link class="h100" target="_blank" :title="t('Home')" to="/">
             <div class="nav-menu-item">
-                <Icon :color="configStore.getColorVal('headerBarTabColor')" class="nav-menu-icon" name="el-icon-Monitor" size="18" />
+                <Icon
+                    :color="configStore.getColorVal('headerBarTabColor')"
+                    class="nav-menu-icon"
+                    name="el-icon-Monitor"
+                    size="18"
+                />
             </div>
         </router-link>
 
@@ -48,11 +55,20 @@
             :hide-on-click="true"
         >
             <div class="nav-menu-item pt2" :class="state.currentNavMenu == 'lang' ? 'hover' : ''">
-                <Icon :color="configStore.getColorVal('headerBarTabColor')" class="nav-menu-icon" name="local-lang" size="18" />
+                <Icon
+                    :color="configStore.getColorVal('headerBarTabColor')"
+                    class="nav-menu-icon"
+                    name="local-lang"
+                    size="18"
+                />
             </div>
             <template #dropdown>
                 <el-dropdown-menu class="dropdown-menu-box">
-                    <el-dropdown-item v-for="item in configStore.lang.langArray" :key="item.name" @click="editDefaultLang(item.name)">
+                    <el-dropdown-item
+                        v-for="item in configStore.lang.langArray"
+                        :key="item.name"
+                        @click="editDefaultLang(item.name)"
+                    >
                         {{ item.value }}
                     </el-dropdown-item>
                 </el-dropdown-menu>
@@ -68,19 +84,29 @@
                 name="local-full-screen-cancel"
                 size="18"
             />
-            <Icon :color="configStore.getColorVal('headerBarTabColor')" class="nav-menu-icon" v-else name="el-icon-FullScreen" size="18" />
+            <Icon
+                :color="configStore.getColorVal('headerBarTabColor')"
+                class="nav-menu-icon"
+                v-else
+                name="el-icon-FullScreen"
+                size="18"
+            />
         </div>
 
         <!-- 终端 - 仅超管 -->
-        <div v-if="adminInfo.super" @click="terminal.toggle()" class="nav-menu-item pt2">
+        <div @click="terminal.toggle()" class="nav-menu-item pt2">
             <el-badge :is-dot="terminal.state.showDot">
-                <Icon :color="configStore.getColorVal('headerBarTabColor')" class="nav-menu-icon" name="local-terminal" size="26" />
+                <Icon
+                    :color="configStore.getColorVal('headerBarTabColor')"
+                    class="nav-menu-icon"
+                    name="local-terminal"
+                    size="26"
+                />
             </el-badge>
         </div>
 
         <!-- 清理缓存 - 仅超管 -->
         <el-dropdown
-            v-if="adminInfo.super"
             @visible-change="onCurrentNavMenu($event, 'clear')"
             class="h100"
             size="large"
@@ -90,13 +116,24 @@
             :hide-on-click="true"
         >
             <div class="nav-menu-item" :class="state.currentNavMenu == 'clear' ? 'hover' : ''">
-                <Icon :color="configStore.getColorVal('headerBarTabColor')" class="nav-menu-icon" name="el-icon-Delete" size="18" />
+                <Icon
+                    :color="configStore.getColorVal('headerBarTabColor')"
+                    class="nav-menu-icon"
+                    name="el-icon-Delete"
+                    size="18"
+                />
             </div>
             <template #dropdown>
                 <el-dropdown-menu class="dropdown-menu-box">
-                    <el-dropdown-item @click="onClearCache('tp')">{{ t('utils.Clean up system cache') }}</el-dropdown-item>
-                    <el-dropdown-item @click="onClearCache('storage')">{{ t('utils.Clean up browser cache') }}</el-dropdown-item>
-                    <el-dropdown-item @click="onClearCache('all')" divided>{{ t('utils.Clean up all cache') }}</el-dropdown-item>
+                    <el-dropdown-item @click="onClearCache('tp')">{{
+                        t('utils.Clean up system cache')
+                    }}</el-dropdown-item>
+                    <el-dropdown-item @click="onClearCache('storage')">{{
+                        t('utils.Clean up browser cache')
+                    }}</el-dropdown-item>
+                    <el-dropdown-item @click="onClearCache('all')" divided>{{
+                        t('utils.Clean up all cache')
+                    }}</el-dropdown-item>
                 </el-dropdown-menu>
             </template>
         </el-dropdown>
@@ -136,7 +173,12 @@
 
         <!-- 配置 -->
         <div @click="configStore.setLayout('showDrawer', true)" class="nav-menu-item">
-            <Icon :color="configStore.getColorVal('headerBarTabColor')" class="nav-menu-icon" name="fa fa-cogs" size="18" />
+            <Icon
+                :color="configStore.getColorVal('headerBarTabColor')"
+                class="nav-menu-icon"
+                name="fa fa-cogs"
+                size="18"
+            />
         </div>
 
         <Config />
@@ -177,7 +219,7 @@ const state = reactive({
     isFullScreen: false,
     currentNavMenu: '',
     showLayoutDrawer: false,
-    showAdminInfoPopover: false,
+    showAdminInfoPopover: false
 })
 
 const onCurrentNavMenu = (status: boolean, name: string) => {
