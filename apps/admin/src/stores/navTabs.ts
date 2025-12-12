@@ -7,6 +7,7 @@ import { adminBaseRoutePath } from '/@/router/static/adminBase'
 import { STORE_TAB_VIEW_CONFIG } from '/@/stores/constant/cacheKey'
 import type { NavTabs } from '/@/stores/interface/index'
 import { layoutNavTabsRef } from '/@/stores/refs'
+import { MenuType } from '@zjasjs/types'
 
 export const useNavTabs = defineStore(
     'navTabs',
@@ -58,14 +59,20 @@ export const useNavTabs = defineStore(
                 tabView.name = tabViewRoute.name
                 tabView.meta.id = tabViewRoute.meta.id
                 tabView.meta.title = tabViewRoute.meta.title
+                tabView.meta.menu_type = tabViewRoute.meta.menu_type
+            }
+
+            if (!tabView.meta.menu_type || tabView.meta.menu_type !== MenuType.TAB) {
+                return
             }
 
             for (const key in state.tabsView) {
+                const existingTab = state.tabsView[key]
                 // 菜单已在 tabs 存在，更新 params 和 query
-                if (
-                    state.tabsView[key].meta.id === tabView.meta.id ||
-                    state.tabsView[key].fullPath == tabView.fullPath
-                ) {
+                const isSameById = existingTab.meta.id && tabView.meta.id && existingTab.meta.id === tabView.meta.id
+                const isSameByFullPath = existingTab.fullPath == tabView.fullPath
+
+                if (isSameById || isSameByFullPath) {
                     state.tabsView[key].fullPath = tabView.fullPath
                     state.tabsView[key].params = !isEmpty(tabView.params) ? tabView.params : state.tabsView[key].params
                     state.tabsView[key].query = !isEmpty(tabView.query) ? tabView.query : state.tabsView[key].query
@@ -85,7 +92,6 @@ export const useNavTabs = defineStore(
          * ps: router.push 时可自动完成 tab 激活，无需调用此方法
          */
         const _setActiveRoute = (route: RouteLocationNormalized): void => {
-            console.log(state.tabsView, 'state.tabsView')
             const currentRouteIndex: number = state.tabsView.findIndex((item: RouteLocationNormalized) => {
                 return item.fullPath === route.fullPath
             })
@@ -198,16 +204,16 @@ export const useNavTabs = defineStore(
             menus: RouteRecordRaw[],
             returnType: 'normal' | 'above'
         ): RouteRecordRaw | false => {
-            for (const key in menus) {
+            for (const meau of menus) {
                 // 找到目标
-                if (menus[key].path === path) {
-                    return menus[key]
+                if (meau.path === path) {
+                    return meau
                 }
                 // 从子级继续寻找
-                if (menus[key].children && menus[key].children.length) {
-                    const find = getTabsViewDataByPath(path, menus[key].children, returnType)
+                if (meau.children && meau.children.length) {
+                    const find = getTabsViewDataByPath(path, meau.children, returnType)
                     if (find) {
-                        return returnType == 'above' ? menus[key] : find
+                        return returnType == 'above' ? meau : find
                     }
                 }
             }
