@@ -47,3 +47,5 @@ export const deletePermission = (id: number) => {
 export const getPermissionsByIds = (data: GetPermissionsByIdsRequest) => {
     return requestor.post<ApiPromise<PermissionAnyResponse[]>>('/permissions/batch', data)
 }
+
+export * from './maps'
