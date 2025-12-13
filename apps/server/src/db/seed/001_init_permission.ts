@@ -75,7 +75,7 @@ function generatePermissionsFromRoutes(routes: RouteInfo[]): Set<number> {
             }
         }
 
-        const parentId = module ? modulePermissions[module] : void 0
+        const parentId = module ? modulePermissions[module] : null
 
         for (const method of route.methods) {
             const permissionId = createPermissionForRoute(route.path, method, parentId)
@@ -87,19 +87,22 @@ function generatePermissionsFromRoutes(routes: RouteInfo[]): Set<number> {
 
 function createModulePermission(module: string): number | null {
     const moduleName = `${module}_module`
-    // 查找所有模块类型的权限，根据 name 匹配
+    // 根据模块名称查找对应的模块权限
     const existingPermissions = permissionService.getPermissionNodes({
-        type: PermissionType.MODULE
+        type: PermissionType.MODULE,
+        keyword: moduleName
     })
-    if (existingPermissions.length > 0) {
-        return existingPermissions[0].id
+    // 精确匹配模块名称
+    const existingPermission = existingPermissions.find((p) => p.name === moduleName)
+    if (existingPermission) {
+        return existingPermission.id
     }
 
     const permissionParams: CreatePermissionRequest = {
         name: moduleName,
         type: PermissionType.MODULE,
         access_level: AccessLevel.PRIVATE,
-        pid: void 0
+        pid: null
     }
 
     const createdPermission = permissionService.createPermission(permissionParams)
@@ -112,7 +115,7 @@ function extractModuleFromPath(path: string): string | null {
     return firstSegment
 }
 
-function createPermissionForRoute(path: string, method: string, pid?: number): number {
+function createPermissionForRoute(path: string, method: string, pid: number | null): number {
     // 根据新模型，将 method 和 route 放在 meta 对象中
     const meta: z.infer<typeof PermissionMetaApiSchema> = {
         method: method as Method,
