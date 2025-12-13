@@ -69,7 +69,10 @@ export const GetPermissionRequestSchema = z.object({
 // 获取权限节点请求 Schema（根据pid获取子权限或根权限）
 export const GetPermissionNodesRequestSchema = z.object({
     body: z.object({
-        pid: z.number().positive().optional() // 父权限ID，不传则返回根权限（pid为null）
+        pid: z.number().positive().optional(), // 父权限ID，不传则返回根权限（pid为null）
+        keyword: z.string().optional(), // 模糊查询name（字段名用keyword）
+        type: z.nativeEnum(PermissionType).optional(), // 精确查询type
+        access_level: z.nativeEnum(AccessLevel).optional() // 精确查询access_level
     })
 })
 
@@ -94,7 +97,7 @@ export const GetPermissionsListRequestSchema = z.object({
 export const UpdatePermissionSortRequestSchema = z.object({
     body: z.object({
         id: z.number().positive(), // 要移动的节点ID
-        pid: z.number().positive().nullable().optional(), // 新的父节点ID，null表示根节点
+        pid: z.number().positive().nullable().optional(), // 新的父节点ID，null表示根节点，undefined表示不改变父节点
         position: z.number().min(0) // 在新父节点下的位置索引（从0开始，可以是小数）
     })
 })

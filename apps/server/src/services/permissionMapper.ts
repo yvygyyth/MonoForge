@@ -80,10 +80,8 @@ export class PermissionMapper {
         this.protectedPermissionIds.clear()
 
         // 获取所有API类型的权限（包括所有访问级别）
-        const { data: apiPermissions } = permissionService.getPermissionsList({
-            type: PermissionType.API,
-            page: 1,
-            limit: -1 // 获取所有记录
+        const apiPermissions = permissionService.getPermissionNodes({
+            type: PermissionType.API
         })
 
         for (const permission of apiPermissions) {

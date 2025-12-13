@@ -1,7 +1,7 @@
 import type { UpdatePermissionRequest, GetPermissionNodesRequest, GetPermissionsListRequest } from '@zjasjs/types'
 import { QueryBuilder, type PaginatedResult } from '@/common/utils/db/queryBuilder'
 import { db } from '@/db'
-import type { PermissionDb, PermissionInsertRow } from './type'
+import type { PermissionDb, PermissionInsertRow, PermissionUpdateSortRow } from './type'
 
 export class PermissionRepository {
     /**
@@ -18,6 +18,7 @@ export class PermissionRepository {
 
     /**
      * 根据pid获取权限节点
+     * 支持模糊查询name（通过keyword字段）、精确查询type和access_level
      */
     getPermissionNodesByParentId(params: GetPermissionNodesRequest): PermissionDb[] {
         const queryBuilder = new QueryBuilder<PermissionDb>(db, 'permissions')
@@ -28,6 +29,15 @@ export class PermissionRepository {
         } else {
             queryBuilder.eq('pid', params.pid)
         }
+
+        // 模糊查询name（通过keyword字段）
+        queryBuilder.like('name', params.keyword)
+
+        // 精确查询type
+        queryBuilder.eq('type', params.type)
+
+        // 精确查询access_level
+        queryBuilder.eq('access_level', params.access_level)
 
         const rows = queryBuilder.orderBy('sort ASC', 'id ASC').execute()
         return rows
@@ -60,21 +70,6 @@ export class PermissionRepository {
         const data = new QueryBuilder<PermissionDb>(db, 'permissions').select('*').in('id', ids).execute()
 
         return data
-    }
-
-    /**
-     * 获取权限列表（支持分页、类型筛选、名称搜索）
-     */
-    getPermissionsList(params: GetPermissionsListRequest): PaginatedResult<PermissionDb> {
-        const { page, limit } = params
-        const results = new QueryBuilder<PermissionDb>(db, 'permissions')
-            .eq('type', params.type)
-            .like('name', params.name)
-            .eq('access_level', params.access_level)
-            .orderBy('pid ASC', 'sort ASC', 'id ASC')
-            .paginate(page, limit)
-
-        return results
     }
 
     /**
@@ -195,23 +190,6 @@ export class PermissionRepository {
     }
 
     /**
-     * 根据pid获取兄弟节点（排除指定节点）
-     * @param pid 父节点ID（null表示根节点）
-     * @param excludeId 要排除的节点ID（可选）
-     */
-    getSiblingsByPid(pid: number | null, excludeId?: number): Array<{ id: number; sort: number }> {
-        // 复用 getPermissionNodesByParentId 方法
-        const nodes = this.getPermissionNodesByParentId({
-            pid: pid === null ? undefined : pid
-        })
-
-        // 过滤掉要排除的节点，并只返回 id 和 sort
-        return nodes
-            .filter((node) => excludeId === undefined || node.id !== excludeId)
-            .map((node) => ({ id: node.id, sort: node.sort }))
-    }
-
-    /**
      * 更新节点的pid和sort
      * @param id 节点ID
      * @param pid 新的父节点ID（null表示根节点）
@@ -237,7 +215,7 @@ export class PermissionRepository {
      * 批量更新节点的sort值（用于重新分配排序）
      * @param updates 要更新的节点数组，包含id和新的sort值
      */
-    batchUpdateSort(updates: Array<{ id: number; sort: number }>): void {
+    batchUpdateSort(updates: PermissionUpdateSortRow[]): void {
         const stmt = db.prepare(`UPDATE permissions SET sort = ? WHERE id = ?`)
         for (const update of updates) {
             stmt.run(update.sort, update.id)

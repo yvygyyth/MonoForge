@@ -20,10 +20,8 @@ export const initPermissionSeed = (app: Express): number[] => {
     }))
 
     // 获取数据库中所有 API 类型的权限
-    const existingApiPermissions = permissionService.getPermissionsList({
-        type: PermissionType.API,
-        page: 1,
-        limit: -1 // -1 表示获取全部权限
+    const existingApiPermissions = permissionService.getPermissionNodes({
+        type: PermissionType.API
     })
 
     // 生成新的权限码集合（用于对比）
@@ -38,7 +36,7 @@ export const initPermissionSeed = (app: Express): number[] => {
     }
 
     // 删除数据库中存在但新权限中不存在的 API 权限
-    for (const existingPermission of existingApiPermissions.data) {
+    for (const existingPermission of existingApiPermissions) {
         // 从 meta 中提取 route 和 method 生成 key
         const meta = existingPermission.meta
         if (meta) {
@@ -90,14 +88,11 @@ function generatePermissionsFromRoutes(routes: RouteInfo[]): Set<number> {
 function createModulePermission(module: string): number | null {
     const moduleName = `${module}_module`
     // 查找所有模块类型的权限，根据 name 匹配
-    const existingPermissions = permissionService.getPermissionsList({
-        type: PermissionType.MODULE,
-        name: moduleName,
-        page: 1,
-        limit: 1
+    const existingPermissions = permissionService.getPermissionNodes({
+        type: PermissionType.MODULE
     })
-    if (existingPermissions.data.length > 0) {
-        return existingPermissions.data[0].id
+    if (existingPermissions.length > 0) {
+        return existingPermissions[0].id
     }
 
     const permissionParams: CreatePermissionRequest = {
@@ -125,13 +120,11 @@ function createPermissionForRoute(path: string, method: string, pid?: number): n
     }
 
     // 查找所有 API 类型的权限，根据 meta 中的 route 和 method 匹配
-    const existingPermissions = permissionService.getPermissionsList({
-        type: PermissionType.API,
-        page: 1,
-        limit: -1
+    const existingPermissions = permissionService.getPermissionNodes({
+        type: PermissionType.API
     })
 
-    const existingPermission = existingPermissions.data.find((p) => {
+    const existingPermission = existingPermissions.find((p) => {
         const pMeta = p.meta
         if (pMeta) {
             const apiMeta = JSON.parse(pMeta) as z.infer<typeof PermissionMetaApiSchema>

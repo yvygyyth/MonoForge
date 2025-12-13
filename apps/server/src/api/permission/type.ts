@@ -28,3 +28,8 @@ export interface PermissionDb {
 export interface PermissionInsertRow extends CreatePermissionRequest {
     allowed_access_levels: number
 }
+
+export interface PermissionUpdateSortRow {
+    id: number
+    sort: number
+}

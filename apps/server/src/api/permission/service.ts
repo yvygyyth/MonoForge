@@ -265,20 +265,6 @@ export class PermissionService {
     }
 
     /**
-     * 获取权限列表（支持分页、类型筛选、名称搜索）
-     */
-    getPermissionsList(params: GetPermissionsListRequest) {
-        try {
-            // 获取权限列表
-            return this.permissionRepository.getPermissionsList(params)
-        } catch (ex) {
-            const errorMessage = `Error getting permissions list: ${(ex as Error).message}`
-            logger.error(errorMessage)
-            throw new Error(errorMessage)
-        }
-    }
-
-    /**
      * 根据角色ID列表获取完整权限列表
      */
     getPermissionsByRoleIds(roleIds: number[]): PermissionAnyResponse[] {
@@ -311,7 +297,7 @@ export class PermissionService {
             const position = params.position
 
             // 1. 获取该pid下的所有兄弟节点（排除当前节点）
-            const siblings = this.permissionRepository.getSiblingsByPid(pid, params.id)
+            const siblings = this.permissionRepository.getPermissionNodesByParentId({ pid: pid ?? undefined })
 
             // 2. 根据position计算新的sort值
             let newSort: number
@@ -362,7 +348,7 @@ export class PermissionService {
      */
     private reallocateSorts(pid: number | null, insertId: number, insertPosition: number): void {
         // 获取所有兄弟节点（不包括要插入的节点）
-        const siblings = this.permissionRepository.getSiblingsByPid(pid, insertId)
+        const siblings = this.permissionRepository.getPermissionNodesByParentId({ pid: pid ?? undefined })
 
         // 构建更新列表：按原顺序重新分配 0, 1, 2, 3...
         // 前 insertPosition 个节点：sort = 0, 1, 2, ..., insertPosition - 1
