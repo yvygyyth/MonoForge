@@ -93,7 +93,15 @@ export const GetPermissionsListRequestSchema = z.object({
     })
 })
 
-// 更新单个节点排序请求 Schema
+/**
+ * 更新权限排序请求 Schema
+ * 请求体：
+ * {
+ *     id: number, // 要移动的节点ID
+ *     pid: number | null, // 新的父节点ID，null表示根节点，undefined表示不改变父节点
+ *     position: number // 在新父节点下的位置索引（从0开始，可以是小数）
+ * }
+ */
 export const UpdatePermissionSortRequestSchema = z.object({
     body: z.object({
         id: z.number().positive(), // 要移动的节点ID

@@ -84,32 +84,11 @@ export class PermissionRepository {
         }
         const metaJson = Object.keys(metaObj).length > 0 ? JSON.stringify(metaObj) : null
 
-        // 如果没有提供 sort，则查询同父节点下的最大 sort 值 + 1
-        let sortValue = params.sort
-        if (sortValue === undefined) {
-            const pidValue = params.pid || null
-            let result: { max_sort: number }
-            if (pidValue === null) {
-                const maxSortStmt = db.prepare(`
-                    SELECT COALESCE(MAX(sort), -1) as max_sort 
-                    FROM permissions 
-                    WHERE pid IS NULL
-                `)
-                result = maxSortStmt.get() as { max_sort: number }
-            } else {
-                const maxSortStmt = db.prepare(`
-                    SELECT COALESCE(MAX(sort), -1) as max_sort 
-                    FROM permissions 
-                    WHERE pid = ?
-                `)
-                result = maxSortStmt.get(pidValue) as { max_sort: number }
-            }
-            sortValue = result.max_sort + 1
-        }
-
+        // sort 字段：如果提供了就使用，否则使用数据库默认值 0
+        // 使用 COALESCE 让数据库处理默认值，或者直接传值
         const stmt = db.prepare(`
             INSERT INTO permissions (id, name, type, meta, pid, sort, access_level, allowed_access_levels)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, COALESCE(?, 0), ?, ?)
             RETURNING *
         `)
 
@@ -119,7 +98,7 @@ export class PermissionRepository {
             params.type,
             metaJson,
             params.pid || null,
-            sortValue,
+            params.sort, // undefined 会被转换为 NULL，COALESCE 会使用 0
             params.access_level,
             params.allowed_access_levels
         ) as PermissionDb
@@ -139,17 +118,14 @@ export class PermissionRepository {
         }
         const metaJson = Object.keys(metaObj).length > 0 ? JSON.stringify(metaObj) : null
 
-        // 如果提供了 sort，则更新；否则保持原值
-        const currentPermission = this.findPermissionById(params.id)
-        const sortValue = params.sort !== undefined ? params.sort : (currentPermission?.sort ?? 0)
-
+        // 如果提供了 sort 就更新，否则保持原值（使用 COALESCE 保持原值）
         const stmt = db.prepare(`
             UPDATE permissions
             SET name = ?,
                 type = ?,
                 meta = ?,
                 pid = ?,
-                sort = ?,
+                sort = COALESCE(?, sort),
                 access_level = ?
             WHERE id = ?
             RETURNING *
@@ -160,7 +136,7 @@ export class PermissionRepository {
             params.type,
             metaJson,
             params.pid,
-            sortValue,
+            params.sort, // undefined 会被转换为 NULL，COALESCE 会使用原值 sort
             params.access_level,
             params.id
         ) as PermissionDb
@@ -192,18 +168,18 @@ export class PermissionRepository {
     /**
      * 更新节点的pid和sort
      * @param id 节点ID
-     * @param pid 新的父节点ID（null表示根节点）
+     * @param pid 新的父节点ID（null表示根节点，undefined表示不改变父节点）
      * @param sort 新的排序值
      */
-    updatePermissionPidAndSort(id: number, pid: number | null, sort: number): PermissionDb {
+    updatePermissionPidAndSort(id: number, pid: number | null | undefined, sort: number): PermissionDb {
         const stmt = db.prepare(`
             UPDATE permissions 
-            SET pid = ?, sort = ? 
+            SET pid = COALESCE(?, pid), sort = ? 
             WHERE id = ?
             RETURNING *
         `)
 
-        const result = stmt.get(pid, sort, id) as PermissionDb
+        const result = stmt.get(pid ?? undefined, sort, id) as PermissionDb
         if (!result) {
             throw new Error('节点不存在')
         }

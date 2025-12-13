@@ -293,10 +293,10 @@ export class PermissionService {
      */
     updatePermissionSort(params: UpdatePermissionSortRequest): PermissionAnyResponse {
         try {
-            const pid = params.pid ?? null
-            const position = params.position
+            const { id, pid, position } = params
 
             // 1. 获取该pid下的所有兄弟节点（排除当前节点）
+            // pid 为 null 时转换为 undefined（表示查询根节点）
             const siblings = this.permissionRepository.getPermissionNodesByParentId({ pid: pid ?? undefined })
 
             // 2. 根据position计算新的sort值
@@ -319,7 +319,7 @@ export class PermissionService {
                 // 如果前后两个sort值相同，或者差值太小（浮点数精度问题），重新分配整个列表
                 if (prevSort === nextSort || diff < 0.0001) {
                     // 重新分配整个列表的sort值：0, SORT_BASE, 2*SORT_BASE, 3*SORT_BASE...
-                    this.reallocateSorts(pid, params.id, position)
+                    this.reallocateSorts(params)
                     // 插入的节点使用 position * SORT_BASE（因为从0开始）
                     newSort = position * SORT_BASE
                 } else {
@@ -342,29 +342,31 @@ export class PermissionService {
 
     /**
      * 重新分配整个列表的sort值（0, 1, 2, 3, 4, 5...）
-     * @param pid 父节点ID（null表示根节点）
+     * @param pid 父节点ID（null表示根节点，undefined表示不改变父节点）
      * @param insertId 要插入的节点ID（不参与重新分配）
      * @param insertPosition 插入位置（从0开始）
      */
-    private reallocateSorts(pid: number | null, insertId: number, insertPosition: number): void {
+    private reallocateSorts(params: UpdatePermissionSortRequest): void {
+        const { id, pid, position } = params
         // 获取所有兄弟节点（不包括要插入的节点）
+        // pid 为 null 时转换为 undefined（表示查询根节点）
         const siblings = this.permissionRepository.getPermissionNodesByParentId({ pid: pid ?? undefined })
 
         // 构建更新列表：按原顺序重新分配 0, 1, 2, 3...
-        // 前 insertPosition 个节点：sort = 0, 1, 2, ..., insertPosition - 1
-        // 插入的节点：sort = insertPosition（由调用方设置）
-        // 后面的节点：sort = insertPosition + 1, insertPosition + 2, ...
+        // 前 position 个节点：sort = 0, 1, 2, ..., position - 1
+        // 插入的节点：sort = position（由调用方设置）
+        // 后面的节点：sort = position + 1, position + 2, ...
         const updates: Array<{ id: number; sort: number }> = []
 
         for (let i = 0; i < siblings.length; i++) {
-            if (i < insertPosition) {
-                // 插入位置之前的节点：sort = 0, SORT_BASE, 2*SORT_BASE, ..., (insertPosition-1)*SORT_BASE
+            if (i < position) {
+                // 插入位置之前的节点：sort = 0, SORT_BASE, 2*SORT_BASE, ..., (position-1)*SORT_BASE
                 updates.push({
                     id: siblings[i].id,
                     sort: i * SORT_BASE
                 })
             } else {
-                // 插入位置之后的节点：sort = (insertPosition+1)*SORT_BASE, (insertPosition+2)*SORT_BASE, ...
+                // 插入位置之后的节点：sort = (position+1)*SORT_BASE, (position+2)*SORT_BASE, ...
                 updates.push({
                     id: siblings[i].id,
                     sort: (i + 1) * SORT_BASE // +1 因为插入的节点占用了 i

@@ -6,7 +6,8 @@ import type {
     CreatePermissionRequest,
     UpdatePermissionRequest,
     GetPermissionNodesRequest,
-    GetPermissionsByIdsRequest
+    GetPermissionsByIdsRequest,
+    UpdatePermissionSortRequest
 } from '@zjasjs/types'
 
 const requestor = createRequestor({
@@ -46,6 +47,11 @@ export const deletePermission = (id: number) => {
 // 批量获取权限
 export const getPermissionsByIds = (data: GetPermissionsByIdsRequest) => {
     return requestor.post<ApiPromise<PermissionAnyResponse[]>>('/permissions/batch', data)
+}
+
+// 更新权限排序
+export const updatePermissionSort = (data: UpdatePermissionSortRequest) => {
+    return requestor.put<ApiPromise<PermissionAnyResponse>>('/permissions/sort', data)
 }
 
 export * from './maps'

@@ -1,4 +1,4 @@
-import type { PermissionType, AccessLevel, CreatePermissionRequest, UpdatePermissionRequest } from '@zjasjs/types'
+import type { PermissionType, AccessLevel, CreatePermissionRequest } from '@zjasjs/types'
 
 export interface PermissionDb {
     /** 权限ID */
