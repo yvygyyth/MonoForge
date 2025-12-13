@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue'
 import type { PermissionNodeResponse } from '@zjasjs/types'
 import { formatDateTime } from '/@/utils/format'
-import { getPermissionTypeLabel, getAccessLevelLabel } from '/@/api/permission/maps'
+import { PERMISSION_TYPE_MAP, ACCESS_LEVEL_MAP } from '/@/api/permission/maps'
 
 type ColumnConfig = {
     label: string
@@ -32,7 +32,7 @@ export const useTableColumns = () => {
             prop: 'type',
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
-                return getPermissionTypeLabel(row.type)
+                return PERMISSION_TYPE_MAP[row.type]
             }
         },
         {
@@ -40,17 +40,7 @@ export const useTableColumns = () => {
             prop: 'access_level',
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
-                return getAccessLevelLabel(row.access_level)
-            }
-        },
-        {
-            label: '允许的访问级别',
-            prop: 'allowed_access_levels',
-            checked: true,
-            formatter: (row: PermissionNodeResponse) => {
-                // allowed_access_levels 是位掩码，需要特殊处理
-                // 这里先简单返回，如果需要显示多个级别，可以进一步处理
-                return getAccessLevelLabel(row.allowed_access_levels as any)
+                return ACCESS_LEVEL_MAP[row.access_level]
             }
         },
         {

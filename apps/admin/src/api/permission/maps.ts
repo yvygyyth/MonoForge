@@ -37,31 +37,3 @@ export const MENU_TYPE_MAP: Record<MenuType, string> = {
     [MenuType.LINK]: '链接',
     [MenuType.IFRAME]: '内嵌框架'
 }
-
-/**
- * 获取权限类型的中文名称
- */
-export const getPermissionTypeLabel = (type: PermissionType): string => {
-    return PERMISSION_TYPE_MAP[type] || '未知'
-}
-
-/**
- * 获取访问级别的中文名称
- */
-export const getAccessLevelLabel = (level: AccessLevel): string => {
-    return ACCESS_LEVEL_MAP[level] || '未知'
-}
-
-/**
- * 获取 HTTP 方法的中文名称
- */
-export const getMethodLabel = (method: Method): string => {
-    return METHOD_MAP[method] || method
-}
-
-/**
- * 获取菜单类型的中文名称
- */
-export const getMenuTypeLabel = (type: MenuType): string => {
-    return MENU_TYPE_MAP[type] || '未知'
-}
