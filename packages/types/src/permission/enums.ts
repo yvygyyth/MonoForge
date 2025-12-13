@@ -31,3 +31,13 @@ export enum MenuType {
     LINK = 'link',
     IFRAME = 'iframe'
 }
+
+export enum AllowedAccessLevels {
+    PUBLIC_ONLY = AccessLevel.PUBLIC,
+    PROTECTED_ONLY = AccessLevel.PROTECTED,
+    PROTECTED_PUBLIC = AccessLevel.PROTECTED | AccessLevel.PUBLIC,
+    PRIVATE_ONLY = AccessLevel.PRIVATE,
+    PRIVATE_PUBLIC = AccessLevel.PRIVATE | AccessLevel.PUBLIC,
+    PRIVATE_PROTECTED = AccessLevel.PRIVATE | AccessLevel.PROTECTED,
+    ALL = AccessLevel.PRIVATE | AccessLevel.PROTECTED | AccessLevel.PUBLIC
+}

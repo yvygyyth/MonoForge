@@ -1,21 +1,27 @@
 import { ref, computed } from 'vue'
+import type { TableColumnCtx } from 'element-plus'
+import type { VNode } from 'vue'
 import type { PermissionNodeResponse } from '@zjasjs/types'
 import { formatDateTime } from '/@/utils/format'
 import { PERMISSION_TYPE_MAP, ACCESS_LEVEL_MAP } from '/@/api/permission/maps'
+import { useTableOperations } from '../useTableOperations'
 
-type ColumnConfig = {
-    label: string
-    prop: keyof PermissionNodeResponse
-    width?: number
-    minWidth?: number
-    align?: 'left' | 'center' | 'right'
-    formatter?: (row: PermissionNodeResponse) => string
-    showOverflowTooltip?: boolean
+type ColumnConfig = Omit<Partial<TableColumnCtx<PermissionNodeResponse>>, 'formatter' | 'render'> & {
+    prop?: keyof PermissionNodeResponse | 'operations'
     checked?: boolean // 是否显示该列，默认为 true
-    [key: string]: any // 允许添加其他任意属性
+    formatter?:
+        | ((
+              row: PermissionNodeResponse,
+              column?: TableColumnCtx<PermissionNodeResponse>,
+              cellValue?: any,
+              index?: number
+          ) => string | VNode)
+        | ((params: { row: PermissionNodeResponse }) => VNode | string)
 }
 
 export const useTableColumns = () => {
+    const { operationColumnRender } = useTableOperations()
+
     const columns = ref<ColumnConfig[]>([
         {
             label: 'ID',
@@ -32,7 +38,7 @@ export const useTableColumns = () => {
             prop: 'type',
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
-                return PERMISSION_TYPE_MAP[row.type]
+                return PERMISSION_TYPE_MAP.get(row.type) || ''
             }
         },
         {
@@ -40,7 +46,7 @@ export const useTableColumns = () => {
             prop: 'access_level',
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
-                return ACCESS_LEVEL_MAP[row.access_level]
+                return ACCESS_LEVEL_MAP.get(row.access_level) || ''
             }
         },
         {
@@ -49,6 +55,14 @@ export const useTableColumns = () => {
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
                 return formatDateTime(row.created_at)
+            }
+        },
+        {
+            label: '操作',
+            prop: 'operations',
+            checked: true,
+            formatter: (row: PermissionNodeResponse) => {
+                return operationColumnRender(row)
             }
         }
     ])

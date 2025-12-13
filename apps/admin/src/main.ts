@@ -1,9 +1,10 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
-import { loadLang } from '/@/lang/index'
+import { loadLang } from '@/lang/index'
 import { registerIcons } from '/@/utils/common'
 import ElementPlus from 'element-plus'
+import { Modal } from '@/utils/Modal'
 import mitt from 'mitt'
 import pinia from '/@/stores/index'
 import { directives } from '/@/utils/directives'
@@ -30,7 +31,7 @@ async function start() {
     app.mount('#app')
 
     // modules start mark, Please do not remove.
-
+    Modal._context = app._context
     app.config.globalProperties.eventBus = mitt()
 }
 start()

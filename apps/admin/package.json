@@ -16,6 +16,7 @@
         "@net-vert/core": "^1.2.1",
         "@vueuse/core": "12.0.0",
         "@zjasjs/types": "workspace:*",
+        "arg-singleton": "^1.2.0",
         "axios": "1.9.0",
         "echarts": "5.5.1",
         "element-plus": "2.9.1",

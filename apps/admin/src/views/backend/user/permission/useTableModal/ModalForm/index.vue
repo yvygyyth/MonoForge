@@ -1,0 +1,99 @@
+<template>
+    <el-form ref="formRef" :model="formData" :rules="rules" label-width="100px">
+        <el-form-item label="权限名称" prop="name">
+            <el-input v-model="formData.name" placeholder="请输入权限名称" clearable />
+        </el-form-item>
+        <el-form-item label="权限类型" prop="type">
+            <el-select v-model="formData.type" placeholder="请选择权限类型" clearable style="width: 100%">
+                <el-option
+                    v-for="item in permissionTypeOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                />
+            </el-select>
+        </el-form-item>
+        <!-- <el-form-item label="父权限ID" prop="pid">
+            <el-input-number
+                v-model="formData.pid"
+                :min="0"
+                :precision="0"
+                placeholder="请输入父权限ID，留空表示根权限"
+                style="width: 100%"
+                clearable
+            />
+        </el-form-item> -->
+        <el-form-item label="排序" prop="sort">
+            <el-input-number v-model="formData.sort" :precision="0" placeholder="请输入排序值" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="访问级别" prop="access_level">
+            <el-select v-model="formData.access_level" placeholder="请选择访问级别" clearable style="width: 100%">
+                <el-option
+                    v-for="item in accessLevelOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                />
+            </el-select>
+        </el-form-item>
+    </el-form>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, reactive, type PropType } from 'vue'
+import type { FormInstance } from 'element-plus'
+import type { CreatePermissionRequest } from '@zjasjs/types'
+import { PERMISSION_TYPE_MAP, ACCESS_LEVEL_MAP } from '@/api/permission/maps'
+import { mapToLabelValueArray, traverseMap } from '@/utils/mapTrans'
+import { PermissionType, AccessLevel, AllowedAccessLevels } from '@zjasjs/types'
+import { rules } from './rules'
+import { useVModel } from '@vueuse/core'
+
+const props = defineProps({
+    allowedAccessLevels: {
+        type: Number as PropType<AllowedAccessLevels>,
+        default: AllowedAccessLevels.ALL
+    },
+    formData: {
+        type: Object as PropType<CreatePermissionRequest>,
+        required: true
+    }
+})
+
+const emit = defineEmits<{
+    submit: [data: CreatePermissionRequest]
+    cancel: []
+}>()
+
+const formRef = ref<FormInstance>()
+
+const formData = useVModel(props, 'formData', emit)
+
+const permissionTypeOptions = mapToLabelValueArray(PERMISSION_TYPE_MAP)
+const accessLevelOptions = computed(() => {
+    return traverseMap(ACCESS_LEVEL_MAP, (key, value) => {
+        return {
+            label: value,
+            value: key,
+            disabled: (key & props.allowedAccessLevels) !== key
+        }
+    })
+})
+
+const handleSubmit = async () => {}
+
+const handleCancel = () => {
+    emit('cancel')
+}
+
+defineExpose({
+    formData,
+    formRef
+})
+</script>
+
+<style scoped lang="scss">
+.el-form {
+    padding: 20px;
+}
+</style>

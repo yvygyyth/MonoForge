@@ -53,6 +53,9 @@ importers:
       '@zjasjs/types':
         specifier: workspace:*
         version: link:../../packages/types
+      arg-singleton:
+        specifier: ^1.2.0
+        version: 1.2.0
       axios:
         specifier: 1.9.0
         version: 1.9.0
