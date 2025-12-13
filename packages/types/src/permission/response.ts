@@ -14,6 +14,7 @@ export const PermissionResponseSchema = z.object({
     name: z.string(),
     type: z.nativeEnum(PermissionType), // 1=menu,2=page,3=api,4=button...
     pid: z.number().nullable().optional(),
+    sort: z.number(), // 排序字段
     access_level: z.nativeEnum(AccessLevel),
     allowed_access_levels: z.nativeEnum(AccessLevel),
     meta: z.string().nullable().optional(), // meta 直接返回字符串，不再解析为对象

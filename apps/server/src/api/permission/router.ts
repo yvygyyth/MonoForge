@@ -4,7 +4,8 @@ import {
     CreatePermissionRouteSchema,
     UpdatePermissionRouteSchema,
     GetPermissionNodesRequestSchema,
-    GetPermissionsByIdsRequestSchema
+    GetPermissionsByIdsRequestSchema,
+    UpdatePermissionSortRequestSchema
 } from '@zjasjs/types'
 import { validateRequest } from '@/common/utils/httpHandlers'
 import { permissionController } from './controller'
@@ -45,6 +46,13 @@ permissionRouter.post(
     '/batch',
     validateRequest(GetPermissionsByIdsRequestSchema),
     permissionController.getPermissionsByIds
+)
+
+// 更新单个节点排序接口
+permissionRouter.put(
+    '/sort',
+    validateRequest(UpdatePermissionSortRequestSchema),
+    permissionController.updatePermissionSort
 )
 
 // ==============================

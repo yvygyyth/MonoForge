@@ -5,13 +5,22 @@ import type {
     CreatePermissionRequest,
     UpdatePermissionRequest,
     GetPermissionNodesRequest,
-    GetPermissionsListRequest
+    GetPermissionsListRequest,
+    UpdatePermissionSortRequest
 } from '@zjasjs/types'
 import { PermissionRepository } from '@/api/permission/repository'
 import { logger } from '@/server'
 import { Events, eventManager } from '@/common/utils/eventManager'
 import { getAllowedAccessLevels, downgradeAccessLevel } from './permissionRules'
 import { permissionMapper } from '@/services/permissionMapper'
+
+/**
+ * Sort 排序基数，用于重新分配排序时的间隔
+ * 设置为 1 表示连续排序（0, 1, 2, 3...）
+ * 可以设置为更大的值（如 100）来预留更多空间（0, 100, 200, 300...）
+ */
+const SORT_BASE = 1
+
 export class PermissionService {
     private permissionRepository: PermissionRepository
 
@@ -290,6 +299,96 @@ export class PermissionService {
             const errorMessage = `Error getting permissions by role IDs: ${(ex as Error).message}`
             logger.error(errorMessage)
             throw new Error(errorMessage)
+        }
+    }
+
+    /**
+     * 更新单个节点排序
+     */
+    updatePermissionSort(params: UpdatePermissionSortRequest): PermissionAnyResponse {
+        try {
+            const pid = params.pid ?? null
+            const position = params.position
+
+            // 1. 获取该pid下的所有兄弟节点（排除当前节点）
+            const siblings = this.permissionRepository.getSiblingsByPid(pid, params.id)
+
+            // 2. 根据position计算新的sort值
+            let newSort: number
+            if (siblings.length === 0) {
+                // 如果没有兄弟节点，sort设为0
+                newSort = 0
+            } else if (position === 0) {
+                // 插入到第一个位置，sort设为第一个兄弟节点的sort - 1
+                newSort = siblings[0].sort - 1
+            } else if (position >= siblings.length) {
+                // 插入到最后，sort设为最后一个兄弟节点的sort + 1
+                newSort = siblings[siblings.length - 1].sort + 1
+            } else {
+                // 插入到中间位置，sort设为position和position-1的sort值的中间值
+                const prevSort = siblings[position - 1].sort
+                const nextSort = siblings[position].sort
+                const diff = Math.abs(nextSort - prevSort)
+
+                // 如果前后两个sort值相同，或者差值太小（浮点数精度问题），重新分配整个列表
+                if (prevSort === nextSort || diff < 0.0001) {
+                    // 重新分配整个列表的sort值：0, SORT_BASE, 2*SORT_BASE, 3*SORT_BASE...
+                    this.reallocateSorts(pid, params.id, position)
+                    // 插入的节点使用 position * SORT_BASE（因为从0开始）
+                    newSort = position * SORT_BASE
+                } else {
+                    // 正常情况，计算中间值
+                    newSort = (prevSort + nextSort) / 2
+                }
+            }
+
+            // 3. 更新节点的pid和sort
+            const updatedPermission = this.permissionRepository.updatePermissionPidAndSort(params.id, pid, newSort)
+
+            // 排序更新不触发权限更新事件，因为权限内容本身没有变化
+            return updatedPermission
+        } catch (ex) {
+            const errorMessage = `Error updating permission sort: ${(ex as Error).message}`
+            logger.error(errorMessage)
+            throw new Error(errorMessage)
+        }
+    }
+
+    /**
+     * 重新分配整个列表的sort值（0, 1, 2, 3, 4, 5...）
+     * @param pid 父节点ID（null表示根节点）
+     * @param insertId 要插入的节点ID（不参与重新分配）
+     * @param insertPosition 插入位置（从0开始）
+     */
+    private reallocateSorts(pid: number | null, insertId: number, insertPosition: number): void {
+        // 获取所有兄弟节点（不包括要插入的节点）
+        const siblings = this.permissionRepository.getSiblingsByPid(pid, insertId)
+
+        // 构建更新列表：按原顺序重新分配 0, 1, 2, 3...
+        // 前 insertPosition 个节点：sort = 0, 1, 2, ..., insertPosition - 1
+        // 插入的节点：sort = insertPosition（由调用方设置）
+        // 后面的节点：sort = insertPosition + 1, insertPosition + 2, ...
+        const updates: Array<{ id: number; sort: number }> = []
+
+        for (let i = 0; i < siblings.length; i++) {
+            if (i < insertPosition) {
+                // 插入位置之前的节点：sort = 0, SORT_BASE, 2*SORT_BASE, ..., (insertPosition-1)*SORT_BASE
+                updates.push({
+                    id: siblings[i].id,
+                    sort: i * SORT_BASE
+                })
+            } else {
+                // 插入位置之后的节点：sort = (insertPosition+1)*SORT_BASE, (insertPosition+2)*SORT_BASE, ...
+                updates.push({
+                    id: siblings[i].id,
+                    sort: (i + 1) * SORT_BASE // +1 因为插入的节点占用了 i
+                })
+            }
+        }
+
+        // 批量更新所有节点的sort值
+        if (updates.length > 0) {
+            this.permissionRepository.batchUpdateSort(updates)
         }
     }
 }

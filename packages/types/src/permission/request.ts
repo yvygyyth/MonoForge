@@ -18,7 +18,6 @@ export const PermissionMetaApiSchema = z.object({
 export const PermissionMetaUiSchema = z.object({
     icon: z.string(),
     hidden: z.boolean(),
-    sort: z.number(),
     keepAlive: z.boolean(),
     menuType: z.nativeEnum(MenuType)
 })
@@ -38,6 +37,7 @@ export const PermissionBaseSchema = z.object({
     name: z.string(),
     type: z.nativeEnum(PermissionType), // 1=menu,2=page,3=api,4=button...
     pid: z.number().nullable().optional(),
+    sort: z.number().optional(), // 排序字段
     access_level: z.nativeEnum(AccessLevel),
     meta: PermissionMetaSchema.optional() // 泛型 meta
 })
@@ -90,9 +90,19 @@ export const GetPermissionsListRequestSchema = z.object({
     })
 })
 
+// 更新单个节点排序请求 Schema
+export const UpdatePermissionSortRequestSchema = z.object({
+    body: z.object({
+        id: z.number().positive(), // 要移动的节点ID
+        pid: z.number().positive().nullable().optional(), // 新的父节点ID，null表示根节点
+        position: z.number().min(0) // 在新父节点下的位置索引（从0开始，可以是小数）
+    })
+})
+
 // 从 Schema 推断类型
 export type CreatePermissionRequest = z.infer<typeof CreatePermissionRequestSchema>
 export type UpdatePermissionRequest = z.infer<typeof UpdatePermissionRequestSchema>
 export type GetPermissionNodesRequest = z.infer<typeof GetPermissionNodesRequestSchema.shape.body>
 export type GetPermissionsByIdsRequest = z.infer<typeof GetPermissionsByIdsRequestSchema.shape.body>
 export type GetPermissionsListRequest = z.infer<typeof GetPermissionsListRequestSchema.shape.body>
+export type UpdatePermissionSortRequest = z.infer<typeof UpdatePermissionSortRequestSchema.shape.body>

@@ -6,7 +6,8 @@ import type {
     CreatePermissionRequest,
     UpdatePermissionRequest,
     GetPermissionNodesRequest,
-    GetPermissionsByIdsRequest
+    GetPermissionsByIdsRequest,
+    UpdatePermissionSortRequest
 } from '@zjasjs/types'
 
 class PermissionController {
@@ -172,6 +173,26 @@ class PermissionController {
             const roleIds = Array.isArray(user.role_ids) ? user.role_ids : []
             const permissions = permissionService.getPermissionsByRoleIds(roleIds)
             const serviceResponse = ServiceResponse.success('权限列表获取成功', permissions)
+            res.status(serviceResponse.code).send(serviceResponse)
+        } catch (error) {
+            const serviceResponse = ServiceResponse.failure(
+                (error as Error).message,
+                null,
+                StatusCodes.INTERNAL_SERVER_ERROR
+            )
+            res.status(serviceResponse.code).send(serviceResponse)
+        }
+    }
+
+    /**
+     * 更新单个节点排序
+     */
+    public updatePermissionSort: RequestHandler = async (req: Request, res: Response) => {
+        try {
+            const params: UpdatePermissionSortRequest = req.body
+            const result = permissionService.updatePermissionSort(params)
+
+            const serviceResponse = ServiceResponse.success('权限排序更新成功', result)
             res.status(serviceResponse.code).send(serviceResponse)
         } catch (error) {
             const serviceResponse = ServiceResponse.failure(

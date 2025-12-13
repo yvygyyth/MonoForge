@@ -10,7 +10,7 @@ export class PermissionRepository {
     findAllPermissions(): PermissionDb[] {
         const rows = new QueryBuilder<PermissionDb>(db, 'permissions')
             .select('*')
-            .orderBy('pid ASC', 'id ASC')
+            .orderBy('pid ASC', 'sort ASC', 'id ASC')
             .execute()
 
         return rows
@@ -29,7 +29,7 @@ export class PermissionRepository {
             queryBuilder.eq('pid', params.pid)
         }
 
-        const rows = queryBuilder.orderBy('id ASC').execute()
+        const rows = queryBuilder.orderBy('sort ASC', 'id ASC').execute()
         return rows
     }
 
@@ -71,7 +71,7 @@ export class PermissionRepository {
             .eq('type', params.type)
             .like('name', params.name)
             .eq('access_level', params.access_level)
-            .orderBy('pid ASC', 'id ASC')
+            .orderBy('pid ASC', 'sort ASC', 'id ASC')
             .paginate(page, limit)
 
         return results
@@ -89,9 +89,32 @@ export class PermissionRepository {
         }
         const metaJson = Object.keys(metaObj).length > 0 ? JSON.stringify(metaObj) : null
 
+        // 如果没有提供 sort，则查询同父节点下的最大 sort 值 + 1
+        let sortValue = params.sort
+        if (sortValue === undefined) {
+            const pidValue = params.pid || null
+            let result: { max_sort: number }
+            if (pidValue === null) {
+                const maxSortStmt = db.prepare(`
+                    SELECT COALESCE(MAX(sort), -1) as max_sort 
+                    FROM permissions 
+                    WHERE pid IS NULL
+                `)
+                result = maxSortStmt.get() as { max_sort: number }
+            } else {
+                const maxSortStmt = db.prepare(`
+                    SELECT COALESCE(MAX(sort), -1) as max_sort 
+                    FROM permissions 
+                    WHERE pid = ?
+                `)
+                result = maxSortStmt.get(pidValue) as { max_sort: number }
+            }
+            sortValue = result.max_sort + 1
+        }
+
         const stmt = db.prepare(`
-            INSERT INTO permissions (id, name, type, meta, pid, access_level, allowed_access_levels)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO permissions (id, name, type, meta, pid, sort, access_level, allowed_access_levels)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING *
         `)
 
@@ -101,6 +124,7 @@ export class PermissionRepository {
             params.type,
             metaJson,
             params.pid || null,
+            sortValue,
             params.access_level,
             params.allowed_access_levels
         ) as PermissionDb
@@ -120,12 +144,17 @@ export class PermissionRepository {
         }
         const metaJson = Object.keys(metaObj).length > 0 ? JSON.stringify(metaObj) : null
 
+        // 如果提供了 sort，则更新；否则保持原值
+        const currentPermission = this.findPermissionById(params.id)
+        const sortValue = params.sort !== undefined ? params.sort : (currentPermission?.sort ?? 0)
+
         const stmt = db.prepare(`
             UPDATE permissions
             SET name = ?,
                 type = ?,
                 meta = ?,
                 pid = ?,
+                sort = ?,
                 access_level = ?
             WHERE id = ?
             RETURNING *
@@ -136,6 +165,7 @@ export class PermissionRepository {
             params.type,
             metaJson,
             params.pid,
+            sortValue,
             params.access_level,
             params.id
         ) as PermissionDb
@@ -161,6 +191,56 @@ export class PermissionRepository {
         } catch (error) {
             console.error('Delete permission failed:', error)
             return false
+        }
+    }
+
+    /**
+     * 根据pid获取兄弟节点（排除指定节点）
+     * @param pid 父节点ID（null表示根节点）
+     * @param excludeId 要排除的节点ID（可选）
+     */
+    getSiblingsByPid(pid: number | null, excludeId?: number): Array<{ id: number; sort: number }> {
+        // 复用 getPermissionNodesByParentId 方法
+        const nodes = this.getPermissionNodesByParentId({
+            pid: pid === null ? undefined : pid
+        })
+
+        // 过滤掉要排除的节点，并只返回 id 和 sort
+        return nodes
+            .filter((node) => excludeId === undefined || node.id !== excludeId)
+            .map((node) => ({ id: node.id, sort: node.sort }))
+    }
+
+    /**
+     * 更新节点的pid和sort
+     * @param id 节点ID
+     * @param pid 新的父节点ID（null表示根节点）
+     * @param sort 新的排序值
+     */
+    updatePermissionPidAndSort(id: number, pid: number | null, sort: number): PermissionDb {
+        const stmt = db.prepare(`
+            UPDATE permissions 
+            SET pid = ?, sort = ? 
+            WHERE id = ?
+            RETURNING *
+        `)
+
+        const result = stmt.get(pid, sort, id) as PermissionDb
+        if (!result) {
+            throw new Error('节点不存在')
+        }
+
+        return result
+    }
+
+    /**
+     * 批量更新节点的sort值（用于重新分配排序）
+     * @param updates 要更新的节点数组，包含id和新的sort值
+     */
+    batchUpdateSort(updates: Array<{ id: number; sort: number }>): void {
+        const stmt = db.prepare(`UPDATE permissions SET sort = ? WHERE id = ?`)
+        for (const update of updates) {
+            stmt.run(update.sort, update.id)
         }
     }
 }

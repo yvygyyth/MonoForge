@@ -38,6 +38,13 @@ export const permissionSchema: TableConfig[] = [
                 type: SQLiteColumnType.INTEGER
             },
             {
+                name: 'sort',
+                // 排序字段，用于拖拽排序（支持小数，便于插入到任意位置）
+                type: SQLiteColumnType.REAL,
+                notNull: true,
+                default: 0
+            },
+            {
                 name: 'access_level',
                 // 访问级别
                 type: SQLiteColumnType.INTEGER,
@@ -72,6 +79,11 @@ export const permissionSchema: TableConfig[] = [
                 name: 'idx_permissions_type',
                 table: 'permissions',
                 columns: ['type']
+            },
+            {
+                name: 'idx_permissions_sort',
+                table: 'permissions',
+                columns: ['pid', 'sort']
             }
         ]
     }

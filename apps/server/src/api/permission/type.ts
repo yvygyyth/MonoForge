@@ -11,6 +11,8 @@ export interface PermissionDb {
     meta: string | null
     /** 父权限ID */
     pid: number | null
+    /** 排序字段 */
+    sort: number
     /** 访问级别：1=public, 2=protected, 4=private */
     access_level: AccessLevel
     /** 允许的访问级别（位掩码） */
