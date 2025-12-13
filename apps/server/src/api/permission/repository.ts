@@ -19,14 +19,23 @@ export class PermissionRepository {
     /**
      * 根据pid获取权限节点
      * 支持模糊查询name（通过keyword字段）、精确查询type和access_level
+     * pid语义：
+     *   - undefined: 不传pid，返回全部权限
+     *   - null: 传了pid但值为null，返回根权限（pid IS NULL）
+     *   - number: 传了具体的pid值，返回该父权限的子权限
      */
     getPermissionNodesByParentId(params: GetPermissionNodesRequest): PermissionDb[] {
         const queryBuilder = new QueryBuilder<PermissionDb>(db, 'permissions')
 
-        // 如果pid未传，则查询根节点（pid为null）
+        // 根据pid的不同值进行不同的查询
         if (params.pid === undefined) {
+            // 不传pid，返回全部权限（不添加pid条件）
+            // 不做任何处理，继续后续的查询条件
+        } else if (params.pid === null) {
+            // 传了pid但值为null，返回根权限（pid IS NULL）
             queryBuilder.where('pid IS NULL')
         } else {
+            // 传了具体的pid值，返回该父权限的子权限
             queryBuilder.eq('pid', params.pid)
         }
 
@@ -97,7 +106,7 @@ export class PermissionRepository {
             params.name,
             params.type,
             metaJson,
-            params.pid || null,
+            params.pid, // pid 现在是必传的，类型为 number | null
             params.sort, // undefined 会被转换为 NULL，COALESCE 会使用 0
             params.access_level,
             params.allowed_access_levels

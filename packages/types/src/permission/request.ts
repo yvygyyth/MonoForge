@@ -36,7 +36,7 @@ export const PermissionMetaSchema = z.union([
 export const PermissionBaseSchema = z.object({
     name: z.string(),
     type: z.nativeEnum(PermissionType), // 1=menu,2=page,3=api,4=button...
-    pid: z.number().nullable().optional(),
+    pid: z.number().nullable(),
     sort: z.number().optional(), // 排序字段
     access_level: z.nativeEnum(AccessLevel),
     meta: PermissionMetaSchema.optional() // 泛型 meta
@@ -69,7 +69,7 @@ export const GetPermissionRequestSchema = z.object({
 // 获取权限节点请求 Schema（根据pid获取子权限或根权限）
 export const GetPermissionNodesRequestSchema = z.object({
     body: z.object({
-        pid: z.number().positive().optional(), // 父权限ID，不传则返回根权限（pid为null）
+        pid: z.number().positive().nullable().optional(), // 父权限ID，不传则返回全部权限, null表示根权限
         keyword: z.string().optional(), // 模糊查询name（字段名用keyword）
         type: z.nativeEnum(PermissionType).optional(), // 精确查询type
         access_level: z.nativeEnum(AccessLevel).optional() // 精确查询access_level
