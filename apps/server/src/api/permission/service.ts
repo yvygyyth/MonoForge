@@ -160,7 +160,8 @@ export class PermissionService {
                 if (params.type !== undefined && params.type !== PermissionType.API) {
                     throw new Error('不允许修改 API 权限的 type')
                 }
-                if (params.meta !== undefined) {
+
+                if (params.meta !== undefined && JSON.stringify(params.meta) !== existingPermission.meta) {
                     throw new Error('不允许修改 API 权限的 meta')
                 }
                 // 强制设置为原值，确保不会被更新

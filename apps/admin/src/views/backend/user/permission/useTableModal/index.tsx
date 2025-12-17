@@ -6,7 +6,7 @@ import { ModalForm } from './ModalForm/index'
 import { createPermission, updatePermission } from '@/api/permission'
 
 export const openAddForm = (pid: number | null) => {
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<number | null>((resolve, reject) => {
         const formData = ref<CreatePermissionRequest>({
             name: '',
             type: PermissionType.MENU,
@@ -23,7 +23,7 @@ export const openAddForm = (pid: number | null) => {
                 formData,
                 onConfirm: async (data) => {
                     await createPermission(data)
-                    resolve()
+                    resolve(data.pid)
                     close()
                 },
                 onCancel: () => {
@@ -36,7 +36,7 @@ export const openAddForm = (pid: number | null) => {
 }
 
 export const openEditForm = (row: PermissionNodeResponse) => {
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<number | null>((resolve, reject) => {
         // 解析 meta，如果是字符串则尝试解析为对象
         let meta: CreatePermissionRequest['meta'] = undefined
         if (row.meta) {
@@ -64,7 +64,7 @@ export const openEditForm = (row: PermissionNodeResponse) => {
                 formData,
                 onConfirm: async (data) => {
                     await updatePermission(row.id, data)
-                    resolve()
+                    resolve(data.pid)
                     close()
                 },
                 onCancel: () => {

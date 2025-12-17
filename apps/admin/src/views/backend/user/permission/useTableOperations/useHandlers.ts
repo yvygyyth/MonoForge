@@ -4,13 +4,13 @@ import { eventBus } from '@/utils/eventBus'
 import { REFRESH_LIST_EVENT } from '../constants'
 import type { PermissionNodeResponse } from '@zjasjs/types'
 import { ElMessage, ElMessageBox } from 'element-plus'
-
 export const useHandlers = () => {
     const addChildOk = async (row: PermissionNodeResponse) => {
         try {
-            await openAddForm(row.id)
+            const pid = await openAddForm(row.id)
+            ElMessage.success('添加权限成功')
             // 刷新该节点的子节点列表
-            eventBus.emit(REFRESH_LIST_EVENT, row.id)
+            eventBus.emit(REFRESH_LIST_EVENT, pid)
         } catch (error) {
             // 用户取消操作，静默处理
         }
@@ -18,8 +18,13 @@ export const useHandlers = () => {
 
     const editOk = async (row: PermissionNodeResponse) => {
         try {
-            await openEditForm(row)
+            const pid = await openEditForm(row)
+            ElMessage.success('编辑权限成功')
             // 刷新父节点的子节点列表
+
+            if (pid !== row.pid) {
+                eventBus.emit(REFRESH_LIST_EVENT, pid)
+            }
             eventBus.emit(REFRESH_LIST_EVENT, row.pid)
         } catch (error) {
             // 用户取消操作，静默处理
@@ -38,9 +43,7 @@ export const useHandlers = () => {
             // 刷新父节点的子节点列表
             eventBus.emit(REFRESH_LIST_EVENT, row.pid)
         } catch (error: any) {
-            if (error !== 'cancel') {
-                ElMessage.error(error?.message || '删除失败')
-            }
+            // 用户取消操作，静默处理
         }
     }
 
