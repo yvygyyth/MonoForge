@@ -1,6 +1,6 @@
 import { ref, h } from 'vue'
-import { ElButton, ElPopconfirm } from 'element-plus'
-import { Plus, Edit, Delete } from '@element-plus/icons-vue'
+import { ElButton, ElPopconfirm, ElIcon } from 'element-plus'
+import { Plus, Edit, Delete, Rank } from '@element-plus/icons-vue'
 import type { PermissionNodeResponse } from '@zjasjs/types'
 import { useHandlers } from './useHandlers'
 
@@ -8,6 +8,12 @@ export const useTableOperations = () => {
     const { addChildOk, editOk, deleteOk } = useHandlers()
 
     const operations = ref([
+        // {
+        //     permission: '拖拽排序',
+        //     render: ({ row }: { row: PermissionNodeResponse }) => {
+        //         return <ElButton type="primary" icon={Rank} />
+        //     }
+        // },
         {
             permission: '添加子权限',
             render: ({ row }: { row: PermissionNodeResponse }) => {

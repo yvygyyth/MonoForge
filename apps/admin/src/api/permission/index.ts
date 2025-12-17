@@ -78,4 +78,12 @@ export const updatePermissionSort = async (data: UpdatePermissionSortRequest) =>
     return result
 }
 
+// 更新权限位置（更新权限的父节点和排序位置）
+export const updatePermissionPosition = async (data: UpdatePermissionSortRequest) => {
+    const result = await idempotentRequestor.put<ApiPromise<PermissionAnyResponse>>('/permissions/sort', data)
+    // 位置更新成功后清除权限树缓存
+    clearPermissionTreeCache()
+    return result
+}
+
 export * from './maps'
