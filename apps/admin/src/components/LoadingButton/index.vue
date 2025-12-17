@@ -24,7 +24,7 @@ const props = defineProps<{
 }>()
 
 const loading = ref(false)
-const injectedLoading = inject<Ref<boolean> | undefined>('submitLoading')
+const injectedLoading = inject<Ref<boolean> | undefined>('submitLoading', undefined)
 const computedLoading = computed(() => injectedLoading?.value ?? loading.value)
 const handleClick = async () => {
     if (loading.value) return

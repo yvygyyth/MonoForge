@@ -5,7 +5,7 @@ import { PermissionType, AccessLevel, Method, MenuType } from '@zjasjs/types'
  */
 export const PERMISSION_TYPE_MAP = new Map<PermissionType, string>([
     [PermissionType.MENU, '菜单'],
-    [PermissionType.MODULE, '页面'],
+    [PermissionType.MODULE, '模块'],
     [PermissionType.API, 'API'],
     [PermissionType.ELEMENT, '按钮']
 ])
@@ -16,7 +16,7 @@ export const PERMISSION_TYPE_MAP = new Map<PermissionType, string>([
 export const ACCESS_LEVEL_MAP = new Map<AccessLevel, string>([
     [AccessLevel.PUBLIC, '公开'],
     [AccessLevel.PROTECTED, '登录'],
-    [AccessLevel.PRIVATE, '权限']
+    [AccessLevel.PRIVATE, '鉴权']
 ])
 
 /**

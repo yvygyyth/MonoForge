@@ -1,4 +1,4 @@
-import { createVNode, render, type VNode, type ExtractPropTypes } from 'vue'
+import { createVNode, render, type ExtractPropTypes } from 'vue'
 import { ElDialog } from 'element-plus' // 正确的导入方式
 import type { DialogProps } from 'element-plus'
 import { singleton } from 'arg-singleton'

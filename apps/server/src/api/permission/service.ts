@@ -8,6 +8,7 @@ import type {
     GetPermissionsListRequest,
     UpdatePermissionSortRequest
 } from '@zjasjs/types'
+import { PermissionType } from '@zjasjs/types'
 import { PermissionRepository } from '@/api/permission/repository'
 import { logger } from '@/server'
 import { Events, eventManager } from '@/common/utils/eventManager'
@@ -127,8 +128,8 @@ export class PermissionService {
     public validateCreatePermissionParams(params: CreatePermissionRequest): CreatePermissionRequest {
         try {
             // 创建操作：如果type为3，则直接报错
-            if ('type' in params && params.type === 3) {
-                throw new Error('Cannot create permission with type 3')
+            if ('type' in params && params.type === PermissionType.API) {
+                throw new Error('Cannot create permission with type API')
             }
 
             return params
@@ -143,25 +144,47 @@ export class PermissionService {
      */
     public validateUpdatePermissionParams(params: UpdatePermissionRequest): UpdatePermissionRequest {
         try {
-            if (params.type === 3) {
-                const existingPermission = this.permissionRepository.findPermissionById(params.id)
-                if (!existingPermission) {
-                    throw new Error('权限不存在，请检查权限ID')
-                }
-                // 如果提供了access_level，验证它是否在允许的范围内
-                if (params.access_level !== undefined) {
-                    const allowedMask = existingPermission.allowed_access_levels
+            // 获取现有权限信息
+            const existingPermission = this.permissionRepository.findPermissionById(params.id)
+            if (!existingPermission) {
+                throw new Error('权限不存在，请检查权限ID')
+            }
 
-                    // 验证access_level是否在允许的范围内
-                    if (!(params.access_level & allowedMask)) {
-                        throw new Error(
-                            `Access level ${params.access_level} is not allowed. Allowed access levels: ${allowedMask}`
-                        )
+            // 不允许创建 type === 3 的权限（通过更新操作）
+            if (params.type === PermissionType.API && existingPermission.type !== PermissionType.API) {
+                throw new Error('不允许创建 API 类型权限')
+            }
+
+            // 如果现有权限是 API 类型（type === 3），不允许修改 type 和 meta
+            if (existingPermission.type === PermissionType.API) {
+                if (params.type !== undefined && params.type !== PermissionType.API) {
+                    throw new Error('不允许修改 API 权限的 type')
+                }
+                if (params.meta !== undefined) {
+                    throw new Error('不允许修改 API 权限的 meta')
+                }
+                // 强制设置为原值，确保不会被更新
+                let originalMeta: any = undefined
+                if (existingPermission.meta) {
+                    try {
+                        originalMeta = JSON.parse(existingPermission.meta)
+                    } catch {
+                        originalMeta = undefined
                     }
                 }
-
-                // 如果现有权限类型为3，只保留id和name字段，过滤其他属性
-                return params
+                const result = {
+                    ...params,
+                    type: PermissionType.API,
+                    meta: originalMeta
+                }
+                // 验证 access_level 是否在允许的范围内
+                const allowedMask = existingPermission.allowed_access_levels
+                if (!(result.access_level & allowedMask)) {
+                    throw new Error(
+                        `安全等级 ${result.access_level} 不在允许的范围内，允许的安全等级为：${allowedMask}`
+                    )
+                }
+                return result
             }
 
             return params
@@ -214,22 +237,28 @@ export class PermissionService {
 
     /**
      * 删除权限
+     * 业务层判断：如果是 API 权限或存在子节点则不允许删除
      */
     deletePermission(id: number): boolean {
         try {
-            // 检查权限是否存在
+            // 获取权限信息以检查类型
             const permission = this.permissionRepository.findPermissionById(id)
             if (!permission) {
                 throw new Error('Permission not found')
             }
 
-            // 检查是否有子权限，如果有则不允许删除
+            // 业务层判断：如果是 API 权限则不允许删除
+            if (permission.type === PermissionType.API) {
+                throw new Error('不允许删除 API 权限')
+            }
+
+            // 业务层判断：检查是否有子权限，如果有则不允许删除
             const hasChildren = this.permissionRepository.hasChildPermissions(id)
             if (hasChildren) {
                 throw new Error('请先删除子权限')
             }
 
-            // 删除权限（将子权限的pid置空，自动删除相关的角色权限关系）
+            // 调用 repository 层删除权限（repository 层会递归删除所有子节点）
             const success = this.permissionRepository.deletePermission(id)
             if (!success) {
                 throw new Error('Failed to delete permission')

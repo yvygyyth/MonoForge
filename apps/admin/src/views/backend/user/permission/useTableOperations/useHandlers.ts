@@ -1,4 +1,4 @@
-import { openAddForm } from '../useTableModal'
+import { openAddForm, openEditForm } from '../useTableModal'
 import { deletePermission } from '@/api/permission'
 import { eventBus } from '@/utils/eventBus'
 import { REFRESH_LIST_EVENT } from '../constants'
@@ -8,8 +8,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 export const useHandlers = () => {
     const addChildOk = async (row: PermissionNodeResponse) => {
         try {
-            await openAddForm({ pid: row.id })
-            eventBus.emit(REFRESH_LIST_EVENT)
+            await openAddForm(row.id)
+            // 刷新该节点的子节点列表
+            eventBus.emit(REFRESH_LIST_EVENT, row.id)
         } catch (error) {
             // 用户取消操作，静默处理
         }
@@ -17,8 +18,9 @@ export const useHandlers = () => {
 
     const editOk = async (row: PermissionNodeResponse) => {
         try {
-            await openAddForm(row)
-            eventBus.emit(REFRESH_LIST_EVENT)
+            await openEditForm(row)
+            // 刷新父节点的子节点列表
+            eventBus.emit(REFRESH_LIST_EVENT, row.pid)
         } catch (error) {
             // 用户取消操作，静默处理
         }
@@ -33,7 +35,8 @@ export const useHandlers = () => {
             })
             await deletePermission(row.id)
             ElMessage.success('删除成功')
-            eventBus.emit(REFRESH_LIST_EVENT)
+            // 刷新父节点的子节点列表
+            eventBus.emit(REFRESH_LIST_EVENT, row.pid)
         } catch (error: any) {
             if (error !== 'cancel') {
                 ElMessage.error(error?.message || '删除失败')

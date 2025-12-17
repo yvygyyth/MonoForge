@@ -252,7 +252,7 @@ function httpErrorStatusHandle(error: any) {
                 message = i18n.global.t('axios.The same data already exists in the system!')
                 break
             case 500:
-                message = i18n.global.t('axios.Server internal error!')
+                message = i18n.global.t('axios.Server internal error!') + error.response.data.msg
                 break
             case 501:
                 message = i18n.global.t('axios.Service not implemented!')

@@ -13,18 +13,21 @@
                 />
             </el-select>
         </el-form-item>
-        <!-- <el-form-item label="父权限ID" prop="pid">
-            <el-input-number
+        <el-form-item label="父权限ID" prop="pid">
+            <el-tree-select
                 v-model="formData.pid"
-                :min="0"
-                :precision="0"
-                placeholder="请输入父权限ID，留空表示根权限"
-                style="width: 100%"
+                node-key="id"
                 clearable
+                placeholder="请选择父权限, 不选择则创建顶级权限"
+                :props="{ label: 'name', children: 'children' }"
+                :check-strictly="true"
+                :data="permissionTree.value"
+                :render-after-expand="false"
+                :style="{ width: '100%' }"
             />
-        </el-form-item> -->
+        </el-form-item>
         <el-form-item label="排序" prop="sort">
-            <el-input-number v-model="formData.sort" :precision="0" placeholder="请输入排序值" style="width: 100%" />
+            <el-input-number v-model="formData.sort" placeholder="请输入排序值" style="width: 100%" />
         </el-form-item>
         <el-form-item label="访问级别" prop="access_level">
             <el-select v-model="formData.access_level" placeholder="请选择访问级别" clearable style="width: 100%">
@@ -40,14 +43,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive, type PropType } from 'vue'
+import { ref, computed, type PropType } from 'vue'
 import type { FormInstance } from 'element-plus'
-import type { CreatePermissionRequest } from '@zjasjs/types'
+import type { CreatePermissionRequest, PermissionTreeResponse } from '@zjasjs/types'
 import { PERMISSION_TYPE_MAP, ACCESS_LEVEL_MAP } from '@/api/permission/maps'
 import { mapToLabelValueArray, traverseMap } from '@/utils/mapTrans'
-import { PermissionType, AccessLevel, AllowedAccessLevels } from '@zjasjs/types'
+import { AllowedAccessLevels } from '@zjasjs/types'
 import { rules } from './rules'
 import { useVModel } from '@vueuse/core'
+import { useAsyncRequestRef } from '@/hooks/useAsyncRequestRef'
+import { getPermissionTree } from '@/api/permission'
 
 const props = defineProps({
     allowedAccessLevels: {
@@ -61,8 +66,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits<{
-    submit: [data: CreatePermissionRequest]
-    cancel: []
+    'update:formData': [value: CreatePermissionRequest]
 }>()
 
 const formRef = ref<FormInstance>()
@@ -70,6 +74,11 @@ const formRef = ref<FormInstance>()
 const formData = useVModel(props, 'formData', emit)
 
 const permissionTypeOptions = mapToLabelValueArray(PERMISSION_TYPE_MAP)
+const permissionTree = useAsyncRequestRef(async () => {
+    const res = await getPermissionTree()
+    return res.data
+}, [])
+
 const accessLevelOptions = computed(() => {
     return traverseMap(ACCESS_LEVEL_MAP, (key, value) => {
         return {
@@ -80,15 +89,10 @@ const accessLevelOptions = computed(() => {
     })
 })
 
-const handleSubmit = async () => {}
-
-const handleCancel = () => {
-    emit('cancel')
-}
-
 defineExpose({
-    formData,
-    formRef
+    validate: async () => {
+        return await formRef.value?.validate()
+    }
 })
 </script>
 
