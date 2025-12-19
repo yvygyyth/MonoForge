@@ -5,7 +5,6 @@ import type {
     CreatePermissionRequest,
     UpdatePermissionRequest,
     GetPermissionNodesRequest,
-    GetPermissionsListRequest,
     UpdatePermissionSortRequest
 } from '@zjasjs/types'
 import { PermissionType } from '@zjasjs/types'

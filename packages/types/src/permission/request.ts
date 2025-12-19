@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PermissionType, AccessLevel, MenuType } from './enums'
+import { PermissionType, AccessLevel, MenuType, Enabled } from './enums'
 import { idParamSchema, paginationSchema } from '../common'
 
 /**
@@ -38,6 +38,7 @@ export const PermissionBaseSchema = z.object({
     type: z.nativeEnum(PermissionType), // 1=menu,2=page,3=api,4=button...
     pid: z.number().nullable(),
     sort: z.number().optional(), // 排序字段
+    enabled: z.nativeEnum(Enabled),
     access_level: z.nativeEnum(AccessLevel),
     meta: PermissionMetaSchema.optional() // 泛型 meta
 })
@@ -72,7 +73,8 @@ export const GetPermissionNodesRequestSchema = z.object({
         pid: z.number().positive().nullable().optional(), // 父权限ID，不传则返回全部权限, null表示根权限
         keyword: z.string().optional(), // 模糊查询name（字段名用keyword）
         type: z.nativeEnum(PermissionType).optional(), // 精确查询type
-        access_level: z.nativeEnum(AccessLevel).optional() // 精确查询access_level
+        access_level: z.nativeEnum(AccessLevel).optional(), // 精确查询access_level
+        enabled: z.nativeEnum(Enabled).optional() // 精确查询enabled
     })
 })
 
@@ -80,16 +82,6 @@ export const GetPermissionNodesRequestSchema = z.object({
 export const GetPermissionsByIdsRequestSchema = z.object({
     body: z.object({
         ids: z.array(z.number().positive()).min(1) // 权限ID数组，至少包含一个ID
-    })
-})
-
-// 权限列表查询请求 Schema
-export const GetPermissionsListRequestSchema = z.object({
-    body: z.object({
-        type: z.number().optional(), // 权限类型（可选）
-        name: z.string().optional(), // 权限名称搜索（可选）
-        access_level: z.nativeEnum(AccessLevel).optional(), // 访问级别（可选）
-        ...paginationSchema.shape
     })
 })
 
@@ -115,5 +107,4 @@ export type CreatePermissionRequest = z.infer<typeof CreatePermissionRequestSche
 export type UpdatePermissionRequest = z.infer<typeof UpdatePermissionRequestSchema>
 export type GetPermissionNodesRequest = z.infer<typeof GetPermissionNodesRequestSchema.shape.body>
 export type GetPermissionsByIdsRequest = z.infer<typeof GetPermissionsByIdsRequestSchema.shape.body>
-export type GetPermissionsListRequest = z.infer<typeof GetPermissionsListRequestSchema.shape.body>
 export type UpdatePermissionSortRequest = z.infer<typeof UpdatePermissionSortRequestSchema.shape.body>

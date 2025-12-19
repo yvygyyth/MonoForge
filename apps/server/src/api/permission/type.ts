@@ -1,4 +1,4 @@
-import type { PermissionType, AccessLevel, CreatePermissionRequest } from '@zjasjs/types'
+import type { PermissionType, AccessLevel, CreatePermissionRequest, Enabled } from '@zjasjs/types'
 
 export interface PermissionDb {
     /** 权限ID */
@@ -13,6 +13,8 @@ export interface PermissionDb {
     pid: number | null
     /** 排序字段 */
     sort: number
+    /** 是否启用 */
+    enabled: Enabled
     /** 访问级别：1=public, 2=protected, 4=private */
     access_level: AccessLevel
     /** 允许的访问级别（位掩码） */

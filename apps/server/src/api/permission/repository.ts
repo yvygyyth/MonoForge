@@ -1,5 +1,5 @@
-import type { UpdatePermissionRequest, GetPermissionNodesRequest, GetPermissionsListRequest } from '@zjasjs/types'
-import { QueryBuilder, type PaginatedResult } from '@/common/utils/db/queryBuilder'
+import type { UpdatePermissionRequest, GetPermissionNodesRequest } from '@zjasjs/types'
+import { QueryBuilder } from '@/common/utils/db/queryBuilder'
 import { db } from '@/db'
 import type { PermissionDb, PermissionInsertRow, PermissionUpdateSortRow } from './type'
 
@@ -48,6 +48,9 @@ export class PermissionRepository {
         // 精确查询access_level
         queryBuilder.eq('access_level', params.access_level)
 
+        // 精确查询enabled
+        queryBuilder.eq('enabled', params.enabled)
+
         const rows = queryBuilder.orderBy('sort ASC', 'id ASC').execute()
         return rows
     }
@@ -94,10 +97,11 @@ export class PermissionRepository {
         const metaJson = Object.keys(metaObj).length > 0 ? JSON.stringify(metaObj) : null
 
         // sort 字段：如果提供了就使用，否则使用数据库默认值 0
+        // enabled 字段：如果提供了就使用，否则使用数据库默认值 Enabled.ENABLED
         // 使用 COALESCE 让数据库处理默认值，或者直接传值
         const stmt = db.prepare(`
-            INSERT INTO permissions (id, name, type, meta, pid, sort, access_level, allowed_access_levels)
-            VALUES (?, ?, ?, ?, ?, COALESCE(?, 0), ?, ?)
+            INSERT INTO permissions (id, name, type, meta, pid, sort, enabled, access_level, allowed_access_levels)
+            VALUES (?, ?, ?, ?, ?, COALESCE(?, 0), COALESCE(?, 1), ?, ?)
             RETURNING *
         `)
 
@@ -108,6 +112,7 @@ export class PermissionRepository {
             metaJson,
             params.pid, // pid 现在是必传的，类型为 number | null
             params.sort, // undefined 会被转换为 NULL，COALESCE 会使用 0
+            params.enabled, // undefined 会被转换为 NULL，COALESCE 会使用 1 (Enabled.ENABLED)
             params.access_level,
             params.allowed_access_levels
         ) as PermissionDb
@@ -128,6 +133,7 @@ export class PermissionRepository {
         const metaJson = Object.keys(metaObj).length > 0 ? JSON.stringify(metaObj) : null
 
         // 如果提供了 sort 就更新，否则保持原值（使用 COALESCE 保持原值）
+        // 如果提供了 enabled 就更新，否则保持原值（使用 COALESCE 保持原值）
         const stmt = db.prepare(`
             UPDATE permissions
             SET name = ?,
@@ -135,6 +141,7 @@ export class PermissionRepository {
                 meta = ?,
                 pid = ?,
                 sort = COALESCE(?, sort),
+                enabled = COALESCE(?, enabled),
                 access_level = ?
             WHERE id = ?
             RETURNING *
@@ -146,6 +153,7 @@ export class PermissionRepository {
             metaJson,
             params.pid,
             params.sort, // undefined 会被转换为 NULL，COALESCE 会使用原值 sort
+            params.enabled, // undefined 会被转换为 NULL，COALESCE 会使用原值 enabled
             params.access_level,
             params.id
         ) as PermissionDb

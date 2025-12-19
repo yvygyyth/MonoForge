@@ -1,7 +1,7 @@
 import type { CreatePermissionRequest, PermissionNodeResponse } from '@zjasjs/types'
 import { Modal } from '@/utils/Modal'
 import { ref } from 'vue'
-import { PermissionType, AccessLevel } from '@zjasjs/types'
+import { PermissionType, AccessLevel, Enabled } from '@zjasjs/types'
 import { ModalForm } from './ModalForm/index'
 import { createPermission, updatePermission } from '@/api/permission'
 
@@ -12,6 +12,7 @@ export const openAddForm = (pid: number | null) => {
             type: PermissionType.MENU,
             access_level: AccessLevel.PRIVATE,
             sort: 0,
+            enabled: Enabled.ENABLED,
             pid
         })
 
@@ -53,6 +54,7 @@ export const openEditForm = (row: PermissionNodeResponse) => {
             access_level: row.access_level,
             sort: row.sort,
             pid: row.pid,
+            enabled: row.enabled,
             meta
         })
 

@@ -32,6 +32,12 @@ export enum MenuType {
     IFRAME = 'iframe'
 }
 
+// 是否启用
+export enum Enabled {
+    ENABLED = 1,
+    DISABLED = 0
+}
+
 export enum AllowedAccessLevels {
     PUBLIC_ONLY = AccessLevel.PUBLIC,
     PROTECTED_ONLY = AccessLevel.PROTECTED,

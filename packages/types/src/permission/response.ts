@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PermissionType, AccessLevel, Method, AllowedAccessLevels } from './enums'
+import { PermissionType, AccessLevel, Method, AllowedAccessLevels, Enabled } from './enums'
 
 /**
  * 后端返回给前端的 Zod Schema 和类型定义
@@ -17,6 +17,7 @@ export const PermissionResponseSchema = z.object({
     access_level: z.nativeEnum(AccessLevel),
     allowed_access_levels: z.nativeEnum(AllowedAccessLevels),
     meta: z.string().nullable(), // meta 直接返回字符串，不再解析为对象
+    enabled: z.nativeEnum(Enabled),
     created_at: z.number()
 })
 
