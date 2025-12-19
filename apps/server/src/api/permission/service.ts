@@ -7,7 +7,7 @@ import type {
     GetPermissionNodesRequest,
     UpdatePermissionSortRequest
 } from '@zjasjs/types'
-import { PermissionType } from '@zjasjs/types'
+import { PermissionType, Enabled } from '@zjasjs/types'
 import { PermissionRepository } from '@/api/permission/repository'
 import { logger } from '@/server'
 import { Events, eventManager } from '@/common/utils/eventManager'
@@ -335,7 +335,9 @@ export class PermissionService {
                 return []
             }
 
-            return this.permissionRepository.getPermissionsByIds(uniquePermissionIds)
+            return this.permissionRepository
+                .getPermissionsByIds(uniquePermissionIds)
+                .filter((permission) => permission.enabled === Enabled.ENABLED)
         } catch (ex) {
             const errorMessage = `Error getting permissions by role IDs: ${(ex as Error).message}`
             logger.error(errorMessage)

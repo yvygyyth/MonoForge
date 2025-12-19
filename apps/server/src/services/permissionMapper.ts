@@ -2,6 +2,7 @@ import {
     AccessLevel,
     PermissionType,
     PermissionMetaApiSchema,
+    Enabled,
     type PermissionAnyResponse,
     type RoleResponse
 } from '@zjasjs/types'
@@ -79,9 +80,10 @@ export class PermissionMapper {
         this.publicPermissionIds.clear()
         this.protectedPermissionIds.clear()
 
-        // 获取所有API类型的权限（包括所有访问级别）
+        // 只获取已启用的API类型权限（未启用的权限不应该加入权限映射器）
         const apiPermissions = permissionService.getPermissionNodes({
-            type: PermissionType.API
+            type: PermissionType.API,
+            enabled: Enabled.ENABLED
         })
 
         for (const permission of apiPermissions) {
