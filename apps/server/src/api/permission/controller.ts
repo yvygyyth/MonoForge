@@ -161,6 +161,8 @@ class PermissionController {
 
     /**
      * 获取当前用户所有权限（根据 token 中的角色）
+     * 包括：1. 角色绑定的权限 2. 所有公开和登录权限（PUBLIC 和 PROTECTED）
+     * 使用一次数据库查询，性能更优
      */
     public getMyPermissions: RequestHandler = async (_req: Request, res: Response) => {
         try {
@@ -171,7 +173,10 @@ class PermissionController {
             }
 
             const roleIds = Array.isArray(user.role_ids) ? user.role_ids : []
-            const permissions = permissionService.getPermissionsByRoleIds(roleIds)
+
+            // 一次性获取角色权限和公开/登录权限（已去重）
+            const permissions = permissionService.getMyPermissions(roleIds)
+
             const serviceResponse = ServiceResponse.success('权限列表获取成功', permissions)
             res.status(serviceResponse.code).send(serviceResponse)
         } catch (error) {

@@ -7,7 +7,7 @@ import type {
     GetPermissionNodesRequest,
     UpdatePermissionSortRequest
 } from '@zjasjs/types'
-import { PermissionType, Enabled } from '@zjasjs/types'
+import { PermissionType, Enabled, AccessLevel } from '@zjasjs/types'
 import { PermissionRepository } from '@/api/permission/repository'
 import { logger } from '@/server'
 import { Events, eventManager } from '@/common/utils/eventManager'
@@ -319,26 +319,16 @@ export class PermissionService {
     }
 
     /**
-     * 根据角色ID列表获取完整权限列表
+     * 一次性获取用户的所有权限（角色权限 + 公开/登录权限）
+     * 使用一次数据库查询，性能更优
+     * @param roleIds 角色ID数组
+     * @returns 合并后的权限列表（已去重）
      */
-    getPermissionsByRoleIds(roleIds: number[]): PermissionAnyResponse[] {
+    getMyPermissions(roleIds: number[]): PermissionAnyResponse[] {
         try {
-            if (!roleIds || roleIds.length === 0) {
-                return []
-            }
-
-            const permissionIdSet = permissionMapper.getPermissionIdsByRoleIds(roleIds)
-            const uniquePermissionIds = Array.from(permissionIdSet)
-
-            if (uniquePermissionIds.length === 0) {
-                return []
-            }
-
-            return this.permissionRepository
-                .getPermissionsByIds(uniquePermissionIds)
-                .filter((permission) => permission.enabled === Enabled.ENABLED)
+            return this.permissionRepository.getMyPermissions(roleIds)
         } catch (ex) {
-            const errorMessage = `Error getting permissions by role IDs: ${(ex as Error).message}`
+            const errorMessage = `Error getting my permissions: ${(ex as Error).message}`
             logger.error(errorMessage)
             throw new Error(errorMessage)
         }

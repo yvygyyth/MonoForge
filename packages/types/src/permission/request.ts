@@ -17,7 +17,7 @@ export const PermissionMetaApiSchema = z.object({
 // Menu/Module 字段类型（用于 MENU 和 MODULE 类型）
 export const PermissionMetaMeauSchema = z.object({
     icon: z.string(),
-    component: z.string(),
+    component: z.string().optional(),
     path: z.string(),
     keepAlive: z.boolean(),
     menuType: z.nativeEnum(MenuType)

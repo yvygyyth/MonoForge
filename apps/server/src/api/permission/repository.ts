@@ -246,6 +246,52 @@ export class PermissionRepository {
             stmt.run(update.sort, update.id)
         }
     }
+
+    /**
+     * 获取所有公开和登录权限（PUBLIC 和 PROTECTED）
+     * @returns 所有 access_level 为 PUBLIC(1) 或 PROTECTED(2) 的权限列表
+     */
+    getPublicAndProtectedPermissions(): PermissionDb[] {
+        const rows = new QueryBuilder<PermissionDb>(db, 'permissions')
+            .select('*')
+            .in('access_level', [1, 2]) // PUBLIC = 1, PROTECTED = 2
+            .orderBy('pid ASC', 'sort ASC', 'id ASC')
+            .execute()
+
+        return rows
+    }
+
+    /**
+     * 一次性获取角色权限和公开/登录权限
+     * @param roleIds 角色ID数组
+     * @returns 合并后的权限列表（已去重）
+     */
+    getMyPermissions(roleIds: number[]): PermissionDb[] {
+        if (roleIds.length === 0) {
+            // 如果没有角色，只返回公开和登录权限
+            return this.getPublicAndProtectedPermissions()
+        }
+
+        // 构建角色权限的占位符
+        const placeholders = roleIds.map(() => '?').join(',')
+
+        // 使用 SQL 一次性查询：角色权限 OR 公开/登录权限
+        const sql = `
+            SELECT DISTINCT p.*
+            FROM permissions p
+            WHERE p.enabled = 1
+              AND (
+                p.id IN (SELECT permission_id FROM role_permissions WHERE role_id IN (${placeholders}))
+                OR p.access_level IN (1, 2)
+              )
+            ORDER BY p.pid ASC, p.sort ASC, p.id ASC
+        `
+
+        const stmt = db.prepare(sql)
+        const rows = stmt.all(...roleIds) as PermissionDb[]
+
+        return rows
+    }
 }
 
 export const permissionRepository = new PermissionRepository()

@@ -1,5 +1,8 @@
 <template>
-    <el-form ref="formRef" :model="formData" :rules="dynamicRules" label-width="100px">
+    <el-form ref="formRef" :model="formData" :rules="bindRules" :validate-on-rule-change="false">
+        <el-form-item label="权限编码" prop="code">
+            <el-input v-model="formData.code" placeholder="请输入权限编码" clearable />
+        </el-form-item>
         <el-form-item label="权限名称" prop="name">
             <el-input v-model="formData.name" placeholder="请输入权限名称" clearable />
         </el-form-item>
@@ -10,6 +13,7 @@
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
+                    :disabled="item.disabled"
                 />
             </el-select>
         </el-form-item>
@@ -42,37 +46,25 @@
                 />
             </el-select>
         </el-form-item>
-        <!-- 动态 Meta 表单 -->
-        <template v-if="shouldShowMetaForm">
-            <el-divider content-position="left">扩展信息</el-divider>
-            <ApiMeta
-                v-if="formData.type === PermissionType.API"
-                :model-value="formData.meta as any"
-                @update:model-value="(val: any) => (formData.meta = val)"
-            />
-            <MeauMeta
-                v-else-if="isMenuOrModule"
-                :model-value="formData.meta as any"
-                @update:model-value="(val: any) => (formData.meta = val)"
-            />
+        <template v-if="DynamicMetaForm">
+            <DynamicMetaForm v-model="formData.meta" />
         </template>
     </el-form>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, type PropType, watch } from 'vue'
+import { ref, computed, type PropType, watch, onMounted } from 'vue'
 import type { FormInstance } from 'element-plus'
 import type { CreatePermissionRequest } from '@zjasjs/types'
 import { Enabled, PermissionType, MenuType } from '@zjasjs/types'
 import { PERMISSION_TYPE_MAP, ACCESS_LEVEL_MAP } from '@/api/permission/maps'
-import { mapToLabelValueArray, traverseMap } from '@/utils/mapTrans'
+import { traverseMap } from '@/utils/mapTrans'
 import { AllowedAccessLevels } from '@zjasjs/types'
 import { rules } from './rules'
 import { useVModel } from '@vueuse/core'
 import { useAsyncRequestRef } from '@/hooks/useAsyncRequestRef'
 import { getPermissionTree } from '@/api/permission'
-import ApiMeta, { apiMetaRules } from './ApiMeta'
-import MeauMeta, { menuMetaRules } from './MeauMeta'
+import { useDynamicMetaForm } from './useDynamicMetaForm'
 
 const props = defineProps({
     allowedAccessLevels: {
@@ -93,7 +85,17 @@ const formRef = ref<FormInstance>()
 
 const formData = useVModel(props, 'formData', emit)
 
-const permissionTypeOptions = mapToLabelValueArray(PERMISSION_TYPE_MAP)
+const type = computed(() => formData.value.type)
+
+const { dynamicRules, DynamicMetaForm } = useDynamicMetaForm(type)
+
+const permissionTypeOptions = traverseMap(PERMISSION_TYPE_MAP, (key, value) => {
+    return {
+        label: value,
+        value: key,
+        disabled: key === PermissionType.API
+    }
+})
 const permissionTree = useAsyncRequestRef(async () => {
     const res = await getPermissionTree()
     return res.data
@@ -109,58 +111,22 @@ const accessLevelOptions = computed(() => {
     })
 })
 
-// 判断是否显示 Meta 表单
-const shouldShowMetaForm = computed(() => {
-    return (
-        formData.value.type === PermissionType.API ||
-        formData.value.type === PermissionType.MENU ||
-        formData.value.type === PermissionType.MODULE
-    )
-})
-
-// 判断是否为菜单或模块类型
-const isMenuOrModule = computed(() => {
-    return formData.value.type === PermissionType.MENU || formData.value.type === PermissionType.MODULE
-})
-
-// 动态合并验证规则
-const dynamicRules = computed(() => {
-    const baseRules = { ...rules }
-    if (formData.value.type === PermissionType.API) {
-        return { ...baseRules, ...apiMetaRules }
-    } else if (isMenuOrModule.value) {
-        return { ...baseRules, ...menuMetaRules }
+const bindRules = computed(() => {
+    return {
+        ...rules,
+        ...dynamicRules.value
     }
-    return baseRules
 })
-
-// 监听权限类型变化，清空或初始化 meta
-watch(
-    () => formData.value.type,
-    (newType, oldType) => {
-        if (newType !== oldType) {
-            if (newType === PermissionType.API) {
-                formData.value.meta = { method: '', route: '' }
-            } else if (newType === PermissionType.MENU || newType === PermissionType.MODULE) {
-                formData.value.meta = {
-                    icon: '',
-                    component: '',
-                    path: '',
-                    keepAlive: false,
-                    menuType: MenuType.TAB
-                }
-            } else {
-                formData.value.meta = undefined
-            }
-        }
-    }
-)
 
 defineExpose({
     validate: async () => {
         return await formRef.value?.validate()
     }
 })
+
+// onMounted(() => {
+//     permissionTree.refresh()
+// })
 </script>
 
 <style scoped lang="scss">

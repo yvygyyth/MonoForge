@@ -2,8 +2,8 @@ import type { RouteRecordRaw } from 'vue-router'
 import { MenuType } from '@zjasjs/types'
 
 const user: RouteRecordRaw = {
-    path: 'user',
-    name: 'user-group',
+    path: 'auth',
+    name: 'auth',
     meta: {
         title: '权限管理',
         icon: 'fa fa-group',

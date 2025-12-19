@@ -9,6 +9,7 @@ export const openAddForm = (pid: number | null) => {
     return new Promise<number | null>((resolve, reject) => {
         const formData = ref<CreatePermissionRequest>({
             name: '',
+            code: '',
             type: PermissionType.MENU,
             access_level: AccessLevel.PRIVATE,
             sort: 0,
@@ -50,6 +51,7 @@ export const openEditForm = (row: PermissionNodeResponse) => {
 
         const formData = ref<CreatePermissionRequest>({
             name: row.name,
+            code: row.code,
             type: row.type,
             access_level: row.access_level,
             sort: row.sort,

@@ -95,7 +95,6 @@ export default defineComponent({
 
 export const menuMetaRules: FormRules = {
     'meta.icon': [{ required: false, message: '请输入图标名称', trigger: 'blur' }],
-    'meta.component': [{ required: true, message: '请输入组件路径', trigger: 'blur' }],
     'meta.path': [{ required: true, message: '请输入路由路径', trigger: 'blur' }],
     'meta.menuType': [{ required: true, message: '请选择菜单类型', trigger: 'change' }],
     'meta.keepAlive': [{ required: false }]
