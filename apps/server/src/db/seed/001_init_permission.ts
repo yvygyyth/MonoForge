@@ -7,6 +7,9 @@ import { Enabled } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
 import { Method, PermissionType, AccessLevel, PermissionMetaApiSchema } from '@zjasjs/types'
 import { generatePermissionCode } from '@/services/permissionMapper'
+import { QueryBuilder } from '@/common/utils/db/queryBuilder'
+import { db } from '@/db'
+import type { PermissionDb } from '@/api/permission/type'
 
 interface RouteInfo {
     path: string
@@ -24,6 +27,10 @@ export const initPermissionSeed = (app: Express): number[] => {
     const existingApiPermissions = permissionService.getPermissionNodes({
         type: PermissionType.API
     })
+
+    // 检查 API 权限是否为空（只有在 API 权限为空时才创建模块权限）
+    // 这个检查需要在删除操作之前进行，因为删除后数组不会自动更新
+    const isApiPermissionsEmpty = existingApiPermissions.length === 0
 
     // 生成新的权限码集合（用于对比）
     const newPermissionCodes = new Set<string>()
@@ -55,12 +62,12 @@ export const initPermissionSeed = (app: Express): number[] => {
         }
     }
 
-    // 生成并保存新的权限
-    const permissions = generatePermissionsFromRoutes(allRoutes)
+    // 生成并保存新的权限（传入 API 权限是否为空的标志）
+    const permissions = generatePermissionsFromRoutes(allRoutes, isApiPermissionsEmpty)
     return Array.from(permissions)
 }
 
-function generatePermissionsFromRoutes(routes: RouteInfo[]): Set<number> {
+function generatePermissionsFromRoutes(routes: RouteInfo[], shouldCreateModules: boolean): Set<number> {
     const permissions: Set<number> = new Set()
     const filteredRoutes = routes.filter((route) => !shouldSkipRoute(route.path))
 
@@ -70,14 +77,22 @@ function generatePermissionsFromRoutes(routes: RouteInfo[]): Set<number> {
         const module = extractModuleFromPath(route.path)
 
         if (module && !modulePermissions[module]) {
-            const modulePermissionId = createModulePermission(module)
+            // 只有在 API 权限为空时才创建模块权限，否则只查找现有的
+            const modulePermissionId = shouldCreateModules
+                ? createModulePermission(module)
+                : findModulePermission(module)
+
             if (modulePermissionId) {
                 modulePermissions[module] = modulePermissionId
-                permissions.add(modulePermissionId)
+                // 只有新创建的模块权限才添加到返回集合中
+                if (shouldCreateModules) {
+                    permissions.add(modulePermissionId)
+                }
             }
         }
 
-        const parentId = module ? modulePermissions[module] : null
+        // 如果找不到模块权限，parentId 为 null（挂载到根节点）
+        const parentId = module && modulePermissions[module] ? modulePermissions[module] : null
 
         for (const method of route.methods) {
             const permissionId = createPermissionForRoute(route.path, method, parentId)
@@ -87,22 +102,28 @@ function generatePermissionsFromRoutes(routes: RouteInfo[]): Set<number> {
     return permissions
 }
 
+/**
+ * 创建模块权限（仅在 API 权限为空时调用）
+ * 如果已存在则返回现有权限的 ID
+ */
 function createModulePermission(module: string): number | null {
     const moduleName = `${module}_module`
-    // 根据模块名称查找对应的模块权限
-    const existingPermissions = permissionService.getPermissionNodes({
-        type: PermissionType.MODULE,
-        keyword: moduleName
-    })
-    // 精确匹配模块名称
-    const existingPermission = existingPermissions.find((p) => p.name === moduleName)
+    const moduleCode = `module_${module}` // 模块权限编码
+
+    // 根据 code 字段查找对应的模块权限（code 是唯一的，更可靠）
+    const existingPermission = new QueryBuilder<PermissionDb>(db, 'permissions')
+        .select('*')
+        .eq('code', moduleCode)
+        .eq('type', PermissionType.MODULE)
+        .execute()[0]
+
     if (existingPermission) {
         return existingPermission.id
     }
 
     const permissionParams: CreatePermissionRequest = {
         name: moduleName,
-        code: `module_${module}`, // 模块权限编码
+        code: moduleCode,
         type: PermissionType.MODULE,
         access_level: AccessLevel.PRIVATE,
         enabled: Enabled.ENABLED,
@@ -111,6 +132,24 @@ function createModulePermission(module: string): number | null {
 
     const createdPermission = permissionService.createPermission(permissionParams)
     return createdPermission.id
+}
+
+/**
+ * 查找现有的模块权限（当 API 权限不为空时调用）
+ * 如果找不到对应 code 的权限，返回 null（API 权限将挂载到根节点）
+ */
+function findModulePermission(module: string): number | null {
+    const moduleCode = `module_${module}` // 模块权限编码
+
+    // 根据 code 字段查找对应的模块权限
+    const existingPermission = new QueryBuilder<PermissionDb>(db, 'permissions')
+        .select('*')
+        .eq('code', moduleCode)
+        .eq('type', PermissionType.MODULE)
+        .execute()[0]
+
+    // 如果找不到，返回 null（API 权限将挂载到根节点）
+    return existingPermission ? existingPermission.id : null
 }
 
 function extractModuleFromPath(path: string): string | null {

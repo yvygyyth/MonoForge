@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express'
 import type { VerifiedPayload } from '@/common/utils/token'
-import { permissionMapper } from '@/services/permissionMapper/permissionMapper'
+import { permissionMapper } from '@/services/permissionMapper'
 import { logger } from '@/server'
 import { ServiceResponse } from '@/common/models/serviceResponse'
 

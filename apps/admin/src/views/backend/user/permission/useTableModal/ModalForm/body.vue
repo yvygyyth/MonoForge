@@ -1,5 +1,5 @@
 <template>
-    <el-form ref="formRef" :model="formData" :rules="rules" label-width="100px">
+    <el-form ref="formRef" :model="formData" :rules="dynamicRules" label-width="100px">
         <el-form-item label="权限名称" prop="name">
             <el-input v-model="formData.name" placeholder="请输入权限名称" clearable />
         </el-form-item>
@@ -42,14 +42,28 @@
                 />
             </el-select>
         </el-form-item>
+        <!-- 动态 Meta 表单 -->
+        <template v-if="shouldShowMetaForm">
+            <el-divider content-position="left">扩展信息</el-divider>
+            <ApiMeta
+                v-if="formData.type === PermissionType.API"
+                :model-value="formData.meta as any"
+                @update:model-value="(val: any) => (formData.meta = val)"
+            />
+            <MeauMeta
+                v-else-if="isMenuOrModule"
+                :model-value="formData.meta as any"
+                @update:model-value="(val: any) => (formData.meta = val)"
+            />
+        </template>
     </el-form>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, type PropType } from 'vue'
+import { ref, computed, type PropType, watch } from 'vue'
 import type { FormInstance } from 'element-plus'
 import type { CreatePermissionRequest } from '@zjasjs/types'
-import { Enabled } from '@zjasjs/types'
+import { Enabled, PermissionType, MenuType } from '@zjasjs/types'
 import { PERMISSION_TYPE_MAP, ACCESS_LEVEL_MAP } from '@/api/permission/maps'
 import { mapToLabelValueArray, traverseMap } from '@/utils/mapTrans'
 import { AllowedAccessLevels } from '@zjasjs/types'
@@ -57,6 +71,8 @@ import { rules } from './rules'
 import { useVModel } from '@vueuse/core'
 import { useAsyncRequestRef } from '@/hooks/useAsyncRequestRef'
 import { getPermissionTree } from '@/api/permission'
+import ApiMeta, { apiMetaRules } from './ApiMeta'
+import MeauMeta, { menuMetaRules } from './MeauMeta'
 
 const props = defineProps({
     allowedAccessLevels: {
@@ -92,6 +108,53 @@ const accessLevelOptions = computed(() => {
         }
     })
 })
+
+// 判断是否显示 Meta 表单
+const shouldShowMetaForm = computed(() => {
+    return (
+        formData.value.type === PermissionType.API ||
+        formData.value.type === PermissionType.MENU ||
+        formData.value.type === PermissionType.MODULE
+    )
+})
+
+// 判断是否为菜单或模块类型
+const isMenuOrModule = computed(() => {
+    return formData.value.type === PermissionType.MENU || formData.value.type === PermissionType.MODULE
+})
+
+// 动态合并验证规则
+const dynamicRules = computed(() => {
+    const baseRules = { ...rules }
+    if (formData.value.type === PermissionType.API) {
+        return { ...baseRules, ...apiMetaRules }
+    } else if (isMenuOrModule.value) {
+        return { ...baseRules, ...menuMetaRules }
+    }
+    return baseRules
+})
+
+// 监听权限类型变化，清空或初始化 meta
+watch(
+    () => formData.value.type,
+    (newType, oldType) => {
+        if (newType !== oldType) {
+            if (newType === PermissionType.API) {
+                formData.value.meta = { method: '', route: '' }
+            } else if (newType === PermissionType.MENU || newType === PermissionType.MODULE) {
+                formData.value.meta = {
+                    icon: '',
+                    component: '',
+                    path: '',
+                    keepAlive: false,
+                    menuType: MenuType.TAB
+                }
+            } else {
+                formData.value.meta = undefined
+            }
+        }
+    }
+)
 
 defineExpose({
     validate: async () => {

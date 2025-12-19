@@ -16,17 +16,17 @@ export const permissionSchema: TableConfig[] = [
                 autoIncrement: true
             },
             {
-                name: 'name',
-                // 权限名称
-                type: SQLiteColumnType.TEXT,
-                notNull: true
-            },
-            {
                 name: 'code',
                 // 权限编码，用户自定义的唯一标识，用于前后端权限匹配（不受数据库重建影响）
                 type: SQLiteColumnType.TEXT,
                 notNull: true,
                 unique: true
+            },
+            {
+                name: 'name',
+                // 权限名称
+                type: SQLiteColumnType.TEXT,
+                notNull: true
             },
             {
                 name: 'type',

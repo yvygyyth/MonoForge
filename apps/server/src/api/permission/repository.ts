@@ -101,7 +101,7 @@ export class PermissionRepository {
         // 使用 COALESCE 让数据库处理默认值，或者直接传值
         const stmt = db.prepare(`
             INSERT INTO permissions (id, name, code, type, meta, pid, sort, enabled, access_level, allowed_access_levels)
-            VALUES (?, ?, ?, ?, ?, COALESCE(?, 0), COALESCE(?, 1), ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, COALESCE(?, 0), COALESCE(?, 1), ?, ?)
             RETURNING *
         `)
 
@@ -111,7 +111,7 @@ export class PermissionRepository {
             params.code,
             params.type,
             metaJson,
-            params.pid, // pid 现在是必传的，类型为 number | null
+            params.pid, // pid 可以是 number | null，null 表示根节点
             params.sort, // undefined 会被转换为 NULL，COALESCE 会使用 0
             params.enabled, // undefined 会被转换为 NULL，COALESCE 会使用 1 (Enabled.ENABLED)
             params.access_level,
