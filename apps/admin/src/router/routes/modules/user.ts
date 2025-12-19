@@ -13,7 +13,7 @@ const user: RouteRecordRaw = {
         {
             path: 'user',
             name: 'user',
-            component: () => import('@/views/backend/user/user/index.vue'),
+            component: () => import('@/views/backend/auth/user/index.vue'),
             meta: {
                 title: '用户管理',
                 icon: '',
@@ -23,7 +23,7 @@ const user: RouteRecordRaw = {
         {
             path: 'role',
             name: 'role',
-            component: () => import('@/views/backend/user/role/index.vue'),
+            component: () => import('@/views/backend/auth/role/index.vue'),
             meta: {
                 title: '角色管理',
                 icon: '',
@@ -33,7 +33,7 @@ const user: RouteRecordRaw = {
         {
             path: 'permission',
             name: 'permission',
-            component: () => import('@/views/backend/user/permission/index.vue'),
+            component: () => import('@/views/backend/auth/permission/index.vue'),
             meta: {
                 title: '权限管理',
                 icon: '',
