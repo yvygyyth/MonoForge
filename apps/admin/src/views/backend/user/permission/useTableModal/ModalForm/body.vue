@@ -26,6 +26,9 @@
                 :style="{ width: '100%' }"
             />
         </el-form-item>
+        <el-form-item label="是否启用" prop="enabled">
+            <el-switch v-model="formData.enabled" :active-value="Enabled.ENABLED" :inactive-value="Enabled.DISABLED" />
+        </el-form-item>
         <el-form-item label="排序" prop="sort">
             <el-input-number v-model="formData.sort" placeholder="请输入排序值" style="width: 100%" />
         </el-form-item>
@@ -45,7 +48,8 @@
 <script setup lang="ts">
 import { ref, computed, type PropType } from 'vue'
 import type { FormInstance } from 'element-plus'
-import type { CreatePermissionRequest, PermissionTreeResponse } from '@zjasjs/types'
+import type { CreatePermissionRequest } from '@zjasjs/types'
+import { Enabled } from '@zjasjs/types'
 import { PERMISSION_TYPE_MAP, ACCESS_LEVEL_MAP } from '@/api/permission/maps'
 import { mapToLabelValueArray, traverseMap } from '@/utils/mapTrans'
 import { AllowedAccessLevels } from '@zjasjs/types'

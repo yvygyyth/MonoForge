@@ -1,6 +1,6 @@
 import { ref, type Ref } from 'vue'
 import ModalBody from './body.vue'
-import ModalFooter from './Footer.vue'
+import ModalFooter from '@/components/table/Footer/index.vue'
 import type { CreatePermissionRequest } from '@zjasjs/types'
 
 interface ModalFormProps {

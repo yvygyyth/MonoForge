@@ -17,7 +17,8 @@ export const PermissionMetaApiSchema = z.object({
 // UI 字段类型
 export const PermissionMetaUiSchema = z.object({
     icon: z.string(),
-    hidden: z.boolean(),
+    component: z.string(),
+    path: z.string(),
     keepAlive: z.boolean(),
     menuType: z.nativeEnum(MenuType)
 })
