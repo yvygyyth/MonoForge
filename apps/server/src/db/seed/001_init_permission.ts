@@ -3,6 +3,7 @@ import expressListEndpoints from 'express-list-endpoints'
 import { z } from 'zod'
 import { shouldSkipRoute } from './skipPatterns'
 import type { CreatePermissionRequest } from '@zjasjs/types'
+import { Enabled } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
 import { Method, PermissionType, AccessLevel, PermissionMetaApiSchema } from '@zjasjs/types'
 import { generatePermissionCode } from '@/services/permissionMapper'
@@ -101,8 +102,10 @@ function createModulePermission(module: string): number | null {
 
     const permissionParams: CreatePermissionRequest = {
         name: moduleName,
+        code: `module_${module}`, // 模块权限编码
         type: PermissionType.MODULE,
         access_level: AccessLevel.PRIVATE,
+        enabled: Enabled.ENABLED,
         pid: null
     }
 
@@ -144,7 +147,9 @@ function createPermissionForRoute(path: string, method: string, pid: number | nu
     const permissionCode = generatePermissionCode(path, method)
     const permissionParams: CreatePermissionRequest = {
         name: permissionCode,
+        code: permissionCode, // 使用生成的权限编码作为 code
         type: PermissionType.API,
+        enabled: Enabled.ENABLED,
         meta: meta,
         pid: pid,
         access_level: AccessLevel.PRIVATE

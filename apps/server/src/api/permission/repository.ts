@@ -1,7 +1,7 @@
 import type { UpdatePermissionRequest, GetPermissionNodesRequest } from '@zjasjs/types'
 import { QueryBuilder } from '@/common/utils/db/queryBuilder'
 import { db } from '@/db'
-import type { PermissionDb, PermissionInsertRow, PermissionUpdateSortRow } from './type'
+import type { PermissionDb, PermissionInsertRow, PermissionUpdateSortRow, ApiPermissionUpdateRow } from './type'
 
 export class PermissionRepository {
     /**
@@ -100,7 +100,7 @@ export class PermissionRepository {
         // enabled 字段：如果提供了就使用，否则使用数据库默认值 Enabled.ENABLED
         // 使用 COALESCE 让数据库处理默认值，或者直接传值
         const stmt = db.prepare(`
-            INSERT INTO permissions (id, name, type, meta, pid, sort, enabled, access_level, allowed_access_levels)
+            INSERT INTO permissions (id, name, code, type, meta, pid, sort, enabled, access_level, allowed_access_levels)
             VALUES (?, ?, ?, ?, ?, COALESCE(?, 0), COALESCE(?, 1), ?, ?)
             RETURNING *
         `)
@@ -108,6 +108,7 @@ export class PermissionRepository {
         const row = stmt.get(
             null,
             params.name,
+            params.code,
             params.type,
             metaJson,
             params.pid, // pid 现在是必传的，类型为 number | null
@@ -122,7 +123,7 @@ export class PermissionRepository {
 
     /**
      * 更新权限
-     * 直接更新 name, type, meta, pid, access_level 字段
+     * 直接更新 name, code, type, meta, pid, access_level 字段
      */
     updatePermission(params: UpdatePermissionRequest): PermissionDb {
         // 构建 meta JSON 对象
@@ -137,6 +138,7 @@ export class PermissionRepository {
         const stmt = db.prepare(`
             UPDATE permissions
             SET name = ?,
+                code = ?,
                 type = ?,
                 meta = ?,
                 pid = ?,
@@ -149,6 +151,7 @@ export class PermissionRepository {
 
         const row = stmt.get(
             params.name,
+            params.code,
             params.type,
             metaJson,
             params.pid,
@@ -157,6 +160,34 @@ export class PermissionRepository {
             params.access_level,
             params.id
         ) as PermissionDb
+
+        return row
+    }
+
+    /**
+     * 更新 API 类型权限（type = 3）
+     * 只更新允许修改的字段：name, enabled, access_level, sort, pid
+     * 不更新 type, meta, code（这些字段保持不变）
+     */
+    updateApiPermission(params: ApiPermissionUpdateRow): PermissionDb {
+        const stmt = db.prepare(`
+            UPDATE permissions
+            SET name = COALESCE(?, name),
+                enabled = COALESCE(?, enabled),
+                access_level = COALESCE(?, access_level),
+                sort = COALESCE(?, sort),
+                pid = COALESCE(?, pid)
+            WHERE id = ? AND type = 3
+            RETURNING *
+        `)
+
+        const row = stmt.get(params.name, params.enabled, params.access_level, params.sort, params.pid, params.id) as
+            | PermissionDb
+            | undefined
+
+        if (!row) {
+            throw new Error('API 权限不存在或更新失败')
+        }
 
         return row
     }

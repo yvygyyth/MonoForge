@@ -1,10 +1,18 @@
-import type { PermissionType, AccessLevel, CreatePermissionRequest, Enabled } from '@zjasjs/types'
+import type {
+    PermissionType,
+    AccessLevel,
+    CreatePermissionRequest,
+    UpdatePermissionRequest,
+    Enabled
+} from '@zjasjs/types'
 
 export interface PermissionDb {
     /** 权限ID */
     id: number
     /** 权限名称 */
     name: string
+    /** 权限编码，用户自定义的唯一标识 */
+    code: string
     /** 权限类型：1=menu, 2=module, 3=api, 4=element */
     type: PermissionType
     /** Meta 信息（JSON 字符串，存储格式） */
@@ -35,3 +43,13 @@ export interface PermissionUpdateSortRow {
     id: number
     sort: number
 }
+
+/**
+ * API 类型权限更新参数
+ * 从 UpdatePermissionRequest 中提取允许更新的字段：id, name, enabled, access_level, sort, pid
+ * 排除不允许更新的字段：type, meta, code
+ */
+export type ApiPermissionUpdateRow = Pick<
+    UpdatePermissionRequest,
+    'id' | 'name' | 'enabled' | 'access_level' | 'sort' | 'pid'
+>

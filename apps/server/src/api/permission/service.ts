@@ -11,7 +11,7 @@ import { PermissionType, Enabled } from '@zjasjs/types'
 import { PermissionRepository } from '@/api/permission/repository'
 import { logger } from '@/server'
 import { Events, eventManager } from '@/common/utils/eventManager'
-import { getAllowedAccessLevels, downgradeAccessLevel } from './permissionRules'
+import { getAllowedAccessLevels, downgradeAccessLevel } from '../../services/permissionMapper/permissionRules'
 import { permissionMapper } from '@/services/permissionMapper'
 
 /**
@@ -128,7 +128,7 @@ export class PermissionService {
         try {
             // 创建操作：如果type为3，则直接报错
             if ('type' in params && params.type === PermissionType.API) {
-                throw new Error('Cannot create permission with type API')
+                throw new Error('不能创建API类型权限')
             }
 
             return params
@@ -154,7 +154,7 @@ export class PermissionService {
                 throw new Error('不允许创建 API 类型权限')
             }
 
-            // 如果现有权限是 API 类型（type === 3），不允许修改 type 和 meta
+            // 如果现有权限是 API 类型（type === 3），不允许修改 type、meta 和 code
             if (existingPermission.type === PermissionType.API) {
                 if (params.type !== undefined && params.type !== PermissionType.API) {
                     throw new Error('不允许修改 API 权限的 type')
@@ -163,28 +163,23 @@ export class PermissionService {
                 if (params.meta !== undefined && JSON.stringify(params.meta) !== existingPermission.meta) {
                     throw new Error('不允许修改 API 权限的 meta')
                 }
-                // 强制设置为原值，确保不会被更新
-                let originalMeta: any = undefined
-                if (existingPermission.meta) {
-                    try {
-                        originalMeta = JSON.parse(existingPermission.meta)
-                    } catch {
-                        originalMeta = undefined
-                    }
+
+                // 不允许修改 API 权限的 code
+                const requestCode = params.code
+                if (requestCode !== undefined && requestCode !== existingPermission.code) {
+                    throw new Error('不允许修改 API 权限的 code 字段')
                 }
-                const result = {
-                    ...params,
-                    type: PermissionType.API,
-                    meta: originalMeta
-                }
+
                 // 验证 access_level 是否在允许的范围内
                 const allowedMask = existingPermission.allowed_access_levels
-                if (!(result.access_level & allowedMask)) {
+                if (params.access_level !== undefined && !(params.access_level & allowedMask)) {
                     throw new Error(
-                        `安全等级 ${result.access_level} 不在允许的范围内，允许的安全等级为：${allowedMask}`
+                        `安全等级 ${params.access_level} 不在允许的范围内，允许的安全等级为：${allowedMask}`
                     )
                 }
-                return result
+
+                // API 类型权限直接返回，使用专门的更新方法
+                return params
             }
 
             return params
@@ -201,11 +196,12 @@ export class PermissionService {
         try {
             // 自动计算allowed_access_levels字段
             const allowedAccessLevels = getAllowedAccessLevels(params)
-            params.access_level = downgradeAccessLevel(params.access_level, allowedAccessLevels)
+            const accessLevel = downgradeAccessLevel(params.access_level, allowedAccessLevels)
 
             // 调用repository保存，传入计算好的allowed_access_levels
             const permission = this.permissionRepository.createPermission({
                 ...params,
+                access_level: accessLevel,
                 allowed_access_levels: allowedAccessLevels
             })
 
@@ -223,8 +219,11 @@ export class PermissionService {
      */
     updatePermission(params: UpdatePermissionRequest): PermissionAnyResponse {
         try {
-            // 调用repository保存，传入补齐后的完整字段
-            const updatedPermission = this.permissionRepository.updatePermission(params)
+            // 根据权限类型选择不同的更新方法
+            const updatedPermission =
+                params.type === PermissionType.API
+                    ? this.permissionRepository.updateApiPermission(params)
+                    : this.permissionRepository.updatePermission(params)
 
             eventManager.emit(Events.PERMISSIONS_UPDATED, { permission: updatedPermission })
             return updatedPermission

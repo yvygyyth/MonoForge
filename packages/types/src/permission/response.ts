@@ -11,6 +11,7 @@ import { PermissionType, AccessLevel, Method, AllowedAccessLevels, Enabled } fro
 export const PermissionResponseSchema = z.object({
     id: z.number(),
     name: z.string(),
+    code: z.string(),
     type: z.nativeEnum(PermissionType), // 1=menu,2=page,3=api,4=button...
     pid: z.number().nullable(),
     sort: z.number(), // 排序字段

@@ -22,6 +22,13 @@ export const permissionSchema: TableConfig[] = [
                 notNull: true
             },
             {
+                name: 'code',
+                // 权限编码，用户自定义的唯一标识，用于前后端权限匹配（不受数据库重建影响）
+                type: SQLiteColumnType.TEXT,
+                notNull: true,
+                unique: true
+            },
+            {
                 name: 'type',
                 // 权限类型
                 type: SQLiteColumnType.INTEGER,
@@ -92,6 +99,12 @@ export const permissionSchema: TableConfig[] = [
                 name: 'idx_permissions_sort',
                 table: 'permissions',
                 columns: ['pid', 'sort']
+            },
+            {
+                name: 'idx_permissions_code',
+                table: 'permissions',
+                columns: ['code'],
+                unique: true
             }
         ]
     }

@@ -36,6 +36,7 @@ export const PermissionMetaSchema = z.union([
 // Permission 基础 Schema（用于创建和更新）
 export const PermissionBaseSchema = z.object({
     name: z.string(),
+    code: z.string().min(1), // 权限编码，用户自定义的唯一标识（API 类型如果未传，服务端会自动生成）
     type: z.nativeEnum(PermissionType), // 1=menu,2=page,3=api,4=button...
     pid: z.number().nullable(),
     sort: z.number().optional(), // 排序字段
