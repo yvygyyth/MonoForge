@@ -274,6 +274,32 @@ export class PermissionService {
     }
 
     /**
+     * 强制删除权限（内部使用，跳过业务逻辑检查）
+     * 用于服务器内部操作，如种子脚本清理不再存在的路由权限
+     */
+    forceDeletePermission(id: number): boolean {
+        try {
+            // 检查权限是否存在
+            const permission = this.permissionRepository.findPermissionById(id)
+            if (!permission) {
+                throw new Error('Permission not found')
+            }
+
+            // 直接调用 repository 层删除权限（repository 层会递归删除所有子节点）
+            const success = this.permissionRepository.deletePermission(id)
+            if (!success) {
+                throw new Error('Failed to delete permission')
+            }
+            eventManager.emit(Events.PERMISSIONS_DELETED, { permissionId: id })
+            return true
+        } catch (ex) {
+            const errorMessage = `Error force deleting permission with id ${id}: ${(ex as Error).message}`
+            logger.error(errorMessage)
+            throw new Error(errorMessage)
+        }
+    }
+
+    /**
      * 批量获取权限（根据ID数组）
      */
     getPermissionsByIds(ids: number[]): PermissionAnyResponse[] {
@@ -325,9 +351,8 @@ export class PermissionService {
         try {
             const { id, pid, position } = params
 
-            // 1. 获取该pid下的所有兄弟节点（排除当前节点）
-            // pid 为 null 时转换为 undefined（表示查询根节点）
-            const siblings = this.permissionRepository.getPermissionNodesByParentId({ pid: pid ?? undefined })
+            // 1. 获取该pid下的所有兄弟节点
+            const siblings = this.permissionRepository.getPermissionNodesByParentId({ pid })
 
             // 2. 根据position计算新的sort值
             let newSort: number
@@ -359,7 +384,7 @@ export class PermissionService {
             }
 
             // 3. 更新节点的pid和sort
-            const updatedPermission = this.permissionRepository.updatePermissionPidAndSort(params.id, pid, newSort)
+            const updatedPermission = this.permissionRepository.updatePermissionPidAndSort(id, pid, newSort)
 
             // 排序更新不触发权限更新事件，因为权限内容本身没有变化
             return updatedPermission

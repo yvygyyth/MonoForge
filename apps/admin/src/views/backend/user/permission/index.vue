@@ -7,10 +7,10 @@
             v-loading="permissionTree.loading"
             :data="permissionTree.value"
             row-key="id"
+            :row-class-name="createRowClassName"
             lazy
             :load="load"
             :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-            default-expand-all
         >
             <el-table-column
                 v-for="(column, index) in rendererColumns"
@@ -32,6 +32,9 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { eventBus } from '@/utils/eventBus'
 import { REFRESH_LIST_EVENT, defaultSearchForm } from './constants'
 import type { TableInstance } from 'element-plus'
+import { useDragSort } from './useDragSort'
+import { useRowAttributes } from './useRowAttributes'
+import { createRowClassName } from './useTableConfig'
 
 defineOptions({
     name: 'user/permission'
@@ -82,8 +85,15 @@ const handleRefresh = (pid?: unknown) => {
     refreshList(pid as number | null | undefined)
 }
 
+const { initDragSort } = useDragSort(tableRef, permissionTree, refreshList)
+
+// 监听 permissionTree 变化，自动给表格行添加属性
+useRowAttributes(tableRef, permissionTree)
+
 onMounted(() => {
     eventBus.on(REFRESH_LIST_EVENT, handleRefresh)
+    // 初始化拖拽排序
+    initDragSort()
 })
 
 onUnmounted(() => {
@@ -91,4 +101,19 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+// 拖拽排序按钮样式
+:deep(.table-row-weigh-sort) {
+    cursor: move;
+
+    &:hover {
+        opacity: 0.8;
+    }
+}
+
+// 拖拽时的行样式
+:deep(.ba-table-row) {
+    opacity: 0.5;
+    background-color: var(--el-color-primary-light-9);
+}
+</style>

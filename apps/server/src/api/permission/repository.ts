@@ -153,13 +153,13 @@ export class PermissionRepository {
         return row
     }
     /**
-     * 递归删除权限及其所有子节点
-     * 先删除所有子节点，再删除当前节点
+     * 删除权限
+     * 将子节点的 pid 设置为 null（变成根节点），然后删除当前节点
      */
     deletePermission(id: number): boolean {
         const transaction = db.transaction(() => {
-            // 递归删除所有子节点
-            this.deleteChildPermissions(id)
+            // 将所有子节点的 pid 设置为 null（变成根节点）
+            db.prepare(`UPDATE permissions SET pid = NULL WHERE pid = ?`).run(id)
 
             // 删除权限本身，role_permissions 会自动级联删除
             const result = db.prepare(`DELETE FROM permissions WHERE id = ?`).run(id)
@@ -172,20 +172,6 @@ export class PermissionRepository {
         } catch (error) {
             console.error('Delete permission failed:', error)
             return false
-        }
-    }
-
-    /**
-     * 递归删除所有子权限
-     */
-    private deleteChildPermissions(parentId: number): void {
-        // 获取所有子权限
-        const children = db.prepare(`SELECT id FROM permissions WHERE pid = ?`).all(parentId) as { id: number }[]
-
-        // 递归删除每个子权限及其子节点
-        for (const child of children) {
-            this.deleteChildPermissions(child.id)
-            db.prepare(`DELETE FROM permissions WHERE id = ?`).run(child.id)
         }
     }
 

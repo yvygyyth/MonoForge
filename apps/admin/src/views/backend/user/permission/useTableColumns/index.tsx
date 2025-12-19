@@ -26,16 +26,19 @@ export const useTableColumns = () => {
         {
             label: 'ID',
             prop: 'id',
+            columnKey: 'id',
             checked: true
         },
         {
             label: '名称',
             prop: 'name',
+            columnKey: 'name',
             checked: true
         },
         {
             label: '类型',
             prop: 'type',
+            columnKey: 'type',
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
                 return PERMISSION_TYPE_MAP.get(row.type) || ''
@@ -44,6 +47,7 @@ export const useTableColumns = () => {
         {
             label: '访问级别',
             prop: 'access_level',
+            columnKey: 'access_level',
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
                 return ACCESS_LEVEL_MAP.get(row.access_level) || ''
@@ -52,6 +56,7 @@ export const useTableColumns = () => {
         {
             label: '创建时间',
             prop: 'created_at',
+            columnKey: 'created_at',
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
                 return formatDateTime(row.created_at)
@@ -60,6 +65,7 @@ export const useTableColumns = () => {
         {
             label: '操作',
             prop: 'operations',
+            columnKey: 'operations',
             checked: true,
             formatter: (row: PermissionNodeResponse) => {
                 return operationColumnRender(row)

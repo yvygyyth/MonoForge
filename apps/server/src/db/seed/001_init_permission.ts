@@ -44,7 +44,8 @@ export const initPermissionSeed = (app: Express): number[] => {
             const permissionKey = generatePermissionCode(apiMeta.route, apiMeta.method)
             if (!newPermissionCodes.has(permissionKey)) {
                 try {
-                    permissionService.deletePermission(existingPermission.id)
+                    // 使用 forceDeletePermission 允许删除 API 权限（服务器内部操作）
+                    permissionService.forceDeletePermission(existingPermission.id)
                     console.log(`已删除权限: ${permissionKey}`)
                 } catch (error) {
                     console.error(`删除权限失败 ${permissionKey}:`, error)

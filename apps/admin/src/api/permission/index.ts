@@ -70,17 +70,9 @@ export const getPermissionsByIds = (data: GetPermissionsByIdsRequest) => {
     return idempotentRequestor.post<ApiPromise<PermissionAnyResponse[]>>('/permissions/batch', data)
 }
 
-// 更新权限排序
-export const updatePermissionSort = async (data: UpdatePermissionSortRequest) => {
-    const result = await idempotentRequestor.put<ApiPromise<PermissionAnyResponse>>('/permissions/sort', data)
-    // 排序更新成功后清除权限树缓存
-    clearPermissionTreeCache()
-    return result
-}
-
 // 更新权限位置（更新权限的父节点和排序位置）
 export const updatePermissionPosition = async (data: UpdatePermissionSortRequest) => {
-    const result = await idempotentRequestor.put<ApiPromise<PermissionAnyResponse>>('/permissions/sort', data)
+    const result = await idempotentRequestor.post<ApiPromise<PermissionAnyResponse>>('/permissions/sort', data)
     // 位置更新成功后清除权限树缓存
     clearPermissionTreeCache()
     return result

@@ -35,6 +35,13 @@ permissionRouter.get('/:id', validateRequest(GetPermissionRequestSchema), permis
 // 创建权限接口
 permissionRouter.post('/', validateRequest(CreatePermissionRouteSchema), permissionController.createPermission)
 
+// 更新单个节点排序接口
+permissionRouter.post(
+    '/sort',
+    validateRequest(UpdatePermissionSortRequestSchema),
+    permissionController.updatePermissionSort
+)
+
 // 更新权限接口
 permissionRouter.put('/:id', validateRequest(UpdatePermissionRouteSchema), permissionController.updatePermission)
 
@@ -46,13 +53,6 @@ permissionRouter.post(
     '/batch',
     validateRequest(GetPermissionsByIdsRequestSchema),
     permissionController.getPermissionsByIds
-)
-
-// 更新单个节点排序接口
-permissionRouter.put(
-    '/sort',
-    validateRequest(UpdatePermissionSortRequestSchema),
-    permissionController.updatePermissionSort
 )
 
 // ==============================
