@@ -217,7 +217,8 @@ export class UserService {
                     nickname: row.nickname,
                     updated_at: row.info_updated_at
                 },
-                roleIds: roleIds
+                roleIds: roleIds,
+                created_at: row.created_at
             }
         })
     }

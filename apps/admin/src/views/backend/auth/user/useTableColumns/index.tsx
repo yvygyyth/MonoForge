@@ -73,9 +73,7 @@ export const useTableColumns = () => {
             checked: true,
             width: 180,
             formatter: (row: UserResponse) => {
-                // UserResponse 中没有 created_at，需要从其他地方获取
-                // 这里先返回空，后续可以根据实际数据结构调整
-                return '-'
+                return row.created_at ? formatDateTime(row.created_at) : '-'
             }
         },
         {
@@ -108,4 +106,3 @@ export const useTableColumns = () => {
         rendererColumns
     }
 }
-

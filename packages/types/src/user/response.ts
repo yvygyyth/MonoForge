@@ -16,7 +16,8 @@ export const UserResponseSchema = z.object({
         nickname: z.string(),
         updated_at: z.number()
     }),
-    roleIds: z.array(z.number()).optional()
+    roleIds: z.array(z.number()).optional(),
+    created_at: z.number()
 })
 
 // 用户信息响应 Schema（用于选择器）
