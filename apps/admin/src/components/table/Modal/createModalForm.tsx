@@ -8,8 +8,8 @@ import type { ModalFormProps, FormComponentInstance } from './type'
  * @param props - 表单属性
  * @returns 模态框插槽对象
  */
-export function createModalForm<T>(ModalBody: Component, props: ModalFormProps<T>) {
-    const { formData, onConfirm, onCancel } = props
+export function createModalForm<T>(ModalBody: Component, props: ModalFormProps<T> & Record<string, any>) {
+    const { formData, onConfirm, onCancel, ...rest } = props
 
     // 创建 ref 来访问 ModalBody 的 validate 方法
     const bodyRef = ref<FormComponentInstance>()
@@ -41,6 +41,7 @@ export function createModalForm<T>(ModalBody: Component, props: ModalFormProps<T
                     onUpdate:formData={(value: T) => {
                         formData.value = value
                     }}
+                    {...rest}
                 />
             )
         },

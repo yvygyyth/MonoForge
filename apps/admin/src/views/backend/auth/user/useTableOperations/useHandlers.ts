@@ -1,4 +1,4 @@
-import { openEditForm } from '../useTableModal'
+import { openEditForm, openChangePasswordForm, openSetRolesForm } from '../useTableModal'
 import { deleteUser } from '@/api/user'
 import { eventBus } from '@/utils/eventBus'
 import { REFRESH_LIST_EVENT } from '../constants'
@@ -31,9 +31,30 @@ export const useHandlers = () => {
         }
     }
 
+    const changePasswordOk = async (row: UserResponse) => {
+        try {
+            await openChangePasswordForm(row)
+            ElMessage.success('修改密码成功')
+            eventBus.emit(REFRESH_LIST_EVENT)
+        } catch (error) {
+            // 用户取消操作，静默处理
+        }
+    }
+
+    const setRolesOk = async (row: UserResponse) => {
+        try {
+            await openSetRolesForm(row)
+            ElMessage.success('授权角色成功')
+            eventBus.emit(REFRESH_LIST_EVENT)
+        } catch (error) {
+            // 用户取消操作，静默处理
+        }
+    }
+
     return {
         editOk,
-        deleteOk
+        deleteOk,
+        changePasswordOk,
+        setRolesOk
     }
 }
-

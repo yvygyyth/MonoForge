@@ -1,17 +1,29 @@
 import { ref, h } from 'vue'
 import { ElButton, ElPopconfirm, ElIcon } from 'element-plus'
-import { Edit, Delete } from '@element-plus/icons-vue'
+import { Edit, Delete, Lock, User } from '@element-plus/icons-vue'
 import type { UserResponse } from '@zjasjs/types'
 import { useHandlers } from './useHandlers'
 
 export const useTableOperations = () => {
-    const { editOk, deleteOk } = useHandlers()
+    const { editOk, deleteOk, changePasswordOk, setRolesOk } = useHandlers()
 
     const operations = ref([
         {
             permission: '编辑',
             render: ({ row }: { row: UserResponse }) => {
                 return <ElButton type="primary" onClick={() => editOk(row)} icon={Edit} />
+            }
+        },
+        {
+            permission: '修改密码',
+            render: ({ row }: { row: UserResponse }) => {
+                return <ElButton type="warning" onClick={() => changePasswordOk(row)} icon={Lock} />
+            }
+        },
+        {
+            permission: '授权角色',
+            render: ({ row }: { row: UserResponse }) => {
+                return <ElButton type="success" onClick={() => setRolesOk(row)} icon={User} />
             }
         },
         {
@@ -41,4 +53,3 @@ export const useTableOperations = () => {
         operationColumnRender
     }
 }
-

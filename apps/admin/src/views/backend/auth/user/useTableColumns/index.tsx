@@ -81,7 +81,7 @@ export const useTableColumns = () => {
             prop: 'operations',
             columnKey: 'operations',
             checked: true,
-            width: 200,
+            width: 300,
             formatter: (row: UserResponse) => {
                 return operationColumnRender(row)
             }
