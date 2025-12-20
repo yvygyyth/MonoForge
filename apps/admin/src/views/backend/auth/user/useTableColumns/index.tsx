@@ -45,18 +45,18 @@ export const useTableColumns = () => {
                 return row.user_info?.nickname || '-'
             }
         },
-        {
-            label: '邮箱',
-            prop: 'email',
-            columnKey: 'email',
-            checked: true
-        },
-        {
-            label: '手机号',
-            prop: 'phone',
-            columnKey: 'phone',
-            checked: true
-        },
+        // {
+        //     label: '邮箱',
+        //     prop: 'email',
+        //     columnKey: 'email',
+        //     checked: true
+        // },
+        // {
+        //     label: '手机号',
+        //     prop: 'phone',
+        //     columnKey: 'phone',
+        //     checked: true
+        // },
         {
             label: '状态',
             prop: 'is_enabled',

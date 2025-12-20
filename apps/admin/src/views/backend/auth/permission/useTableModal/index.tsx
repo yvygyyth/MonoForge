@@ -2,7 +2,8 @@ import type { CreatePermissionRequest, PermissionNodeResponse } from '@zjasjs/ty
 import { Modal } from '@/utils/Modal'
 import { ref } from 'vue'
 import { PermissionType, AccessLevel, Enabled } from '@zjasjs/types'
-import { ModalForm } from './ModalForm/index'
+import ModalBody from './ModalForm/body.vue'
+import { createModalForm } from '@/components/table/Modal/createModalForm'
 import { createPermission, updatePermission } from '@/api/permission'
 
 export const openAddForm = (pid: number | null) => {
@@ -21,7 +22,7 @@ export const openAddForm = (pid: number | null) => {
             {
                 title: '添加权限'
             },
-            ModalForm({
+            createModalForm<CreatePermissionRequest>(ModalBody, {
                 formData,
                 onConfirm: async (data) => {
                     await createPermission(data)
@@ -64,7 +65,7 @@ export const openEditForm = (row: PermissionNodeResponse) => {
             {
                 title: '编辑权限'
             },
-            ModalForm({
+            createModalForm<CreatePermissionRequest>(ModalBody, {
                 formData,
                 onConfirm: async (data) => {
                     await updatePermission(row.id, data)

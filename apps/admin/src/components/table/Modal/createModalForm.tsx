@@ -1,21 +1,18 @@
-import { ref, type Ref } from 'vue'
-import ModalBody from './body.vue'
+import { ref, type Component } from 'vue'
 import ModalFooter from '@/components/table/Footer/index.vue'
-import type { CreateUserRequest, UpdateUserRequest } from '@zjasjs/types'
+import type { ModalFormProps, FormComponentInstance } from './type'
 
-type FormData = CreateUserRequest | UpdateUserRequest
-
-interface ModalFormProps {
-    formData: Ref<FormData>
-    onConfirm: (data: FormData) => Promise<void>
-    onCancel: () => void
-}
-
-export const ModalForm = (props: ModalFormProps) => {
+/**
+ * 创建模态框表单的通用函数
+ * @param ModalBody - 表单主体组件
+ * @param props - 表单属性
+ * @returns 模态框插槽对象
+ */
+export function createModalForm<T>(ModalBody: Component, props: ModalFormProps<T>) {
     const { formData, onConfirm, onCancel } = props
 
     // 创建 ref 来访问 ModalBody 的 validate 方法
-    const bodyRef = ref<InstanceType<typeof ModalBody>>()
+    const bodyRef = ref<FormComponentInstance>()
 
     // 处理确认逻辑
     const handleConfirm = async () => {
@@ -36,11 +33,12 @@ export const ModalForm = (props: ModalFormProps) => {
     return {
         default: () => {
             // 在插槽函数内部创建 vnode，确保有正确的上下文
+            const BodyComponent = ModalBody as any
             return (
-                <ModalBody
+                <BodyComponent
                     ref={bodyRef}
                     formData={formData.value}
-                    onUpdate:formData={(value: FormData) => {
+                    onUpdate:formData={(value: T) => {
                         formData.value = value
                     }}
                 />
@@ -52,4 +50,3 @@ export const ModalForm = (props: ModalFormProps) => {
         }
     }
 }
-

@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, type PropType, watch, onMounted } from 'vue'
+import { ref, computed, type PropType } from 'vue'
 import type { FormInstance } from 'element-plus'
 import type { CreatePermissionRequest } from '@zjasjs/types'
 import { Enabled, PermissionType, MenuType } from '@zjasjs/types'
@@ -62,8 +62,7 @@ import { traverseMap } from '@/utils/mapTrans'
 import { AllowedAccessLevels } from '@zjasjs/types'
 import { rules } from './rules'
 import { useVModel } from '@vueuse/core'
-import { useAsyncRequestRef } from '@/hooks/useAsyncRequestRef'
-import { getPermissionTree } from '@/api/permission'
+import { usePermissionTree } from '@/hooks/useCachedData'
 import { useDynamicMetaForm } from './useDynamicMetaForm'
 
 const props = defineProps({
@@ -96,10 +95,7 @@ const permissionTypeOptions = traverseMap(PERMISSION_TYPE_MAP, (key, value) => {
         disabled: key === PermissionType.API
     }
 })
-const permissionTree = useAsyncRequestRef(async () => {
-    const res = await getPermissionTree()
-    return res.data
-}, [])
+const { permissionTree } = usePermissionTree()
 
 const accessLevelOptions = computed(() => {
     return traverseMap(ACCESS_LEVEL_MAP, (key, value) => {
@@ -123,10 +119,6 @@ defineExpose({
         return await formRef.value?.validate()
     }
 })
-
-// onMounted(() => {
-//     permissionTree.refresh()
-// })
 </script>
 
 <style scoped lang="scss">

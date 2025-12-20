@@ -5,7 +5,9 @@ const idempotentRequestor = createRequestor({
     extensions: [idempotent()]
 })
 
-const cacheMiddle = cache()
+const cacheMiddle = cache({
+    key: (ctx) => ctx.config.url
+})
 
 // 缓存请求器，页面刷新后，缓存失效
 const cacheRequestor = createRequestor({

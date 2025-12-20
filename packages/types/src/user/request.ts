@@ -42,7 +42,7 @@ export const UpdateUserRequestSchema = CreateUserRequestSchema.omit({ roleIds: t
 // 更新用户路由验证 Schema（用于 PUT /:id）
 export const UpdateUserRouteSchema = z.object({
     params: z.object({ id: idParamSchema }),
-    body: CreateUserRequestSchema
+    body: UpdateUserRequestSchema
 })
 
 // 修改密码请求 Schema
