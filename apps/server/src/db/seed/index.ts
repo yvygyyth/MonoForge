@@ -10,8 +10,8 @@ function initPermissions(app: Express): number[] {
 }
 
 export async function seedDatabase(app: Express): Promise<void> {
-    const permissions = initPermissions(app)
-    initRoleSeed(permissions)
+    initPermissions(app)
+    initRoleSeed()
     initUserSeed()
     initSiteConfigSeed()
 }

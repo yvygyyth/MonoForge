@@ -1,16 +1,21 @@
 import { SYSTEM_CONSTANTS } from '@/types/constants'
 import { roleService } from '@/api/role/service'
+import { permissionRepository } from '@/api/permission/repository'
 import { db } from '@/db'
 
 /**
  * 初始化超管角色（id=1），并绑定全部权限
  * - 如果角色已存在：更新权限列表（覆盖模式，确保拥有所有权限）
  * - 如果角色不存在：创建id=1的角色并绑定所有权限
- * @param permissionIds 所有需要赋予超管的权限ID
  * @returns 超管角色ID（始终为1）
  */
-export function initRoleSeed(permissionIds: number[]) {
+export function initRoleSeed() {
     const roleId = SYSTEM_CONSTANTS.DEFAULT_ADMIN_ID // 确保使用 id=1
+
+    // 直接查询数据库中的所有权限ID
+    const allPermissions = permissionRepository.findAllPermissions()
+    const permissionIds = allPermissions.map((p) => p.id)
+
     const existingRole = roleService.getRoleById(roleId)
 
     if (existingRole) {
