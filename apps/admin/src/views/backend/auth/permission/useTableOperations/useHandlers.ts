@@ -11,7 +11,7 @@ export const useHandlers = () => {
 
     const addChildOk = async (row: PermissionNodeResponse) => {
         try {
-            const pid = await openAddForm(row.id)
+            const pid = await openAddForm(row.id, row.code)
             ElMessage.success('添加权限成功')
             // 刷新该节点的子节点列表
             eventBus.emit(REFRESH_LIST_EVENT, pid)

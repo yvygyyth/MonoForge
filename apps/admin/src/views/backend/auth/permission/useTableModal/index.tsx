@@ -6,11 +6,11 @@ import ModalBody from './ModalForm/body.vue'
 import { createModalForm } from '@/components/table/Modal/createModalForm'
 import { createPermission, updatePermission } from '@/api/permission'
 
-export const openAddForm = (pid: number | null) => {
+export const openAddForm = (pid: number | null, code?: string) => {
     return new Promise<number | null>((resolve, reject) => {
         const formData = ref<CreatePermissionRequest>({
             name: '',
-            code: '',
+            code: code || '',
             type: PermissionType.MENU,
             access_level: AccessLevel.PRIVATE,
             sort: 0,
