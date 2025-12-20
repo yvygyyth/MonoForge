@@ -6,22 +6,24 @@ import { z } from 'zod'
  * 注意：数据库返回的数据已经是类型安全的，这些 Schema 仅用于 API 文档生成
  */
 
-// 网站配置响应 Schema（不包含动态表单配置，用于获取单个配置）
+// 网站配置响应 Schema（简化版，只包含 id, key, value，用于获取所有配置和更新）
 export const SiteConfigResponseSchema = z.object({
+    id: z.number(),
+    key: z.string(),
+    value: z.string() // JSON字符串
+})
+
+// 网站配置响应 Schema（完整版，包含动态表单配置，用于分页获取）
+export const SiteConfigWithFormResponseSchema = z.object({
     id: z.number(),
     key: z.string(),
     value: z.string(), // JSON字符串
     description: z.string().nullable().optional(),
+    form_config: z.string(), // 动态表单配置，JSON字符串（必填）
     created_at: z.number(),
     updated_at: z.number()
-})
-
-// 网站配置响应 Schema（包含动态表单配置，用于分页获取）
-export const SiteConfigWithFormResponseSchema = SiteConfigResponseSchema.extend({
-    form_config: z.string() // 动态表单配置，JSON字符串（必填）
 })
 
 // 从 Schema 推断类型
 export type SiteConfigResponse = z.infer<typeof SiteConfigResponseSchema>
 export type SiteConfigWithFormResponse = z.infer<typeof SiteConfigWithFormResponseSchema>
-

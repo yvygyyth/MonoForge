@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DynamicFormConfig } from '../../dynamicForm/types'
 
 /**
  * 默认网站配置的类型定义
@@ -23,8 +24,11 @@ export const CompanyBaseConfigSchema = z.object({
     copyright: z.string().default('')
 })
 
-// 轮播图 Schema（纯字符串数组，每个字符串为图片URL）
-export const BannerConfigSchema = z.array(z.string()).default([])
+// 轮播图 Schema
+export const BannerConfigSchema = z.object({
+    carousel: z.array(z.string()).default([]),
+    banner: z.string().default('')
+})
 
 // 从 Schema 推断类型
 export type ContactConfig = z.infer<typeof ContactConfigSchema>
@@ -42,29 +46,60 @@ export enum DefaultConfigKey {
 
 /**
  * 默认配置项的定义（不包含 form_config，form_config 由服务端生成）
+ * value 是配置对象本身，不是 JSON 字符串
  */
-export interface DefaultConfigItem {
+export interface DefaultConfigItem<T = any> {
+    /** 配置项的 key */
     key: string
-    value: string // JSON字符串
+    /** 配置值对象 */
+    value: T
+    /** 配置项描述 */
     description: string
+    form_config: DynamicFormConfig
 }
 
 /**
- * 泛型：根据配置类型和key生成配置项
+ * 所有配置类型的联合类型
  */
-export function createDefaultConfigItem<T = any>(key: string, config: T, description: string): DefaultConfigItem {
+export type ConfigValue = ContactConfig | CompanyBaseConfig | BannerConfig
+
+/**
+ * 配置 key 到配置类型的映射
+ */
+export type ConfigKeyToValueMap = {
+    [DefaultConfigKey.CONTACT]: ContactConfig
+    [DefaultConfigKey.COMPANY_BASE]: CompanyBaseConfig
+    [DefaultConfigKey.NY_BANNER]: BannerConfig
+}
+
+/**
+ * 根据 key 获取对应的配置类型
+ */
+export type GetConfigValue<K extends DefaultConfigKey> = ConfigKeyToValueMap[K]
+
+/**
+ * 类型安全的默认配置项
+ * 根据 key 自动推断 value 的类型
+ */
+export type TypedDefaultConfigItem<K extends DefaultConfigKey = DefaultConfigKey> = {
+    key: K
+    value: GetConfigValue<K>
+    description: string
+    form_config: string
+}
+
+/**
+ * 创建默认配置项的辅助函数
+ * 用于将配置对象转换为数据库插入格式（value 转为 JSON 字符串）
+ */
+export function createDefaultConfigItemForDb<T>(item: DefaultConfigItem<T>): {
+    key: string
+    value: string // JSON 字符串
+    description: string
+} {
     return {
-        key,
-        value: JSON.stringify(config),
-        description
+        key: item.key,
+        value: JSON.stringify(item.value),
+        description: item.description
     }
-}
-
-/**
- * 泛型：批量生成默认配置项
- */
-export function createDefaultConfigItems(
-    configs: Array<{ key: string; config: any; description: string }>
-): DefaultConfigItem[] {
-    return configs.map(({ key, config, description }) => createDefaultConfigItem(key, config, description))
 }

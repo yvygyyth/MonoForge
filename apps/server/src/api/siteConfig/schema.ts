@@ -30,7 +30,8 @@ export const siteConfigSchema: TableConfig[] = [
             {
                 name: 'description',
                 // 配置项描述
-                type: SQLiteColumnType.TEXT
+                type: SQLiteColumnType.TEXT,
+                default: ''
             },
             {
                 name: 'form_config',
