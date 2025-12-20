@@ -36,21 +36,11 @@ export const openAddForm = () => {
 
 export const openEditForm = async (row: RoleWithPermissionsResponse) => {
     return new Promise<void>(async (resolve, reject) => {
-        // 获取角色的权限列表
-        let permissionIds: number[] = []
-        try {
-            const res = await getRolePermissions(row.id)
-            permissionIds = res.data || []
-        } catch (error) {
-            // 如果获取失败，使用角色数据中的权限ID
-            permissionIds = row.permissionIds || []
-        }
-
         const formData = ref<UpdateRoleRequest>({
             id: row.id,
             name: row.name,
             description: row.description || null,
-            permissionIds
+            permissionIds: row.permissionIds || []
         })
 
         const { close } = Modal.open(
