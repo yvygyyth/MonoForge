@@ -152,7 +152,7 @@ export class RoleService {
             }
 
             // 获取权限完整信息
-            return permissionService.getPermissionsByIds({ ids: permissionIds })
+            return permissionService.getPermissionsByIds(permissionIds)
         } catch (ex) {
             const errorMessage = `Error getting role permissions for role ${roleId}: ${(ex as Error).message}`
             logger.error(errorMessage)
