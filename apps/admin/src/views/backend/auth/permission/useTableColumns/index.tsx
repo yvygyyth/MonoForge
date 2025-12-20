@@ -6,17 +6,8 @@ import { formatDateTime } from '/@/utils/format'
 import { PERMISSION_TYPE_MAP, ACCESS_LEVEL_MAP } from '/@/api/permission/maps'
 import { useTableOperations } from '../useTableOperations'
 
-type ColumnConfig = Omit<Partial<TableColumnCtx<PermissionNodeResponse>>, 'formatter' | 'render'> & {
-    prop?: keyof PermissionNodeResponse | 'operations'
-    checked?: boolean // 是否显示该列，默认为 true
-    formatter?:
-        | ((
-              row: PermissionNodeResponse,
-              column?: TableColumnCtx<PermissionNodeResponse>,
-              cellValue?: any,
-              index?: number
-          ) => string | VNode)
-        | ((params: { row: PermissionNodeResponse }) => VNode | string)
+interface ColumnConfig extends Partial<TableColumnCtx<PermissionNodeResponse>> {
+    checked: boolean // 是否显示该列，默认为 true
 }
 
 export const useTableColumns = () => {

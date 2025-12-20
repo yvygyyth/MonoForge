@@ -40,6 +40,13 @@ defineOptions({
     name: 'user/permission'
 })
 
+/**
+ * 权限树节点类型（包含可选的 children 属性）
+ */
+type PermissionTreeNode = PermissionNodeResponse & {
+    children?: PermissionTreeNode[]
+}
+
 const searchForm = ref<GetPermissionNodesRequest>({ ...defaultSearchForm })
 
 const request = async (params: GetPermissionNodesRequest) => {
@@ -50,13 +57,44 @@ const request = async (params: GetPermissionNodesRequest) => {
     return res.data
 }
 
-const load = async (row: PermissionNodeResponse, treeNode: any, resolve: (data: PermissionNodeResponse[]) => void) => {
-    const data = await request({ pid: row.id })
-    resolve(data)
-}
-
 const permissionTree = useAsyncRequestRef<PermissionNodeResponse[]>(() => request(searchForm.value), [])
 const tableRef = ref<TableInstance>()
+
+/**
+ * 递归查找节点
+ */
+const findNode = (nodes: PermissionTreeNode[], targetId: number): PermissionTreeNode | null => {
+    for (const node of nodes) {
+        if (node.id === targetId) {
+            return node
+        }
+        if (node.children && node.children.length > 0) {
+            const found = findNode(node.children, targetId)
+            if (found) {
+                return found
+            }
+        }
+    }
+    return null
+}
+
+/**
+ * 更新节点的子节点数据和 hasChildren 状态
+ */
+const updateNodeChildren = (parentId: number, children: PermissionNodeResponse[]) => {
+    const parentNode = findNode(permissionTree.value as PermissionTreeNode[], parentId)
+    if (parentNode) {
+        parentNode.children = children as PermissionTreeNode[]
+        parentNode.hasChildren = children.length > 0
+    }
+}
+
+const load = async (row: PermissionNodeResponse, treeNode: any, resolve: (data: PermissionNodeResponse[]) => void) => {
+    const data = await request({ pid: row.id })
+    // 将懒加载的数据添加到 permissionTree 中
+    updateNodeChildren(row.id, data)
+    resolve(data)
+}
 
 const { rendererColumns } = useTableColumns()
 const { render: ActionAreaRender } = useTableActionArea()
@@ -77,7 +115,9 @@ const refreshList = async (pid?: number | null) => {
 
     // 重新加载该节点的子节点数据
     const data = await request({ pid })
-    // 使用 updateKeyChildren 更新节点的子节点
+    // 直接更新 permissionTree 中的节点数据
+    updateNodeChildren(pid, data)
+    // 使用 updateKeyChildren 更新表格显示
     tableRef.value.updateKeyChildren(String(pid), data)
 }
 
