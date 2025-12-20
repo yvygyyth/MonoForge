@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DynamicFormConfig } from '../../dynamicForm/types'
+import { DynamicFormConfig } from '@/dynamicForm/types'
 
 /**
  * 默认网站配置的类型定义
