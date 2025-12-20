@@ -6,12 +6,13 @@ import { fileSchema } from '@/api/file/schema'
 import { userSchema } from '@/api/user/schema'
 import { permissionSchema } from '@/api/permission/schema'
 import { roleSchema } from '@/api/role/schema'
+import { siteConfigSchema } from '@/api/siteConfig/schema'
 import { triggerConfigs } from '@/db/trigger'
 import runTransfers from '@/db/transfer'
 
 // 组合所有模块的配置项
 const databaseSchema: DatabaseSchema = {
-    tables: [...fileSchema, ...userSchema, ...permissionSchema, ...roleSchema],
+    tables: [...fileSchema, ...userSchema, ...permissionSchema, ...roleSchema, ...siteConfigSchema],
     triggers: triggerConfigs
 }
 

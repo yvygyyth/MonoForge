@@ -5,11 +5,12 @@ import { userRegistry } from "@/api/user/docs";
 import { permissionRegistry } from "@/api/permission/docs";
 import { roleRegistry } from "@/api/role/docs";
 import { fileRegistry } from "@/api/file/docs";
+import { siteConfigRegistry } from "@/api/siteConfig/docs";
 
 export type OpenAPIDocument = ReturnType<OpenApiGeneratorV3["generateDocument"]>;
 
 export function generateOpenAPIDocument(): OpenAPIDocument {
-	const registry = new OpenAPIRegistry([healthCheckRegistry, userRegistry, permissionRegistry, roleRegistry, fileRegistry]);
+	const registry = new OpenAPIRegistry([healthCheckRegistry, userRegistry, permissionRegistry, roleRegistry, fileRegistry, siteConfigRegistry]);
 	const generator = new OpenApiGeneratorV3(registry.definitions);
 	return generator.generateDocument({
 		openapi: "3.0.0",

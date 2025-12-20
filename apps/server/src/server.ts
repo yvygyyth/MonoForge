@@ -7,6 +7,7 @@ import { openAPIRouter } from '@/api-docs/openAPIRouter'
 import { fileRouter } from '@/api/file/router'
 import { permissionRouter } from '@/api/permission/router'
 import { roleRouter } from '@/api/role/router'
+import { siteConfigRouter } from '@/api/siteConfig/router'
 import errorHandler from '@/common/middleware/errorHandler'
 import helmetConfig from '@/common/middleware/helmetConfig'
 import rateLimiter from '@/common/middleware/rateLimiter'
@@ -45,6 +46,7 @@ app.use('/users', userRouter) // 再注册需要token验证的路由
 app.use('/file', fileRouter)
 app.use('/permissions', permissionRouter)
 app.use('/roles', roleRouter)
+app.use('/site-configs', siteConfigRouter)
 
 // Swagger UI
 app.use(openAPIRouter)
