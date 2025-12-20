@@ -1,4 +1,5 @@
 import type { UpdatePermissionRequest, GetPermissionNodesRequest } from '@zjasjs/types'
+import { AccessLevel, Enabled } from '@zjasjs/types'
 import { QueryBuilder } from '@/common/utils/db/queryBuilder'
 import { db } from '@/db'
 import type { PermissionDb, PermissionInsertRow, PermissionUpdateSortRow, ApiPermissionUpdateRow } from './type'
@@ -254,7 +255,8 @@ export class PermissionRepository {
     getPublicAndProtectedPermissions(): PermissionDb[] {
         const rows = new QueryBuilder<PermissionDb>(db, 'permissions')
             .select('*')
-            .in('access_level', [1, 2]) // PUBLIC = 1, PROTECTED = 2
+            .eq('enabled', Enabled.ENABLED) // 只返回启用的权限
+            .in('access_level', [AccessLevel.PUBLIC, AccessLevel.PROTECTED])
             .orderBy('pid ASC', 'sort ASC', 'id ASC')
             .execute()
 
@@ -279,10 +281,10 @@ export class PermissionRepository {
         const sql = `
             SELECT DISTINCT p.*
             FROM permissions p
-            WHERE p.enabled = 1
+            WHERE p.enabled = ${Enabled.ENABLED}
               AND (
                 p.id IN (SELECT permission_id FROM role_permissions WHERE role_id IN (${placeholders}))
-                OR p.access_level IN (1, 2)
+                OR p.access_level IN (${AccessLevel.PUBLIC}, ${AccessLevel.PROTECTED})
               )
             ORDER BY p.pid ASC, p.sort ASC, p.id ASC
         `
