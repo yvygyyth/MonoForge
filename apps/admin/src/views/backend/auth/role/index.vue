@@ -1,179 +1,72 @@
 <template>
     <div class="default-main ba-table-box">
-        <el-alert
-            class="ba-table-alert"
-            v-if="baTable.table.remark"
-            :title="baTable.table.remark"
-            type="info"
-            show-icon
+        <TableSearchForm v-model="searchForm" :loading="roleList.loading" @submit="handleSearch" />
+        <ActionAreaRender />
+        <el-table v-loading="roleList.loading" :data="roleList.value" row-key="id">
+            <el-table-column
+                v-for="(column, index) in rendererColumns"
+                :key="column.prop || `column-${index}`"
+                v-bind="column"
+            />
+        </el-table>
+        <TablePagination
+            v-model="searchForm"
+            :total="total"
+            @size-change="handleRefresh"
+            @current-change="handleRefresh"
         />
-
-        <!-- 表格顶部菜单 -->
-        <TableHeader
-            :buttons="['refresh', 'add', 'edit', 'delete', 'comSearch', 'quickSearch', 'columnDisplay']"
-            :quick-search-placeholder="t('Quick search placeholder', { fields: t('user.group.GroupName') })"
-        />
-
-        <!-- 表格 -->
-        <!-- 要使用`el-table`组件原有的属性，直接加在Table标签上即可 -->
-        <Table ref="tableRef" />
-
-        <!-- 表单 -->
-        <PopupForm ref="formRef" />
     </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, provide, useTemplateRef } from 'vue'
-import { useI18n } from 'vue-i18n'
-import PopupForm from './popupForm.vue'
-import { baTableApi } from '/@/api/common'
-import { defaultOptButtons } from '/@/components/table'
-import TableHeader from '/@/components/table/header/index.vue'
-import Table from '/@/components/table/index.vue'
-import baTableClass from '/@/utils/baTable'
+import { useAsyncRequestRef } from '@/hooks/useAsyncRequestRef'
+import { queryRoles } from '@/api/role'
+import type { RoleWithPermissionsResponse, GetRolesPageRequest } from '@zjasjs/types'
+import { useTableActionArea } from './useTableActionArea'
+import { useTableColumns } from './useTableColumns'
+import TableSearchForm from './useTableSearchForm/index.vue'
+import TablePagination from '@/components/table/Pagination/index.vue'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { eventBus } from '@/utils/eventBus'
+import { REFRESH_LIST_EVENT, defaultSearchForm } from './constants'
 
 defineOptions({
-    name: 'user/group'
+    name: 'auth/role'
 })
 
-const { t } = useI18n()
-const formRef = useTemplateRef('formRef')
-const tableRef = useTemplateRef('tableRef')
+const searchForm = ref<GetRolesPageRequest>({ ...defaultSearchForm })
+const total = ref(0)
 
-const baTable = new baTableClass(
-    new baTableApi('/admin/user.Group/'),
-    {
-        column: [
-            { type: 'selection', align: 'center', operator: false },
-            { label: t('Id'), prop: 'id', align: 'center', operator: '=', operatorPlaceholder: t('Id'), width: 70 },
-            {
-                label: t('user.group.Group name'),
-                prop: 'name',
-                align: 'center',
-                operator: 'LIKE',
-                operatorPlaceholder: t('Fuzzy query')
-            },
-            {
-                label: t('State'),
-                prop: 'status',
-                align: 'center',
-                render: 'tag',
-                custom: { 0: 'danger', 1: 'success' },
-                replaceValue: { 0: t('Disable'), 1: t('Enable') }
-            },
-            {
-                label: t('Update time'),
-                prop: 'update_time',
-                align: 'center',
-                render: 'datetime',
-                sortable: 'custom',
-                operator: 'RANGE',
-                width: 160
-            },
-            {
-                label: t('Create time'),
-                prop: 'create_time',
-                align: 'center',
-                render: 'datetime',
-                sortable: 'custom',
-                operator: 'RANGE',
-                width: 160
-            },
-            {
-                label: t('Operate'),
-                align: 'center',
-                width: '130',
-                render: 'buttons',
-                buttons: defaultOptButtons(['edit', 'delete']),
-                operator: false
-            }
-        ],
-        dblClickNotEditColumn: [undefined]
-    },
-    {
-        defaultItems: {
-            status: 1
-        }
-    }
-)
-
-// 利用提交前钩子重写提交操作
-baTable.before.onSubmit = ({ formEl, operate, items }) => {
-    let submitCallback = () => {
-        baTable.form.submitLoading = true
-        baTable.api
-            .postData(operate, {
-                ...items,
-                rules: formRef.value?.getCheckeds()
-            })
-            .then((res) => {
-                baTable.onTableHeaderAction('refresh', {})
-                baTable.form.submitLoading = false
-                baTable.form.operateIds?.shift()
-                if (baTable.form.operateIds!.length > 0) {
-                    baTable.toggleForm('Edit', baTable.form.operateIds)
-                } else {
-                    baTable.toggleForm()
-                }
-                baTable.runAfter('onSubmit', { res })
-            })
-            .catch(() => {
-                baTable.form.submitLoading = false
-            })
-    }
-
-    if (formEl) {
-        baTable.form.ref = formEl
-        formEl.validate((valid) => {
-            if (valid) {
-                submitCallback()
-            }
-        })
-    } else {
-        submitCallback()
-    }
-    return false
+const request = async (params: GetRolesPageRequest) => {
+    const res = await queryRoles({
+        ...searchForm.value,
+        ...params
+    })
+    // API 响应中的 total 字段是 count
+    total.value = (res as any).count || res.data?.length || 0
+    return res.data || []
 }
 
-// 打开表单后
-baTable.after.toggleForm = ({ operate }) => {
-    if (operate == 'Add') {
-        menuRuleTreeUpdate()
-    }
+const roleList = useAsyncRequestRef<RoleWithPermissionsResponse[]>(() => request(searchForm.value), [])
+
+const { rendererColumns } = useTableColumns()
+const { render: ActionAreaRender } = useTableActionArea()
+
+const handleRefresh = () => {
+    roleList.refresh()
 }
 
-// 获取到编辑数据后
-baTable.after.getEditData = () => {
-    menuRuleTreeUpdate()
+const handleSearch = () => {
+    searchForm.value.page = 1
+    handleRefresh()
 }
-
-const menuRuleTreeUpdate = () => {
-    // getUserRules().then((res) => {
-    //     baTable.form.extend!.menuRules = res.data.list
-    //     if (baTable.form.items!.rules && baTable.form.items!.rules.length) {
-    //         if (baTable.form.items!.rules.includes('*')) {
-    //             let arr: number[] = []
-    //             for (const key in baTable.form.extend!.menuRules) {
-    //                 arr.push(baTable.form.extend!.menuRules[key].id)
-    //             }
-    //             baTable.form.extend!.defaultCheckedKeys = arr
-    //         } else {
-    //             baTable.form.extend!.defaultCheckedKeys = baTable.form.items!.rules
-    //         }
-    //     } else {
-    //         baTable.form.extend!.defaultCheckedKeys = []
-    //     }
-    //     baTable.form.extend!.treeKey = uuid()
-    // })
-}
-
-provide('baTable', baTable)
 
 onMounted(() => {
-    baTable.table.ref = tableRef.value
-    baTable.mount()
-    baTable.getData()
+    eventBus.on(REFRESH_LIST_EVENT, handleRefresh)
+})
+
+onUnmounted(() => {
+    eventBus.off(REFRESH_LIST_EVENT, handleRefresh)
 })
 </script>
 
