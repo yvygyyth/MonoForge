@@ -32,7 +32,6 @@ import { defaultOptButtons } from '/@/components/table'
 import TableHeader from '/@/components/table/header/index.vue'
 import Table from '/@/components/table/index.vue'
 import baTableClass from '/@/utils/baTable'
-import { uuid } from '/@/utils/random'
 
 defineOptions({
     name: 'user/group'

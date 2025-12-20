@@ -63,9 +63,14 @@ export const useAsyncRequestRef = <T>(fun: () => Promise<T>, defaultValue: T) =>
         await runRequest()
     }
 
+    const clear = () => {
+        result = UNINIT // 置空，不立即请求，等待下次响应式触发时再请求
+    }
+
     return reactive({
         value: baseRef,
         loading,
-        refresh
+        refresh,
+        clear
     })
 }

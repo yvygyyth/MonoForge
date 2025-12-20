@@ -15,7 +15,7 @@ export const useHandlers = () => {
             ElMessage.success('添加权限成功')
             // 刷新该节点的子节点列表
             eventBus.emit(REFRESH_LIST_EVENT, pid)
-            permissionTree.refresh()
+            permissionTree.clear()
         } catch (error) {
             // 用户取消操作，静默处理
         }
@@ -31,7 +31,7 @@ export const useHandlers = () => {
                 eventBus.emit(REFRESH_LIST_EVENT, pid)
             }
             eventBus.emit(REFRESH_LIST_EVENT, row.pid)
-            permissionTree.refresh()
+            permissionTree.clear()
         } catch (error) {
             // 用户取消操作，静默处理
         }
@@ -48,7 +48,7 @@ export const useHandlers = () => {
             ElMessage.success('删除成功')
             // 刷新父节点的子节点列表
             eventBus.emit(REFRESH_LIST_EVENT, row.pid)
-            permissionTree.refresh()
+            permissionTree.clear()
         } catch (error: any) {
             // 用户取消操作，静默处理
         }

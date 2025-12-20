@@ -4,13 +4,17 @@ import { eventBus } from '@/utils/eventBus'
 import { REFRESH_LIST_EVENT } from '../constants'
 import type { UserResponse } from '@zjasjs/types'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { useUserInfoList } from '@/hooks/useCachedData'
 
 export const useHandlers = () => {
+    const { userInfoList } = useUserInfoList()
+
     const editOk = async (row: UserResponse) => {
         try {
             await openEditForm(row)
             ElMessage.success('编辑用户成功')
             eventBus.emit(REFRESH_LIST_EVENT)
+            userInfoList.clear()
         } catch (error) {
             // 用户取消操作，静默处理
         }
@@ -26,6 +30,7 @@ export const useHandlers = () => {
             await deleteUser(row.id)
             ElMessage.success('删除成功')
             eventBus.emit(REFRESH_LIST_EVENT)
+            userInfoList.clear()
         } catch (error: any) {
             // 用户取消操作，静默处理
         }

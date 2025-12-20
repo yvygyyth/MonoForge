@@ -7,6 +7,7 @@ export type AsyncRequestRefReadonly<T> = Reactive<{
     value: Readonly<Ref<T>>
     loading: Ref<boolean>
     refresh: () => Promise<void>
+    clear: () => void
 }>
 
 /**
@@ -62,9 +63,14 @@ export const useAsyncRequestRefReadonly = <T>(fun: () => Promise<T>, defaultValu
         await runRequest()
     }
 
+    const clear = () => {
+        result.value = UNINIT // 置空，不立即请求，等待下次响应式触发时再请求
+    }
+
     return reactive({
         value,
         loading,
-        refresh
+        refresh,
+        clear
     }) as AsyncRequestRefReadonly<T>
 }
