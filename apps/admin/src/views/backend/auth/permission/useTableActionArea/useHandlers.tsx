@@ -7,7 +7,7 @@ export const useHandlers = () => {
 
     const addOk = async () => {
         try {
-            await openAddForm(null)
+            await openAddForm()
             eventBus.emit(REFRESH_LIST_EVENT)
             permissionTree.clear()
         } catch (error) {

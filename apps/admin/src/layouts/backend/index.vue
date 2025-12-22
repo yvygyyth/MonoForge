@@ -8,6 +8,7 @@ import { useConfig } from '/@/stores/config'
 import { useNavTabs } from '/@/stores/navTabs'
 import { useSiteConfig } from '@/stores/siteConfig'
 import { useAdminInfo } from '/@/stores/adminInfo'
+import { useUserPermission } from '@/stores/userPermission'
 import { useRoute } from 'vue-router'
 import Default from '/@/layouts/backend/container/default.vue'
 import Classic from '/@/layouts/backend/container/classic.vue'
@@ -16,17 +17,14 @@ import Double from '/@/layouts/backend/container/double.vue'
 import { onMounted, onBeforeMount } from 'vue'
 import { Session } from '/@/utils/storage'
 import { getMyPermissions } from '@/api/auth'
-import { handleAdminRoute, getFirstRoute, routePush } from '/@/utils/router'
+import { handleAdminRoute, getFirstRoute, routePush, convertPermissionsToRoutes } from '/@/utils/router'
 import router from '/@/router/index'
 import { appRoutes } from '@/router/routes'
 import { useEventListener } from '@vueuse/core'
 import { BEFORE_RESIZE_LAYOUT } from '/@/stores/constant/cacheKey'
 import { setNavTabsWidth } from '/@/utils/layout'
-import { index } from '@/api/backend/index'
-import { isEmpty } from 'lodash-es'
-import { adminBaseRoutePath } from '@/router/static/adminBase'
 import { listToTree } from '@/utils/tree'
-import { PermissionType } from '@zjasjs/types'
+import { ParsedPermissionResponse, PermissionMetaMeau, PermissionType } from '@zjasjs/types'
 import { parsePermissionArray } from '@/utils/parsePermissionMeta'
 
 defineOptions({
@@ -38,6 +36,7 @@ const config = useConfig()
 const route = useRoute()
 const siteConfig = useSiteConfig()
 const adminInfo = useAdminInfo()
+const userPermission = useUserPermission()
 
 const state = reactive({
     autoMenuCollapseLock: false
@@ -60,14 +59,23 @@ const init = async () => {
      * 后台初始化请求，获取站点配置，动态路由等信息
      */
     const { data: permissions } = await getMyPermissions()
+    userPermission.permissionList = parsePermissionArray(permissions)
 
-    const menuRoutes = parsePermissionArray(permissions).filter((item) => item.type === PermissionType.MENU)
+    const menuRoutes = userPermission.permissionList.filter(
+        (item) => item.type === PermissionType.MENU
+    ) as ParsedPermissionResponse<PermissionMetaMeau>[]
 
-    const permissionTree = listToTree(menuRoutes)
-    console.log(permissionTree, 'permissionTree')
+    // 将权限数据转换为路由数据（扁平数组）
+    const convertedRoutes = convertPermissionsToRoutes(menuRoutes)
+    // 将路由数据转换为树形结构
+    const routeTree = listToTree(convertedRoutes)
+    console.log(convertedRoutes, 'convertedRoutes')
+    console.log(routeTree, 'routeTree')
+    console.log(appRoutes, 'appRoutes')
+
     // console.log(res.data, 'res.data')
     // console.log(appRoutes, 'adminBaseRoutePath')
-    handleAdminRoute(appRoutes)
+    handleAdminRoute(routeTree.length > 0 ? routeTree : appRoutes)
     // const res = await index()
     // siteConfig.dataFill(res.data.siteConfig)
     // siteConfig.setInitialize(true)

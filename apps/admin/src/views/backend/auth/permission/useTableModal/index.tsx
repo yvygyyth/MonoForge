@@ -1,21 +1,32 @@
 import type { CreatePermissionRequest, PermissionNodeResponse } from '@zjasjs/types'
 import { Modal } from '@/utils/Modal'
 import { ref } from 'vue'
-import { PermissionType, AccessLevel, Enabled } from '@zjasjs/types'
+import { PermissionType, AccessLevel, Enabled, PermissionMetaMeau } from '@zjasjs/types'
 import ModalBody from './ModalForm/body.vue'
 import { createModalForm } from '@/components/table/Modal/createModalForm'
 import { createPermission, updatePermission } from '@/api/permission'
 
-export const openAddForm = (pid: number | null, code?: string) => {
+export const openAddForm = (row?: PermissionNodeResponse) => {
     return new Promise<number | null>((resolve, reject) => {
+        // let meta: PermissionMetaMeau | null = null
+        // if (row?.meta) {
+        //     try {
+        //         meta = typeof row.meta === 'string' ? JSON.parse(row.meta) : row.meta
+        //     } catch {
+        //         meta = null
+        //     }
+        // }
         const formData = ref<CreatePermissionRequest>({
             name: '',
-            code: code || '',
+            code: row?.code || '',
             type: PermissionType.MENU,
             access_level: AccessLevel.PRIVATE,
             sort: 0,
             enabled: Enabled.ENABLED,
-            pid
+            pid: row?.id || null
+            // meta: {
+            //     path: meta?.path
+            // }
         })
 
         const { close } = Modal.open(

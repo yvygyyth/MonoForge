@@ -10,6 +10,7 @@ import { useNavTabs } from '/@/stores/navTabs'
 import { closeShade } from '/@/utils/pageShade'
 import { PermissionType } from '@zjasjs/types'
 import { MenuType } from '@zjasjs/types'
+import type { ParsedPermissionResponse, PermissionMetaMeau } from '@zjasjs/types'
 
 /**
  * 导航失败有错误消息的路由push
@@ -269,4 +270,34 @@ const getParentNames = (name: string) => {
         }
     }
     return reverse(parentNames)
+}
+
+/**
+ * 将权限数据转换为路由数据（仅类型转换，不处理父子关系）
+ * 注意：在顶层添加 id 和 pid 字段供 listToTree 使用
+ * @param permissions 权限数据数组
+ * @returns 路由数据数组
+ */
+export const convertPermissionsToRoutes = (
+    permissions: ParsedPermissionResponse<PermissionMetaMeau>[]
+): RouteRecordRaw[] => {
+    return permissions.map((permission) => {
+        const meta = permission.meta
+        return {
+            path: meta.path || permission.code,
+            name: permission.code,
+            component: meta.component ? () => import(meta.component as string) : undefined,
+            // 在顶层添加 id 和 pid 供 listToTree 使用
+            id: permission.id,
+            pid: permission.pid,
+            meta: {
+                title: permission.name,
+                icon: meta.icon || '',
+                menu_type: meta.menuType || MenuType.TAB,
+                id: permission.id,
+                keepAlive: meta.keepAlive || false,
+                sort: permission.sort
+            }
+        } as RouteRecordRaw & { id: number; pid: number | null }
+    })
 }

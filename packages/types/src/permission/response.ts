@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { PermissionType, AccessLevel, AllowedAccessLevels, Enabled } from './enums'
+import type { MetaParseResult } from './types'
 
 /**
  * 后端返回给前端的 Zod Schema 和类型定义
@@ -39,3 +40,8 @@ export const PermissionTreeResponseSchema: z.ZodType<any> = z.lazy(() =>
 export type PermissionResponse = z.infer<typeof PermissionResponseSchema>
 export type PermissionNodeResponse = z.infer<typeof PermissionNodeResponseSchema>
 export type PermissionTreeResponse = z.infer<typeof PermissionTreeResponseSchema>
+
+// PermissionResponse 解析后的类型（将 meta 字段从字符串解析为对象）
+export type ParsedPermissionResponse<T = MetaParseResult[keyof MetaParseResult]> = Omit<PermissionResponse, 'meta'> & {
+    meta: T
+}

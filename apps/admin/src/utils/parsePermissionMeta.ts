@@ -1,4 +1,4 @@
-import type { PermissionNodeResponse, PermissionResponse, PermissionTreeResponse, MetaParseResult } from '@zjasjs/types'
+import type { PermissionResponse, MetaParseResult } from '@zjasjs/types'
 import { PermissionType } from '@zjasjs/types'
 
 /**
@@ -7,20 +7,17 @@ import { PermissionType } from '@zjasjs/types'
  * @param type 权限类型
  * @returns 解析后的 meta 对象
  */
-function parseMetaByType<T extends PermissionType>(
-    meta: string | null | undefined,
-    type: T
-): MetaParseResult[T] | undefined {
+function parseMetaByType<T extends PermissionType>(meta: string | null, type: T): MetaParseResult[T] | null {
     if (!meta) {
-        return undefined
+        return null
     }
 
     try {
         const parsed = typeof meta === 'string' ? JSON.parse(meta) : meta
         return parsed as MetaParseResult[T]
     } catch {
-        // 解析失败时返回 undefined
-        return undefined
+        // 解析失败时返回 null
+        return null
     }
 }
 
@@ -35,14 +32,14 @@ function parseMetaByType<T extends PermissionType>(
 export function parsePermission<T extends PermissionResponse>(
     permission: T
 ): Omit<T, 'meta'> & {
-    meta?: MetaParseResult[T['type']]
+    meta: MetaParseResult[T['type']]
 } {
     const { meta, ...rest } = permission
     return {
         ...rest,
         meta: parseMetaByType(meta, permission.type as T['type'])
     } as Omit<T, 'meta'> & {
-        meta?: MetaParseResult[T['type']]
+        meta: MetaParseResult[T['type']]
     }
 }
 
@@ -58,7 +55,7 @@ export function parsePermissionArray<T extends PermissionResponse>(
     arr: T[]
 ): Array<
     Omit<T, 'meta'> & {
-        meta?: MetaParseResult[T['type']]
+        meta: MetaParseResult[T['type']]
     }
 > {
     return arr.map((item) => parsePermission(item))

@@ -3,6 +3,7 @@ import { MENU_TYPE_MAP } from '@/api/permission/maps'
 import { mapToLabelValueArray } from '@/utils/mapTrans'
 import { MenuType, type PermissionMetaMeau } from '@zjasjs/types'
 import type { FormRules } from 'element-plus'
+import IconSelector from '/@/components/baInput/components/iconSelector.vue'
 
 interface Props {
     modelValue?: PermissionMetaMeau
@@ -36,10 +37,9 @@ export default defineComponent({
         return () => (
             <div>
                 <el-form-item label="图标" prop="meta.icon">
-                    <el-input
-                        v-model={formData.value.icon}
-                        placeholder="请输入图标名称，如：el-icon-user"
-                        clearable
+                    <IconSelector
+                        modelValue={formData.value.icon}
+                        showIconName={true}
                         onUpdate:modelValue={(val: string) => {
                             formData.value = { ...formData.value, icon: val || '' }
                         }}
