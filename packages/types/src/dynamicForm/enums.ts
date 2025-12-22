@@ -7,11 +7,11 @@
  */
 export enum FormFieldType {
     /** 输入框 */
-    TEXT = 'text',
+    TEXT = 'string',
     /** 数字输入框 */
     NUMBER = 'number',
     /** 图片上传 */
     IMAGE = 'image',
     /** 复数的图片上传 */
-    ARRAY_IMAGE = 'array_image'
+    ARRAY_IMAGE = 'images'
 }

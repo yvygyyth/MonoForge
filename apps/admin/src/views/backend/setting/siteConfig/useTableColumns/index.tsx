@@ -1,21 +1,11 @@
 import { ref, computed } from 'vue'
 import type { TableColumnCtx } from 'element-plus'
-import type { VNode } from 'vue'
 import type { SiteConfigWithFormResponse } from '@zjasjs/types'
 import { formatDateTime } from '/@/utils/format'
 import { useTableOperations } from '../useTableOperations'
 
-type ColumnConfig = Omit<Partial<TableColumnCtx<SiteConfigWithFormResponse>>, 'formatter' | 'render'> & {
-    prop?: keyof SiteConfigWithFormResponse | 'operations'
-    checked?: boolean // 是否显示该列，默认为 true
-    formatter?:
-        | ((
-              row: SiteConfigWithFormResponse,
-              column?: TableColumnCtx<SiteConfigWithFormResponse>,
-              cellValue?: any,
-              index?: number
-          ) => string | VNode)
-        | ((params: { row: SiteConfigWithFormResponse }) => VNode | string)
+interface ColumnConfig extends Partial<TableColumnCtx<SiteConfigWithFormResponse>> {
+    checked: boolean // 是否显示该列，默认为 true
 }
 
 export const useTableColumns = () => {
@@ -41,7 +31,7 @@ export const useTableColumns = () => {
             prop: 'description',
             columnKey: 'description',
             checked: true,
-            formatter: (row: SiteConfigWithFormResponse) => {
+            formatter: (row) => {
                 return row.description || '-'
             }
         },
@@ -51,7 +41,7 @@ export const useTableColumns = () => {
             columnKey: 'created_at',
             checked: true,
             width: 180,
-            formatter: (row: SiteConfigWithFormResponse) => {
+            formatter: (row) => {
                 return row.created_at ? formatDateTime(row.created_at) : '-'
             }
         },
@@ -61,7 +51,7 @@ export const useTableColumns = () => {
             columnKey: 'updated_at',
             checked: true,
             width: 180,
-            formatter: (row: SiteConfigWithFormResponse) => {
+            formatter: (row) => {
                 return row.updated_at ? formatDateTime(row.updated_at) : '-'
             }
         },
@@ -71,7 +61,7 @@ export const useTableColumns = () => {
             columnKey: 'operations',
             checked: true,
             width: 120,
-            formatter: ({ row }: { row: SiteConfigWithFormResponse }) => {
+            formatter: (row) => {
                 return operationColumnRender(row)
             }
         }

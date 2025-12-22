@@ -17,7 +17,9 @@
         </el-row>
         <el-row :gutter="10">
             <el-col :span="10" :offset="10">
-                <el-button v-blur class="ba-add-array-item" @click="onAddArrayItem" icon="el-icon-Plus">{{ t('Add') }}</el-button>
+                <el-button v-blur class="ba-add-array-item" @click="onAddArrayItem" icon="el-icon-Plus">{{
+                    t('Add')
+                }}</el-button>
             </el-col>
         </el-row>
     </div>
@@ -39,19 +41,19 @@ const { t } = useI18n()
 const props = withDefaults(defineProps<Props>(), {
     modelValue: () => [],
     keyTitle: '',
-    valueTitle: '',
+    valueTitle: ''
 })
 
 const state = reactive({
     value: props.modelValue,
     keyTitle: props.keyTitle ? props.keyTitle : t('utils.ArrayKey'),
-    valueTitle: props.valueTitle ? props.valueTitle : t('utils.ArrayValue'),
+    valueTitle: props.valueTitle ? props.valueTitle : t('utils.ArrayValue')
 })
 
 const onAddArrayItem = () => {
     state.value.push({
         key: '',
-        value: '',
+        value: ''
     })
 }
 
