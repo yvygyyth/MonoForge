@@ -143,7 +143,7 @@ export const buildJsonToElTreeData = (data: any): ElTreeData[] => {
         for (const key in data) {
             childrens.push({
                 label: key + ': ' + data[key],
-                children: buildJsonToElTreeData(data[key]),
+                children: buildJsonToElTreeData(data[key])
             })
         }
         return childrens
@@ -337,7 +337,7 @@ export const timeFormat = (dateTime: string | number | null = null, fmt = 'yyyy-
         'd+': date.getDate().toString(), // 日
         'h+': date.getHours().toString(), // 时
         'M+': date.getMinutes().toString(), // 分
-        's+': date.getSeconds().toString(), // 秒
+        's+': date.getSeconds().toString() // 秒
     }
     for (const k in opt) {
         ret = new RegExp('(' + k + ')').exec(fmt)

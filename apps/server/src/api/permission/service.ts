@@ -1,5 +1,5 @@
 import type {
-    PermissionAnyResponse,
+    PermissionResponse,
     PermissionNodeResponse,
     PermissionTreeResponse,
     CreatePermissionRequest,
@@ -49,7 +49,7 @@ export class PermissionService {
     /**
      * 构建权限树的核心逻辑
      */
-    private buildPermissionTree(permissions: PermissionAnyResponse[]): PermissionTreeResponse[] {
+    private buildPermissionTree(permissions: PermissionResponse[]): PermissionTreeResponse[] {
         const permissionMap = new Map<number, PermissionTreeResponse>()
         const rootPermissions: PermissionTreeResponse[] = []
 
@@ -107,7 +107,7 @@ export class PermissionService {
     /**
      * 根据ID获取权限
      */
-    getPermissionById(id: number): PermissionAnyResponse {
+    getPermissionById(id: number): PermissionResponse {
         try {
             const permission = this.permissionRepository.findPermissionById(id)
             if (!permission) {
@@ -192,7 +192,7 @@ export class PermissionService {
     /**
      * 创建权限
      */
-    createPermission(params: CreatePermissionRequest): PermissionAnyResponse {
+    createPermission(params: CreatePermissionRequest): PermissionResponse {
         try {
             // 自动计算allowed_access_levels字段
             const allowedAccessLevels = getAllowedAccessLevels(params)
@@ -217,7 +217,7 @@ export class PermissionService {
     /**
      * 更新权限
      */
-    updatePermission(params: UpdatePermissionRequest): PermissionAnyResponse {
+    updatePermission(params: UpdatePermissionRequest): PermissionResponse {
         try {
             // 根据权限类型选择不同的更新方法
             const updatedPermission =
@@ -300,7 +300,7 @@ export class PermissionService {
     /**
      * 批量获取权限（根据ID数组）
      */
-    getPermissionsByIds(ids: number[]): PermissionAnyResponse[] {
+    getPermissionsByIds(ids: number[]): PermissionResponse[] {
         try {
             // 获取权限列表
             const permissions = this.permissionRepository.getPermissionsByIds(ids)
@@ -324,7 +324,7 @@ export class PermissionService {
      * @param roleIds 角色ID数组
      * @returns 合并后的权限列表（已去重）
      */
-    getMyPermissions(roleIds: number[]): PermissionAnyResponse[] {
+    getMyPermissions(roleIds: number[]): PermissionResponse[] {
         try {
             return this.permissionRepository.getMyPermissions(roleIds)
         } catch (ex) {
@@ -337,7 +337,7 @@ export class PermissionService {
     /**
      * 更新单个节点排序
      */
-    updatePermissionSort(params: UpdatePermissionSortRequest): PermissionAnyResponse {
+    updatePermissionSort(params: UpdatePermissionSortRequest): PermissionResponse {
         try {
             const { id, pid, position } = params
 

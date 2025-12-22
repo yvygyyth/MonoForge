@@ -3,7 +3,7 @@ import {
     PermissionType,
     PermissionMetaApiSchema,
     Enabled,
-    type PermissionAnyResponse,
+    type PermissionResponse,
     type RoleResponse
 } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
@@ -203,7 +203,7 @@ export class PermissionMapper {
      * 重新初始化整个权限映射表以确保数据一致性
      * @param permission 更新的权限（可能是任意类型，但后台服务主要校验 API 权限）
      */
-    private handlePermissionUpdate(permission: PermissionAnyResponse): void {
+    private handlePermissionUpdate(permission: PermissionResponse): void {
         try {
             this.initialize()
         } catch (error) {

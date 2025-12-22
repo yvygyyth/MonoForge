@@ -26,6 +26,7 @@ import { index } from '@/api/backend/index'
 import { isEmpty } from 'lodash-es'
 import { adminBaseRoutePath } from '@/router/static/adminBase'
 import { listToTree } from '@/utils/tree'
+import { PermissionType } from '@zjasjs/types'
 
 defineOptions({
     components: { Default, Classic, Streamline, Double }
@@ -57,8 +58,11 @@ const init = async () => {
     /**
      * 后台初始化请求，获取站点配置，动态路由等信息
      */
-    const res = await getMyPermissions()
-    const permissionTree = listToTree(res.data)
+    const { data: permissions } = await getMyPermissions()
+
+    const menuRoutes = permissions.filter((item) => item.type === PermissionType.MENU)
+
+    const permissionTree = listToTree(menuRoutes)
     console.log(permissionTree, 'permissionTree')
     // console.log(res.data, 'res.data')
     // console.log(appRoutes, 'adminBaseRoutePath')

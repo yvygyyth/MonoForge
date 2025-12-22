@@ -2,7 +2,7 @@ import { idempotentRequestor, cacheRequestor, clearCache } from '@/api/requestor
 import type {
     PermissionTreeResponse,
     PermissionNodeResponse,
-    PermissionAnyResponse,
+    PermissionResponse,
     CreatePermissionRequest,
     UpdatePermissionRequest,
     GetPermissionNodesRequest,
@@ -38,12 +38,12 @@ export const getPermissionNodes = (data: GetPermissionNodesRequest) => {
 
 // 获取单个权限
 export const getPermissionById = (id: number) => {
-    return idempotentRequestor.get<ApiPromise<PermissionAnyResponse>>(`/permissions/${id}`)
+    return idempotentRequestor.get<ApiPromise<PermissionResponse>>(`/permissions/${id}`)
 }
 
 // 创建权限
 export const createPermission = async (data: CreatePermissionRequest) => {
-    const result = await idempotentRequestor.post<ApiPromise<PermissionAnyResponse>>('/permissions', data)
+    const result = await idempotentRequestor.post<ApiPromise<PermissionResponse>>('/permissions', data)
     // 创建成功后清除权限树缓存
     clearPermissionTreeCache()
     return result
@@ -51,7 +51,7 @@ export const createPermission = async (data: CreatePermissionRequest) => {
 
 // 更新权限
 export const updatePermission = async (id: number, data: Omit<UpdatePermissionRequest, 'id'>) => {
-    const result = await idempotentRequestor.put<ApiPromise<PermissionAnyResponse>>(`/permissions/${id}`, data)
+    const result = await idempotentRequestor.put<ApiPromise<PermissionResponse>>(`/permissions/${id}`, data)
     // 更新成功后清除权限树缓存
     clearPermissionTreeCache()
     return result
@@ -67,12 +67,12 @@ export const deletePermission = async (id: number) => {
 
 // 批量获取权限
 export const getPermissionsByIds = (data: GetPermissionsByIdsRequest) => {
-    return idempotentRequestor.post<ApiPromise<PermissionAnyResponse[]>>('/permissions/batch', data)
+    return idempotentRequestor.post<ApiPromise<PermissionResponse[]>>('/permissions/batch', data)
 }
 
 // 更新权限位置（更新权限的父节点和排序位置）
 export const updatePermissionPosition = async (data: UpdatePermissionSortRequest) => {
-    const result = await idempotentRequestor.post<ApiPromise<PermissionAnyResponse>>('/permissions/sort', data)
+    const result = await idempotentRequestor.post<ApiPromise<PermissionResponse>>('/permissions/sort', data)
     // 位置更新成功后清除权限树缓存
     clearPermissionTreeCache()
     return result

@@ -52,8 +52,6 @@ export function listToTree<T extends Record<string, any>, K extends string = 'ch
             const parent = nodeMap.get(parentId)
             parent?.[childrenKey].push(node)
         }
-
-        console.log(result, 'result')
     }
 
     return result

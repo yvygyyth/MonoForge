@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { PermissionType, AccessLevel, Method, AllowedAccessLevels, Enabled } from './enums'
-import type { PermissionMeta } from './request'
+import { PermissionType, AccessLevel, AllowedAccessLevels, Enabled } from './enums'
 
 /**
  * 后端返回给前端的 Zod Schema 和类型定义
@@ -40,31 +39,3 @@ export const PermissionTreeResponseSchema: z.ZodType<any> = z.lazy(() =>
 export type PermissionResponse = z.infer<typeof PermissionResponseSchema>
 export type PermissionNodeResponse = z.infer<typeof PermissionNodeResponseSchema>
 export type PermissionTreeResponse = z.infer<typeof PermissionTreeResponseSchema>
-
-// 泛型类型（向后兼容，用于类型注解）
-export type PermissionResponseGeneric<TMeta = PermissionMeta> = Omit<PermissionResponse, 'meta'> & {
-    meta?: TMeta
-}
-
-export type PermissionNodeResponseGeneric<TMeta = PermissionMeta> = Omit<PermissionNodeResponse, 'meta'> & {
-    meta?: TMeta
-}
-
-export type PermissionTreeResponseGeneric<TMeta = PermissionMeta> = Omit<PermissionTreeResponse, 'meta'> & {
-    meta?: TMeta
-    children: PermissionTreeResponseGeneric<TMeta>[]
-}
-
-// API 权限响应类型（默认类型，用于后台服务校验）
-export type PermissionApiResponse = PermissionResponseGeneric<PermissionMeta>
-
-// 通用权限响应类型（meta 为字符串类型）
-export type PermissionAnyResponse = Omit<PermissionResponse, 'meta'> & {
-    meta?: string | null
-}
-
-// API 权限节点响应类型
-export type PermissionNodeApiResponse = PermissionNodeResponseGeneric<PermissionMeta>
-
-// API 权限树响应类型
-export type PermissionTreeApiResponse = PermissionTreeResponseGeneric<PermissionMeta>

@@ -1,37 +1,12 @@
 import { z } from 'zod'
-import { PermissionType, AccessLevel, MenuType, Enabled } from './enums'
+import { PermissionType, AccessLevel, Enabled } from './enums'
 import { idParamSchema } from '../common'
+import { PermissionMetaSchema } from './types'
 
 /**
  * 前端入参的 Zod Schema 和类型
  * 用于验证客户端发送的请求数据
  */
-
-// Meta信息Schema（存储method和route等扩展信息）
-// API 字段类型
-export const PermissionMetaApiSchema = z.object({
-    method: z.string(),
-    route: z.string()
-})
-
-// Menu/Module 字段类型（用于 MENU 和 MODULE 类型）
-export const PermissionMetaMeauSchema = z.object({
-    icon: z.string(),
-    component: z.string().optional(),
-    path: z.string(),
-    keepAlive: z.boolean(),
-    menuType: z.nativeEnum(MenuType)
-})
-
-// Extra 扩展类型
-export const PermissionMetaExtraSchema = z.record(z.any())
-
-// meta 可以是多种类型
-export const PermissionMetaSchema = z.union([
-    PermissionMetaApiSchema,
-    PermissionMetaMeauSchema,
-    PermissionMetaExtraSchema
-])
 
 // Permission 基础 Schema（用于创建和更新）
 export const PermissionBaseSchema = z.object({
@@ -105,11 +80,6 @@ export const UpdatePermissionSortRequestSchema = z.object({
 })
 
 // 从 Schema 推断类型
-export type PermissionMetaApi = z.infer<typeof PermissionMetaApiSchema>
-export type PermissionMetaMeau = z.infer<typeof PermissionMetaMeauSchema>
-export type PermissionMetaExtra = z.infer<typeof PermissionMetaExtraSchema>
-export type PermissionMeta = z.infer<typeof PermissionMetaSchema>
-
 export type CreatePermissionRequest = z.infer<typeof CreatePermissionRequestSchema>
 export type UpdatePermissionRequest = z.infer<typeof UpdatePermissionRequestSchema>
 export type GetPermissionNodesRequest = z.infer<typeof GetPermissionNodesRequestSchema.shape.body>

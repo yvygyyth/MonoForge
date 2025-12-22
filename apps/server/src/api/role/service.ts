@@ -6,7 +6,7 @@ import type {
     GetRolesPageRequest
 } from '@zjasjs/types'
 import type { PaginatedResult } from '@/common/utils/db/queryBuilder'
-import type { PermissionAnyResponse } from '@zjasjs/types'
+import type { PermissionResponse } from '@zjasjs/types'
 import { permissionService } from '@/api/permission/service'
 import { RoleRepository } from '@/api/role/repository'
 import { logger } from '@/server'
@@ -135,7 +135,7 @@ export class RoleService {
     /**
      * 获取角色的权限列表（完整信息）
      */
-    getRolePermissions(roleId: number): PermissionAnyResponse[] {
+    getRolePermissions(roleId: number): PermissionResponse[] {
         try {
             // 检查角色是否存在
             const role = this.roleRepository.findRoleById(roleId)

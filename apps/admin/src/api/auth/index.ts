@@ -5,7 +5,7 @@ import type {
     UserResponse,
     ChangePasswordRequest,
     UpdateMyInfoRequest,
-    PermissionAnyResponse
+    PermissionResponse
 } from '@zjasjs/types'
 
 const requestor = createRequestor({
@@ -36,5 +36,5 @@ export const changeMyPassword = (data: ChangePasswordRequest) => {
 
 // 获取当前用户权限列表
 export const getMyPermissions = () => {
-    return requestor.get<ApiPromise<PermissionAnyResponse[]>>('/permissions/my-permissions')
+    return requestor.get<ApiPromise<PermissionResponse[]>>('/permissions/my-permissions')
 }
