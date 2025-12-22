@@ -27,6 +27,7 @@ import { isEmpty } from 'lodash-es'
 import { adminBaseRoutePath } from '@/router/static/adminBase'
 import { listToTree } from '@/utils/tree'
 import { PermissionType } from '@zjasjs/types'
+import { parsePermissionArray } from '@/utils/parsePermissionMeta'
 
 defineOptions({
     components: { Default, Classic, Streamline, Double }
@@ -60,7 +61,7 @@ const init = async () => {
      */
     const { data: permissions } = await getMyPermissions()
 
-    const menuRoutes = permissions.filter((item) => item.type === PermissionType.MENU)
+    const menuRoutes = parsePermissionArray(permissions).filter((item) => item.type === PermissionType.MENU)
 
     const permissionTree = listToTree(menuRoutes)
     console.log(permissionTree, 'permissionTree')

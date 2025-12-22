@@ -11,7 +11,6 @@ import { getUrl } from './axios'
 import Icon from '/@/components/icon/index.vue'
 import router from '/@/router/index'
 import { adminBaseRoutePath } from '/@/router/static/adminBase'
-import { useMemberCenter } from '/@/stores/memberCenter'
 import { useNavTabs } from '/@/stores/navTabs'
 
 export function registerIcons(app: App) {
@@ -153,21 +152,6 @@ export const buildJsonToElTreeData = (data: any): ElTreeData[] => {
 }
 
 /**
- * 是否在后台应用内
- * @param path 不传递则通过当前路由 path 检查
- */
-export const isAdminApp = (path = '') => {
-    const regex = new RegExp(`^${adminBaseRoutePath}`)
-    if (path) {
-        return regex.test(path)
-    }
-    if (regex.test(getCurrentRoutePath())) {
-        return true
-    }
-    return false
-}
-
-/**
  * 是否为手机设备
  */
 export const isMobile = () => {
@@ -194,7 +178,7 @@ export function auth(node: { name: string; subNodeName?: string }): boolean
  * @param node
  */
 export function auth(node: string | { name: string; subNodeName?: string }) {
-    const store = isAdminApp() ? useNavTabs() : useMemberCenter()
+    const store = useNavTabs()
     if (typeof node === 'string') {
         const path = getCurrentRoutePath()
         if (store.state.authNode.has(path)) {
@@ -259,12 +243,8 @@ export const getCurrentRoutePath = () => {
 export const __ = (key: string, named?: Record<string, unknown>, options?: TranslateOptions<string>) => {
     let langPath = ''
     const path = getCurrentRoutePath()
-    if (isAdminApp()) {
-        langPath = path.slice(path.indexOf(adminBaseRoutePath) + adminBaseRoutePath.length)
-        langPath = trim(langPath, '/').replaceAll('/', '.')
-    } else {
-        langPath = trim(path, '/').replaceAll('/', '.')
-    }
+    langPath = path.slice(path.indexOf(adminBaseRoutePath) + adminBaseRoutePath.length)
+    langPath = trim(langPath, '/').replaceAll('/', '.')
     langPath = langPath ? langPath + '.' + key : key
     return i18n.global.te(langPath)
         ? i18n.global.t(langPath, named ?? {}, options ? options : {})

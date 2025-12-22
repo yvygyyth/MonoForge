@@ -1,5 +1,5 @@
 import createAxios from '/@/utils/axios'
-import { isAdminApp, checkFileMimetype } from '/@/utils/common'
+import { checkFileMimetype } from '/@/utils/common'
 import { getUrl } from '/@/utils/axios'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { ElNotification, type UploadRawFile } from 'element-plus'
@@ -74,7 +74,7 @@ export function fileUpload(
     }
 
     return createAxios({
-        url: isAdminApp() ? adminUploadUrl : apiUploadUrl,
+        url: adminUploadUrl,
         method: 'POST',
         data: fd,
         params: params,
@@ -92,7 +92,7 @@ export function buildSuffixSvgUrl(suffix: string, background = '') {
     const adminInfo = useAdminInfo()
     return (
         getUrl() +
-        (isAdminApp() ? adminBuildSuffixSvgUrl : apiBuildSuffixSvgUrl) +
+        adminBuildSuffixSvgUrl +
         '?batoken=' +
         adminInfo.getToken() +
         '&suffix=' +
@@ -115,7 +115,7 @@ export function getArea(values: number[]) {
     }
     params.uuid = uuid()
     return createAxios({
-        url: isAdminApp() ? adminAreaUrl : apiAreaUrl,
+        url: adminAreaUrl,
         method: 'GET',
         params: params
     })

@@ -8,7 +8,6 @@ import adminBaseRoute from '/@/router/static/adminBase'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { useConfig } from '/@/stores/config'
 import { SYSTEM_ZINDEX } from '/@/stores/constant/common'
-import { isAdminApp } from '/@/utils/common'
 import { inject } from '@net-vert/core'
 
 window.requests = []
@@ -59,11 +58,6 @@ function createAxios<Data = any, T = ApiPromise<Data>>(
         },
         responseType: 'json'
     })
-
-    // 自定义后台入口
-    if (adminBaseRoute.path != '/admin' && isAdminApp() && /^\/admin\//.test(axiosConfig.url!)) {
-        axiosConfig.url = axiosConfig.url!.replace(/^\/admin\//, adminBaseRoute.path + '.php/')
-    }
 
     // 合并默认请求选项
     options = Object.assign(

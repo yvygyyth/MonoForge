@@ -7,12 +7,11 @@ import { loading } from '/@/utils/loading'
 import langAutoLoadMap from '/@/lang/autoload'
 import { mergeMessage } from '/@/lang/index'
 import { useConfig } from '/@/stores/config'
-import { isAdminApp } from '/@/utils/common'
 import { uniq } from 'lodash-es'
 
 const router = createRouter({
     history: createWebHashHistory(),
-    routes: staticRoutes,
+    routes: staticRoutes
 })
 
 router.beforeEach((to, from, next) => {
@@ -29,17 +28,12 @@ router.beforeEach((to, from, next) => {
     if (to.path in langAutoLoadMap) {
         loadPath.push(...langAutoLoadMap[to.path as keyof typeof langAutoLoadMap])
     }
-    let prefix = ''
-    if (isAdminApp(to.fullPath)) {
-        prefix = './backend/' + config.lang.defaultLang
 
-        // 去除 path 中的 /admin
-        const adminPath = to.path.slice(to.path.indexOf(adminBaseRoutePath) + adminBaseRoutePath.length)
-        if (adminPath) loadPath.push(prefix + adminPath + '.ts')
-    } else {
-        prefix = './frontend/' + config.lang.defaultLang
-        loadPath.push(prefix + to.path + '.ts')
-    }
+    const prefix = './backend/' + config.lang.defaultLang
+
+    // 去除 path 中的 /admin
+    const adminPath = to.path.slice(to.path.indexOf(adminBaseRoutePath) + adminBaseRoutePath.length)
+    if (adminPath) loadPath.push(prefix + adminPath + '.ts')
 
     // 根据路由 name 加载的语言包
     if (to.name) {
@@ -60,7 +54,10 @@ router.beforeEach((to, from, next) => {
         loadPath[key] = loadPath[key].replaceAll('${lang}', config.lang.defaultLang)
         if (loadPath[key] in window.loadLangHandle) {
             window.loadLangHandle[loadPath[key]]().then((res: { default: anyObj }) => {
-                const pathName = loadPath[key].slice(loadPath[key].lastIndexOf(prefix) + (prefix.length + 1), loadPath[key].lastIndexOf('.'))
+                const pathName = loadPath[key].slice(
+                    loadPath[key].lastIndexOf(prefix) + (prefix.length + 1),
+                    loadPath[key].lastIndexOf('.')
+                )
                 mergeMessage(res.default, pathName)
             })
         }
