@@ -56,14 +56,15 @@ export class SiteConfigService {
      * 客户端更新：直接覆盖，通过类型校验后保存
      * 服务端更新：使用种子文件中的 mergeConfigWithDefaults 合并默认值和旧配置
      */
-    updateConfigByKey(key: string, params: { value: string }): void {
+    updateConfigByKey(key: string, value: unknown): void {
         try {
+            const valueString = typeof value === 'string' ? value : JSON.stringify(value)
             // 客户端更新：直接使用前端传的值，通过类型校验后覆盖
-            this.validateConfigValue(key, params.value)
+            this.validateConfigValue(key, valueString)
 
             this.siteConfigRepository.updateConfigByKey({
                 key,
-                value: params.value
+                value
             })
         } catch (ex) {
             const errorMessage = `Error updating site config by key '${key}': ${(ex as Error).message}`

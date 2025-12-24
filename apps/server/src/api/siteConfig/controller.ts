@@ -53,9 +53,9 @@ class SiteConfigController {
     public updateConfigByKey: RequestHandler = async (req: Request, res: Response) => {
         try {
             const key = req.params.key as string
-            const { value } = req.body as { value: string }
+            const value = req.body
 
-            const config = siteConfigService.updateConfigByKey(key, { value })
+            const config = siteConfigService.updateConfigByKey(key, value)
             const serviceResponse = ServiceResponse.success('配置更新成功', config)
             res.status(serviceResponse.code).send(serviceResponse)
         } catch (error) {

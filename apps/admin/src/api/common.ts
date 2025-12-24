@@ -1,5 +1,4 @@
 import createAxios from '/@/utils/axios'
-import { checkFileMimetype } from '/@/utils/common'
 import { getUrl } from '/@/utils/axios'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { ElNotification, type UploadRawFile } from 'element-plus'
@@ -53,8 +52,6 @@ export function fileUpload(
 
     if (!file.name || typeof file.size == 'undefined') {
         errorMsg = i18n.global.t('utils.The data of the uploaded file is incomplete!')
-    } else if (!checkFileMimetype(file.name, file.type)) {
-        errorMsg = i18n.global.t('utils.The type of uploaded file is not allowed!')
     } else if (file.size > siteConfig.upload.maxSize) {
         errorMsg = i18n.global.t('utils.The size of the uploaded file exceeds the allowed range!')
     }

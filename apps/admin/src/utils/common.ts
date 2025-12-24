@@ -252,32 +252,6 @@ export const __ = (key: string, named?: Record<string, unknown>, options?: Trans
 }
 
 /**
- * 文件类型效验，前端根据服务端配置进行初步检查
- * @param fileName 文件名
- * @param fileType 文件 mimeType，不一定存在
- */
-export const checkFileMimetype = (fileName: string, fileType: string) => {
-    if (!fileName) return false
-    const siteConfig = useSiteConfig()
-    const allowedSuffixes = isArray(siteConfig.upload.allowedSuffixes)
-        ? siteConfig.upload.allowedSuffixes
-        : siteConfig.upload.allowedSuffixes.toLowerCase().split(',')
-
-    const allowedMimeTypes = isArray(siteConfig.upload.allowedMimeTypes)
-        ? siteConfig.upload.allowedMimeTypes
-        : siteConfig.upload.allowedMimeTypes.toLowerCase().split(',')
-
-    const fileSuffix = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase()
-    if (allowedSuffixes.includes(fileSuffix) || allowedSuffixes.includes('.' + fileSuffix)) {
-        return true
-    }
-    if (fileType && allowedMimeTypes.includes(fileType)) {
-        return true
-    }
-    return false
-}
-
-/**
  * 获取一组资源的完整地址
  * @param relativeUrls 资源相对地址
  * @param domain 指定域名

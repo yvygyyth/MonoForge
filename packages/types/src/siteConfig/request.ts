@@ -9,16 +9,14 @@ import { paginationSchema } from '../common'
 // 网站配置通过key更新请求 Schema（后台只能修改value字段）
 export const UpdateSiteConfigByKeyRequestSchema = z.object({
     key: z.string().min(1),
-    value: z.string() // JSON字符串（必填，需要符合对应配置类型）
+    value: z.any() // 对象（必填，需要符合对应配置类型），服务端会自动序列化为JSON字符串
 })
 
 // 网站配置通过key更新路由验证 Schema（用于 PUT /key/:key）
 // 后台只能修改value字段，key、description、form_config由服务端管理
 export const UpdateSiteConfigByKeyRouteSchema = z.object({
     params: z.object({ key: z.string().min(1) }),
-    body: z.object({
-        value: z.string() // JSON字符串（必填，需要符合对应配置类型）
-    })
+    body: z.any()
 })
 
 // 分页获取配置项请求 Schema

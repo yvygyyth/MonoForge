@@ -23,7 +23,10 @@
                     <div class="admin-info-base">
                         <div class="admin-nickname">{{ state.adminInfo.nickname }}</div>
                         <div class="admin-other">
-                            <div>{{ t('routine.adminInfo.Last logged in on') }} {{ timeFormat(state.adminInfo.last_login_time) }}</div>
+                            <div>
+                                {{ t('routine.adminInfo.Last logged in on') }}
+                                {{ timeFormat(state.adminInfo.last_login_time) }}
+                            </div>
                         </div>
                     </div>
                     <div class="admin-info-form">
@@ -39,17 +42,24 @@
                                 <el-input disabled v-model="state.adminInfo.username"></el-input>
                             </el-form-item>
                             <el-form-item :label="t('routine.adminInfo.User nickname')" prop="nickname">
-                                <el-input :placeholder="t('routine.adminInfo.Please enter a nickname')" v-model="state.adminInfo.nickname"></el-input>
+                                <el-input
+                                    :placeholder="t('routine.adminInfo.Please enter a nickname')"
+                                    v-model="state.adminInfo.nickname"
+                                ></el-input>
                             </el-form-item>
                             <el-form-item :label="t('routine.adminInfo.e-mail address')" prop="email">
                                 <el-input
-                                    :placeholder="t('Please input field', { field: t('routine.adminInfo.e-mail address') })"
+                                    :placeholder="
+                                        t('Please input field', { field: t('routine.adminInfo.e-mail address') })
+                                    "
                                     v-model="state.adminInfo.email"
                                 ></el-input>
                             </el-form-item>
                             <el-form-item :label="t('routine.adminInfo.phone number')" prop="mobile">
                                 <el-input
-                                    :placeholder="t('Please input field', { field: t('routine.adminInfo.phone number') })"
+                                    :placeholder="
+                                        t('Please input field', { field: t('routine.adminInfo.phone number') })
+                                    "
                                     v-model="state.adminInfo.mobile"
                                 ></el-input>
                             </el-form-item>
@@ -82,7 +92,12 @@
             <el-col v-loading="state.logLoading" :xs="24" :sm="24" :md="24" :lg="12">
                 <el-card :header="t('routine.adminInfo.Operation log')" shadow="never">
                     <el-timeline>
-                        <el-timeline-item v-for="(item, idx) in state.log" :key="idx" size="large" :timestamp="timeFormat(item.create_time)">
+                        <el-timeline-item
+                            v-for="(item, idx) in state.log"
+                            :key="idx"
+                            size="large"
+                            :timestamp="timeFormat(item.create_time)"
+                        >
                             {{ item.title }}
                         </el-timeline-item>
                     </el-timeline>
@@ -105,7 +120,6 @@
 <script setup lang="ts">
 import { reactive, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { index, log, postData } from '/@/api/backend/routine/AdminInfo'
 import type { FormItemRule } from 'element-plus'
 import { fullUrl, onResetForm, timeFormat } from '/@/utils/common'
 import { uuid } from '../../../utils/random'
@@ -115,7 +129,7 @@ import { useAdminInfo } from '/@/stores/adminInfo'
 import { isEmpty } from 'lodash-es'
 
 defineOptions({
-    name: 'routine/adminInfo',
+    name: 'routine/adminInfo'
 })
 
 const { t } = useI18n()
@@ -143,40 +157,16 @@ const state: {
     buttonLoading: false,
     log: [],
     logFilter: {
-        limit: 12,
+        limit: 12
     },
     logCurrentPage: 1,
     logPageSize: 12,
     logTotal: 100,
-    logLoading: true,
-})
-
-index().then((res) => {
-    state.adminInfo = res.data.info
-    // 重新渲染表单以记录初始值
-    state.formKey = uuid()
-
-    // 管理员日志加载，加筛选防止超管读取到其他管理员的日志记录
-    state.logFilter.search = [
-        {
-            field: 'admin_id',
-            val: res.data.info.id,
-            operator: 'eq',
-        },
-    ]
-    getLog()
+    logLoading: true
 })
 
 const getLog = () => {
-    log(state.logFilter)
-        .then((res) => {
-            state.log = res.data.list
-            state.logTotal = res.data.total
-            state.logLoading = false
-        })
-        .catch(() => {
-            state.logLoading = false
-        })
+    console.log('getLog')
 }
 
 const onLogSizeChange = (limit: number) => {
@@ -194,24 +184,19 @@ const onLogCurrentChange = (page: number) => {
 const rules: Partial<Record<string, FormItemRule[]>> = reactive({
     nickname: [buildValidatorData({ name: 'required', title: t('routine.adminInfo.User nickname') })],
     email: [buildValidatorData({ name: 'email', title: t('routine.adminInfo.e-mail address') })],
-    mobile: [buildValidatorData({ name: 'mobile', message: t('Please enter the correct field', { field: t('routine.adminInfo.phone number') }) })],
-    password: [buildValidatorData({ name: 'password' })],
+    mobile: [
+        buildValidatorData({
+            name: 'mobile',
+            message: t('Please enter the correct field', { field: t('routine.adminInfo.phone number') })
+        })
+    ],
+    password: [buildValidatorData({ name: 'password' })]
 })
 
 const onAvatarBeforeUpload = (file: any) => {
     let fd = new FormData()
     fd.append('file', file.raw)
-    fileUpload(fd).then((res) => {
-        if (res.code == 1) {
-            postData({
-                id: state.adminInfo.id,
-                avatar: res.data.file.url,
-            }).then(() => {
-                adminInfoStore.dataFill({ avatar: res.data.file.full_url })
-                state.adminInfo.avatar = res.data.file.full_url
-            })
-        }
-    })
+    fileUpload(fd).then((res) => {})
 }
 
 const onSubmit = () => {
@@ -222,14 +207,6 @@ const onSubmit = () => {
             delete data.username
             delete data.avatar
             state.buttonLoading = true
-            postData(data)
-                .then(() => {
-                    adminInfoStore.dataFill({ nickname: state.adminInfo.nickname })
-                    state.buttonLoading = false
-                })
-                .catch(() => {
-                    state.buttonLoading = false
-                })
         }
     })
 }
