@@ -30,7 +30,7 @@ export const openEditForm = async (row: SiteConfigWithFormResponse) => {
                 formConfig: row.form_config, // 传递form_config供动态表单组件使用
                 onConfirm: async (data) => {
                     // 客户端发送时，value已经是对象，服务端会自动序列化
-                    await updateSiteConfigByKey(data.key, { value: data.value })
+                    await updateSiteConfigByKey(data)
                     resolve()
                     close()
                 },

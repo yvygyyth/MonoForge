@@ -124,7 +124,6 @@ import type { FormItemRule } from 'element-plus'
 import { fullUrl, onResetForm, timeFormat } from '/@/utils/common'
 import { uuid } from '../../../utils/random'
 import { buildValidatorData } from '/@/utils/validate'
-import { fileUpload } from '/@/api/common'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { isEmpty } from 'lodash-es'
 
@@ -193,11 +192,7 @@ const rules: Partial<Record<string, FormItemRule[]>> = reactive({
     password: [buildValidatorData({ name: 'password' })]
 })
 
-const onAvatarBeforeUpload = (file: any) => {
-    let fd = new FormData()
-    fd.append('file', file.raw)
-    fileUpload(fd).then((res) => {})
-}
+const onAvatarBeforeUpload = (file: any) => {}
 
 const onSubmit = () => {
     formRef.value?.validate((valid) => {

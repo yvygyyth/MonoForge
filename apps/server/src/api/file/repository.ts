@@ -39,7 +39,7 @@ export class FileRepository {
             INSERT INTO file_hashes (hash, size)
             VALUES (?, ?)
             ON CONFLICT(hash) DO UPDATE SET size = excluded.size
-            RETURNING id
+            RETURNING id, hash, size, cite, created_at
         `
 
         const row = db.prepare<[string, number], FileHash>(sql).get(fileHash.hash, fileHash.size)
@@ -188,5 +188,3 @@ export class FileRepository {
 
 // 导出单例实例
 export const fileRepository = new FileRepository()
-
-export * from './type'

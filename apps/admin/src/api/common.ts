@@ -3,7 +3,6 @@ import { getUrl } from '/@/utils/axios'
 import { useAdminInfo } from '/@/stores/adminInfo'
 import { ElNotification, type UploadRawFile } from 'element-plus'
 import { useSiteConfig } from '/@/stores/siteConfig'
-import { state as uploadExpandState, fileUpload as uploadExpand } from '/@/components/mixins/baUpload'
 import type { AxiosRequestConfig } from 'axios'
 import { uuid } from '/@/utils/random'
 import { i18n } from '../lang'
@@ -36,49 +35,6 @@ export const apiBuildSuffixSvgUrl = '/api/ajax/buildSuffixSvg'
 export const apiAreaUrl = '/api/ajax/area'
 export const apiSendSms = '/api/Sms/send'
 export const apiSendEms = '/api/Ems/send'
-
-/**
- * 上传文件
- */
-export function fileUpload(
-    fd: FormData,
-    params: anyObj = {},
-    forceLocal = false,
-    config: AxiosRequestConfig = {}
-): ApiPromise {
-    let errorMsg = ''
-    const file = fd.get('file') as UploadRawFile
-    const siteConfig = useSiteConfig()
-
-    if (!file.name || typeof file.size == 'undefined') {
-        errorMsg = i18n.global.t('utils.The data of the uploaded file is incomplete!')
-    } else if (file.size > siteConfig.upload.maxSize) {
-        errorMsg = i18n.global.t('utils.The size of the uploaded file exceeds the allowed range!')
-    }
-    if (errorMsg) {
-        return new Promise((resolve, reject) => {
-            ElNotification({
-                type: 'error',
-                message: errorMsg,
-                zIndex: SYSTEM_ZINDEX
-            })
-            reject(errorMsg)
-        })
-    }
-
-    if (!forceLocal && uploadExpandState() == 'enable') {
-        return uploadExpand(fd, params, config)
-    }
-
-    return createAxios({
-        url: adminUploadUrl,
-        method: 'POST',
-        data: fd,
-        params: params,
-        timeout: 0,
-        ...config
-    })
-}
 
 /**
  * 生成文件后缀icon的svg图片

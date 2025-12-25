@@ -6,7 +6,9 @@
             :class="[
                 type,
                 state.attrs.disabled ? 'is-disabled' : '',
-                hideImagePlusOnOverLimit && state.attrs.limit && state.fileList.length >= state.attrs.limit ? 'hide-image-plus' : '',
+                hideImagePlusOnOverLimit && state.attrs.limit && state.fileList.length >= state.attrs.limit
+                    ? 'hide-image-plus'
+                    : ''
             ]"
             v-model:file-list="state.fileList"
             :auto-upload="false"
@@ -40,7 +42,12 @@
                 <slot :name="name" v-bind="scopedData"></slot>
             </template>
         </el-upload>
-        <el-dialog v-model="state.preview.show" :append-to-body="true" :destroy-on-close="true" class="ba-upload-preview">
+        <el-dialog
+            v-model="state.preview.show"
+            :append-to-body="true"
+            :destroy-on-close="true"
+            class="ba-upload-preview"
+        >
             <div class="ba-upload-preview-scroll ba-scroll-style">
                 <img :src="state.preview.url" class="ba-upload-preview-img" alt="" />
             </div>
@@ -55,7 +62,7 @@ import { genFileId } from 'element-plus'
 import type { UploadUserFile, UploadProps, UploadRawFile, UploadFiles } from 'element-plus'
 import { stringToArray } from '/@/components/baInput/helper'
 import { fullUrl, arrayFullUrl, getFileNameFromPath, getArrayKey } from '/@/utils/common'
-import { fileUpload } from '/@/api/common'
+import { uploadFile } from '@/api/file'
 import SelectFile from '/@/components/baInput/components/selectFile.vue'
 import { uuid } from '/@/utils/random'
 import { cloneDeep, isEmpty } from 'lodash-es'
@@ -64,7 +71,7 @@ import Sortable from 'sortablejs'
 
 // 禁用 Attributes 自动继承
 defineOptions({
-    inheritAttrs: false,
+    inheritAttrs: false
 })
 
 interface Props extends /* @vue-ignore */ Partial<UploadProps> {
@@ -102,7 +109,7 @@ const props = withDefaults(defineProps<Props>(), {
         return {}
     },
     forceLocal: false,
-    hideImagePlusOnOverLimit: false,
+    hideImagePlusOnOverLimit: false
 })
 
 const emits = defineEmits<{
@@ -139,7 +146,7 @@ const state: {
     defaultReturnType: 'string',
     preview: {
         show: false,
-        url: '',
+        url: ''
     },
     fileList: [],
     attrs: {},
@@ -147,9 +154,9 @@ const state: {
     selectFile: {
         show: false,
         type: 'file',
-        returnFullUrl: props.returnFullUrl,
+        returnFullUrl: props.returnFullUrl
     },
-    events: {},
+    events: {}
 })
 
 /**
@@ -166,10 +173,10 @@ const eventNameMap = {
     beforeUpload: ['beforeUpload', 'onBeforeUpload', 'before-upload', 'on-before-upload'],
     progress: ['onProgress', 'on-progress'],
     success: ['onSuccess', 'on-success'],
-    error: ['onError', 'on-error'],
+    error: ['onError', 'on-error']
 }
 
-const onElChange = (file: UploadFileExt, files: UploadFiles) => {
+const onElChange = async (file: UploadFileExt, files: UploadFiles) => {
     // 将 file 换为 files 中的对象，以便修改属性等操作
     const fileIndex = getArrayKey(files, 'uid', file.uid!)
     if (fileIndex === false) return
@@ -183,38 +190,34 @@ const onElChange = (file: UploadFileExt, files: UploadFiles) => {
 
     file.status = 'uploading'
     state.uploading++
-    fileUpload(fd, { uuid: uuid() }, props.forceLocal, {
-        onUploadProgress: (evt: AxiosProgressEvent) => {
-            const progressEvt = evt as UploadProgressEvent
-            if (evt.total && evt.total > 0 && ['ready', 'uploading'].includes(file.status!)) {
-                progressEvt.percent = (evt.loaded / evt.total) * 100
+    try {
+        const res = await uploadFile({ file: file.raw!, name: file.name }, (progress: ProgressEvent) => {
+            if (progress.total && progress.total > 0 && ['ready', 'uploading'].includes(file.status!)) {
+                let percent = (progress.loaded / progress.total) * 100
                 file.status = 'uploading'
-                file.percentage = Math.round(progressEvt.percent)
-                triggerEvent('progress', [progressEvt, file, files])
-            }
-        },
-    })
-        .then((res) => {
-            if (res.code == 1) {
-                file.serverUrl = res.data.file.url
-                file.status = 'success'
-                emits('update:modelValue', getAllUrls())
-                triggerEvent('success', [res, file, files])
-            } else {
-                file.status = 'fail'
-                files.splice(fileIndex, 1)
-                triggerEvent('error', [res, file, files])
+                file.percentage = Math.round(percent)
+                triggerEvent('progress', [progress, file, files])
             }
         })
-        .catch((res) => {
+
+        if (res.code === 200) {
+            file.serverUrl = res.data.file_url
+            file.status = 'success'
+            emits('update:modelValue', getAllUrls())
+            triggerEvent('success', [res, file, files])
+        } else {
             file.status = 'fail'
             files.splice(fileIndex, 1)
             triggerEvent('error', [res, file, files])
-        })
-        .finally(() => {
-            state.uploading--
-            onChange(file, files)
-        })
+        }
+    } catch (error) {
+        file.status = 'fail'
+        files.splice(fileIndex, 1)
+        triggerEvent('error', [error, file, files])
+    } finally {
+        state.uploading--
+        onChange(file, files)
+    }
 }
 
 const onElRemove = (file: UploadUserFile, files: UploadFiles) => {
@@ -272,11 +275,11 @@ const initSort = () => {
                     if (evt.oldIndex != evt.newIndex) {
                         state.fileList[evt.newIndex!] = [
                             state.fileList[evt.oldIndex!],
-                            (state.fileList[evt.oldIndex!] = state.fileList[evt.newIndex!]),
+                            (state.fileList[evt.oldIndex!] = state.fileList[evt.newIndex!])
                         ][0]
                         emits('update:modelValue', getAllUrls())
                     }
-                },
+                }
             })
         }
     })
@@ -287,7 +290,8 @@ const triggerEvent = (name: string, args: any[]) => {
     if (events) {
         for (const key in events) {
             // 执行函数，只在 false 时 return
-            if (typeof state.events[events[key]] === 'function' && state.events[events[key]](...args) === false) return false
+            if (typeof state.events[events[key]] === 'function' && state.events[events[key]](...args) === false)
+                return false
         }
     }
 }
@@ -296,7 +300,16 @@ onMounted(() => {
     // 即将废弃的 props.attr Start
     const addProps: anyObj = {}
     if (!isEmpty(props.attr)) {
-        const evtArr = ['onPreview', 'onRemove', 'onSuccess', 'onError', 'onChange', 'onExceed', 'beforeUpload', 'onProgress']
+        const evtArr = [
+            'onPreview',
+            'onRemove',
+            'onSuccess',
+            'onError',
+            'onChange',
+            'onExceed',
+            'beforeUpload',
+            'onProgress'
+        ]
         for (const key in props.attr) {
             if (evtArr.includes(key)) {
                 state.events[key] = props.attr[key as keyof typeof props.attr]
@@ -305,7 +318,9 @@ onMounted(() => {
             }
         }
 
-        console.warn('图片/文件上传组件的 props.attr 已经弃用，并将于 v2.2.0 版本彻底删除，请将 props.attr 的部分直接作为 props 传递！')
+        console.warn(
+            '图片/文件上传组件的 props.attr 已经弃用，并将于 v2.2.0 版本彻底删除，请将 props.attr 的部分直接作为 props 传递！'
+        )
     }
     // 即将废弃的 props.attr End
 
@@ -322,8 +337,14 @@ onMounted(() => {
         }
     }
 
+    // 如果用户传入了 limit 属性，则使用用户的值；否则根据 type 设置默认值
     if (props.type == 'image' || props.type == 'file') {
-        bindAttrs = { ...bindAttrs, limit: 1 }
+        if (!bindAttrs.limit) {
+            bindAttrs = { ...bindAttrs, limit: 1 }
+        } else if (bindAttrs.limit > 1) {
+            // 如果 limit > 1，需要启用 multiple
+            bindAttrs = { ...bindAttrs, multiple: true }
+        }
     } else {
         bindAttrs = { ...bindAttrs, multiple: true }
     }
@@ -356,13 +377,21 @@ const limitExceed = () => {
 const init = (modelValue: string | string[]) => {
     let urls = stringToArray(modelValue as string)
     state.fileList = []
-    state.defaultReturnType = typeof modelValue === 'string' || props.type == 'file' || props.type == 'image' ? 'string' : 'array'
+    // 判断返回类型：image 始终返回字符串，images 始终返回数组
+    if (props.type == 'image') {
+        state.defaultReturnType = 'string'
+    } else if (props.type == 'images') {
+        state.defaultReturnType = 'array'
+    } else {
+        // file 和 files 的处理逻辑保持不变
+        state.defaultReturnType = typeof modelValue === 'string' || props.type == 'file' ? 'string' : 'array'
+    }
 
     for (const key in urls) {
         state.fileList.push({
             name: getFileNameFromPath(urls[key]),
             url: fullUrl(urls[key]),
-            serverUrl: urls[key],
+            serverUrl: urls[key]
         })
     }
 
@@ -414,7 +443,7 @@ const showSelectFile = () => {
 
 defineExpose({
     getRef,
-    showSelectFile,
+    showSelectFile
 })
 
 watch(

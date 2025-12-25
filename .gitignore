@@ -13,6 +13,9 @@ dist
 dist-ssr
 *.local
 
+# Server cex directory (database and uploads)
+apps/server/cex/
+
 # Editor directories and files
 .idea
 .DS_Store

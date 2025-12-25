@@ -12,6 +12,6 @@ export const querySiteConfigs = (data: QuerySiteConfigsRequest) => {
 }
 
 // 通过key更新配置项
-export const updateSiteConfigByKey = (key: string, data: Omit<UpdateSiteConfigByKeyRequest, 'key'>) => {
-    return idempotentRequestor.put<ApiPromise<SiteConfigResponse>>(`/site-configs/key/${key}`, data)
+export const updateSiteConfigByKey = (data: UpdateSiteConfigByKeyRequest) => {
+    return idempotentRequestor.put<ApiPromise<SiteConfigResponse>>(`/site-configs/key/${data.key}`, data.value)
 }

@@ -6,14 +6,25 @@
             <div class="tip-item">2. {{ $t('module.The module can execute sql commands and codes') }}</div>
             <div class="tip-item">3. {{ $t('module.The module can install new front and rear dependencies') }}</div>
         </div>
-        <el-upload class="upload-module" :show-file-list="false" accept=".zip" drag :auto-upload="false" @change="uploadModule">
+        <el-upload
+            class="upload-module"
+            :show-file-list="false"
+            accept=".zip"
+            drag
+            :auto-upload="false"
+            @change="uploadModule"
+        >
             <template v-if="state.uploadState == 'wait-file'">
                 <Icon size="50px" color="#909399" name="el-icon-UploadFilled" />
                 <div class="el-upload__text">
                     {{ $t('module.Drag the module package file here') }} <em>{{ $t('module.Click me to upload') }}</em>
                 </div>
             </template>
-            <el-result v-else icon="success" :sub-title="$t('module.Uploaded, installation is about to start, please wait')"></el-result>
+            <el-result
+                v-else
+                icon="success"
+                :sub-title="$t('module.Uploaded, installation is about to start, please wait')"
+            ></el-result>
         </el-upload>
     </div>
 </template>
@@ -21,30 +32,17 @@
 <script setup lang="ts">
 import type { UploadFile } from 'element-plus'
 import { reactive } from 'vue'
-import { onPreInstallModule } from '../index'
-import { upload } from '/@/api/backend/module'
-import { fileUpload } from '/@/api/common'
+import { uploadFile } from '@/api/file'
 
 const state = reactive({
-    uploadState: 'wait-file',
+    uploadState: 'wait-file'
 })
 
 const uploadModule = (file: UploadFile) => {
     if (!file || !file.raw) return
     let fd = new FormData()
     fd.append('file', file.raw!)
-    fileUpload(fd, {}, true).then((res) => {
-        if (res.code == 1) {
-            upload(res.data.file.url)
-                .then((res) => {
-                    state.uploadState = 'success'
-                    onPreInstallModule(res.data.info.uid, 0, false, res.data.info.update ? true : false)
-                })
-                .catch(() => {
-                    state.uploadState = 'wait-file'
-                })
-        }
-    })
+    uploadFile({ file: file.raw!, name: file.name })
 }
 </script>
 

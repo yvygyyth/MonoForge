@@ -58,13 +58,12 @@ export class SiteConfigService {
      */
     updateConfigByKey(key: string, value: unknown): void {
         try {
-            const valueString = typeof value === 'string' ? value : JSON.stringify(value)
             // 客户端更新：直接使用前端传的值，通过类型校验后覆盖
-            this.validateConfigValue(key, valueString)
+            this.validateConfigValue(key, value)
 
             this.siteConfigRepository.updateConfigByKey({
                 key,
-                value
+                value: JSON.stringify(value)
             })
         } catch (ex) {
             const errorMessage = `Error updating site config by key '${key}': ${(ex as Error).message}`
@@ -76,16 +75,14 @@ export class SiteConfigService {
     /**
      * 验证配置值是否符合对应配置类型
      */
-    private validateConfigValue(key: string, value: string): void {
+    private validateConfigValue(key: string, value: unknown): void {
         try {
-            const parsedValue = JSON.parse(value)
-
             const schema = this.configSchemaMap[key]
             if (!schema) {
                 throw new Error(`No validation schema found for config key '${key}'`)
             }
 
-            schema.parse(parsedValue)
+            schema.parse(value)
         } catch (ex) {
             if (ex instanceof SyntaxError) {
                 throw new Error(`Invalid JSON format: ${(ex as Error).message}`)
