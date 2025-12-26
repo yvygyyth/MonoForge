@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { FileAccessLevel } from './enums'
 
 /**
  * 后端返回给前端的 Zod Schema 和类型定义
@@ -30,6 +31,7 @@ export const FileInfoSchema = z.object({
     file_hash: z.string(), // 完整文件的hash值（由所有块hash计算得出）
     file_type: z.string(),
     chunk_hashs: z.string(), // JSON字符串，包含所有文件块的hash数组
+    access_level: z.nativeEnum(FileAccessLevel), // 访问级别
     created_at: z.number()
 })
 

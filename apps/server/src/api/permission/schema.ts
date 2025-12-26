@@ -1,5 +1,5 @@
 import { TableConfig, SQLiteColumnType } from '@/common/utils/db/type'
-import { Enabled } from '@zjasjs/types'
+import { Enabled, AccessLevel } from '@zjasjs/types'
 
 /**
  * 权限模块数据库配置项
@@ -64,7 +64,7 @@ export const permissionSchema: TableConfig[] = [
                 // 访问级别
                 type: SQLiteColumnType.INTEGER,
                 notNull: true,
-                default: 1
+                default: AccessLevel.PRIVATE
             },
             {
                 name: 'allowed_access_levels',

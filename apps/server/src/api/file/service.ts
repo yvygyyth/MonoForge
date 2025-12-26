@@ -1,4 +1,4 @@
-import type { FileStreamInfo } from './type'
+import type { FileStreamInfo, CreateFileRecordParams } from './type'
 import type { MergeFileBody, FileHash, ChunkResult, FileInfo, FileResult } from '@zjasjs/types'
 import { fileRepository } from './repository'
 import { UPLOAD_DIR_ABS } from './multer'
@@ -37,7 +37,7 @@ export class FileService {
     }
 
     // 解析并返回文件与块hash列表（通过ID）
-    getFileChunksAndMetaById(id: number): MergeFileBody {
+    getFileChunksAndMetaById(id: number) {
         const file = this.getFileInfoById(id)
         let chunkHashes: string[] = []
         try {
@@ -72,10 +72,10 @@ export class FileService {
     }
     // 合并文件
     mergeFile(file: MergeFileBody): FileInfo {
-        const { chunk_hashs, file_hash } = file
+        const { chunk_hashs, file_hash, access_level } = file
 
-        // 1. 检查文件是否存在
-        const fileDb = fileRepository.getFileByHash(file_hash)
+        // 1. 检查文件是否存在（根据 file_hash 和 access_level 联合唯一约束）
+        const fileDb = fileRepository.getFileByHashAndAccessLevel(file_hash, access_level)
         if (fileDb) {
             return fileDb
         }
@@ -93,6 +93,7 @@ export class FileService {
         // 验证file_hash是否正确
         // 注意：这里我们需要从chunk_hashs推导出应该的file_hash
         // 但我们没有原始文件内容hash，所以只能验证多块文件的情况
+
         if (expected_file_hash !== file_hash) {
             throw new Error('合并文件hash不匹配')
         }
@@ -124,8 +125,8 @@ export class FileService {
     }
 
     // 创建文件记录
-    createFileRecord(params: { name: string; fileHash: string; fileInfo: FileStreamInfo; chunkHashes: string[] }) {
-        const { name, fileHash, fileInfo, chunkHashes } = params
+    createFileRecord(params: CreateFileRecordParams) {
+        const { name, fileInfo, chunkHashes, accessLevel } = params
 
         const actualFileHash = this.calculateFileHash(chunkHashes)
 
@@ -134,7 +135,8 @@ export class FileService {
             name,
             size: fileInfo.size,
             file_type: fileInfo.mimetype,
-            chunk_hashs: chunkHashes
+            chunk_hashs: chunkHashes,
+            access_level: accessLevel
         })
     }
 

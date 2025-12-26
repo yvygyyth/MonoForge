@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { idParamSchema } from '../common'
-
+import { FileAccessLevel } from './enums'
 /**
  * 前端入参的 Zod Schema 和类型
  * 用于验证客户端发送的请求数据
@@ -42,7 +42,8 @@ export const DownloadFileRouteSchema = DownloadFileRequestSchema
 // 上传文件请求 Schema
 export const UploadFileRequestSchema = z.object({
     body: z.object({
-        name: z.string().optional() // 可选，表示上传完成后写入 files 表
+        name: z.string().optional(), // 可选，表示上传完成后写入 files 表
+        access_level: z.nativeEnum(FileAccessLevel).default(FileAccessLevel.PROTECTED)
     }),
     headers: z.object({
         // 可选的文件hash，用于预校验和秒传
@@ -68,7 +69,8 @@ export const MergeFileRequestSchema = z.object({
             .min(1, '必须提供至少一个块hash')
             .refine((arr) => arr.every((v) => v !== undefined && v !== null), {
                 message: 'chunk_hashes 不能包含空项'
-            })
+            }),
+        access_level: z.nativeEnum(FileAccessLevel).default(FileAccessLevel.PROTECTED)
     })
 })
 

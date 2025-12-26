@@ -5,7 +5,7 @@ import {
     AccessLevel,
     PermissionMetaApiSchema
 } from '@zjasjs/types'
-
+import { DOWNLOAD_URL } from '@/common/utils/fileDownloadUrl'
 // 位掩码定义
 const ALLOWED_PUBLIC = 0b001 // 1
 const ALLOWED_PROTECTED = 0b010 // 2
@@ -36,7 +36,7 @@ type RuleGroup = {
 }
 
 // 特殊接口集合
-const publicOnly = new Set<string>(['/users/login_POST'])
+const publicOnly = new Set<string>(['/users/login_POST', `/file/${DOWNLOAD_URL}/:id_GET`])
 
 const privateOrProtected = new Set<string>([
     '/users/change-password_PUT',

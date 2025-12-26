@@ -51,13 +51,13 @@ export class FileRepository {
         return this.inTransaction(() => {
             // 插入文件记录并返回整行
             const insertSql = `
-                INSERT INTO files (name, size, file_hash, file_type, chunk_hashs)
-                VALUES (?, ?, ?, ?, ?)
-                RETURNING id, name, size, file_hash, file_type, chunk_hashs
+                INSERT INTO files (name, size, file_hash, file_type, chunk_hashs, access_level)
+                VALUES (?, ?, ?, ?, ?, ?)
+                RETURNING id, name, size, file_hash, file_type, chunk_hashs, access_level, created_at
             `
             const row = db
-                .prepare<[string, number, string, string, string], FileInfo>(insertSql)
-                .get(file.name, file.size, file.file_hash, file.file_type, chunk_hashs_str)
+                .prepare<[string, number, string, string, string, number], FileInfo>(insertSql)
+                .get(file.name, file.size, file.file_hash, file.file_type, chunk_hashs_str, file.access_level)
 
             // 更新 chunk 引用次数
             const incStmt = this.prepareStatement('UPDATE file_hashes SET cite = cite + 1 WHERE hash = ?')
@@ -112,6 +112,14 @@ export class FileRepository {
         const sql = 'SELECT * FROM files WHERE file_hash = ?'
         const stmt = this.prepareStatement(sql)
         const result = stmt.get(fileHash) as FileInfo | undefined
+        return result ?? null
+    }
+
+    // 根据文件hash和访问级别获取文件信息（联合唯一约束查询）
+    getFileByHashAndAccessLevel(fileHash: string, accessLevel: number): FileInfo | null {
+        const sql = 'SELECT * FROM files WHERE file_hash = ? AND access_level = ?'
+        const stmt = this.prepareStatement(sql)
+        const result = stmt.get(fileHash, accessLevel) as FileInfo | undefined
         return result ?? null
     }
 

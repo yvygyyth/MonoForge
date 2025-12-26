@@ -10,6 +10,7 @@ import type {
     MergeFileBody,
     FileHash
 } from '@zjasjs/types'
+import { FileAccessLevel } from '@zjasjs/types'
 import { X_FILE_HASH_HEADER } from '@zjasjs/types'
 import fs from 'fs'
 import busboy from 'busboy'
@@ -51,8 +52,15 @@ export const fileController = {
     downloadFile: async (req: Request, res: Response) => {
         try {
             const { id } = req.params
-            const { name, size, chunk_hashs } = fileService.getFileChunksAndMetaById(Number(id))
-            console.log(name, size, chunk_hashs)
+            const { name, size, chunk_hashs, access_level } = fileService.getFileChunksAndMetaById(Number(id))
+            console.log('res.locals.user', res.locals.user)
+            const userId = res.locals.user?.id
+            if (access_level === FileAccessLevel.PROTECTED && !userId) {
+                const serviceResponse = ServiceResponse.failure('文件访问级别为保护，无法下载', null, 403)
+                res.status(serviceResponse.code).send(serviceResponse)
+                return
+            }
+
             // 设置响应头
             res.setHeader('Content-Type', 'application/octet-stream')
             res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(name)}"`)
@@ -161,6 +169,8 @@ export const fileController = {
                     res.locals.fileInfo = fileInfo
                     res.locals.actualHash = actualHash
                     res.locals.name = formFields.name
+                    // 文件访问级别
+                    res.locals.accessLevel = formFields.access_level
                     next()
                 } catch (error) {
                     const serviceResponse = ServiceResponse.failure((error as Error).message, null, 500)
@@ -179,8 +189,12 @@ export const fileController = {
         try {
             // 从 writeFileAndHash 中间件获取文件信息和表单字段
             const fileInfo = res.locals.fileInfo as FileStreamInfo
+            // 文件块hash
             const actualHash = res.locals.actualHash as string
+            // 文件名
             const name = res.locals.name
+            // 文件访问级别
+            const accessLevel = res.locals.accessLevel as FileAccessLevel | undefined
 
             // 创建块记录
             const result = fileService.createChunkRecord({
@@ -192,9 +206,9 @@ export const fileController = {
             if (name) {
                 const fileResult = fileService.createFileRecord({
                     name,
-                    fileHash: actualHash,
                     fileInfo,
-                    chunkHashes: [actualHash]
+                    chunkHashes: [actualHash],
+                    accessLevel: accessLevel || FileAccessLevel.PROTECTED
                 })
                 const result = fileService.fileToResult(fileResult)
                 const serviceResponse = ServiceResponse.success('上传并记录文件成功', result, 200)

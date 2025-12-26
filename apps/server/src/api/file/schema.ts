@@ -1,5 +1,5 @@
 import { TableConfig, SQLiteColumnType } from '@/common/utils/db/type'
-
+import { AccessLevel } from '@zjasjs/types'
 /**
  * 文件模块数据库配置项
  */
@@ -93,6 +93,13 @@ export const fileSchema: TableConfig[] = [
                 type: SQLiteColumnType.TEXT
             },
             {
+                name: 'access_level',
+                // 访问级别
+                type: SQLiteColumnType.INTEGER,
+                notNull: true,
+                default: AccessLevel.PROTECTED
+            },
+            {
                 name: 'created_at',
                 type: SQLiteColumnType.INTEGER,
                 default: "(strftime('%s','now'))"
@@ -100,9 +107,9 @@ export const fileSchema: TableConfig[] = [
         ],
         indexes: [
             {
-                name: 'idx_files_file_hash',
+                name: 'idx_files_file_hash_access_level',
                 table: 'files',
-                columns: ['file_hash'],
+                columns: ['file_hash', 'access_level'],
                 unique: true
             },
             {
